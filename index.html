@@ -31,22 +31,24 @@ button:disabled{cursor:default}
 .seg button{box-shadow:none;background:transparent;color:#fff;font-weight:800;min-height:40px;padding:6px 14px;border-radius:10px;display:flex;align-items:center;gap:8px}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
 .seg button:disabled{color:#ffffff8c}
+.seg button[aria-pressed=true]:disabled{color:var(--ink);background:#ffffffd9}
 .soon{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--sun);color:var(--ink);border-radius:6px;padding:1px 6px;white-space:nowrap}
 .seg button:disabled .soon{background:#ffffff38;color:#fff}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:14px;margin:4px 0 24px;padding:0;list-style:none}
+.cards li{display:flex}.cards li>.card{flex:1}
 .card{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:12px 14px 14px;min-height:0;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 4px 0 #0003;transition:transform .12s}
 .card:not(:disabled):hover{transform:translateY(-3px)}
 .card:not(:disabled):active{transform:translateY(1px);box-shadow:0 2px 0 #0003}
-.card svg{display:block;width:100%;height:116px;margin:2px 0 8px}
-.card svg path{fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.card svg circle{fill:var(--red);stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+.card svg.trk{display:block;width:100%;height:116px;margin:2px 0 8px}
+.card svg.trk path{fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.card svg.trk circle{fill:var(--red);stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
 .card b{font-size:22px;line-height:1.05;font-weight:900;font-style:italic}
 .card small{display:block;font-size:14px;font-weight:500;color:#4a4f59;margin-top:2px}
-.card .cups{display:flex;gap:6px;align-items:center;margin-top:10px;font-size:12px;font-weight:600;color:#4a4f59}
-.cup{width:20px;height:20px;display:block}
+.card .cups{display:flex;gap:6px;align-items:center;margin-top:auto;padding-top:10px;font-size:12.5px;font-weight:600;color:#4a4f59}
+.card .cups svg.cup{width:22px;height:22px;margin:0;flex:none}
 .card:disabled{background:#ffffffc7;color:#15171ca6}
-.card:disabled svg path{stroke:#15171c66}
-.card:disabled svg circle{display:none}
+.card:disabled svg.trk path{stroke:#15171c66}
+.card:disabled svg.trk circle{display:none}
 .card .soon{position:absolute;top:10px;right:10px}
 .top{display:flex;align-items:center;gap:12px;margin:4px 0 18px;flex-wrap:wrap}
 .top h1{font-size:clamp(36px,8vw,64px)}
@@ -61,12 +63,12 @@ button:disabled{cursor:default}
 .step button{box-shadow:none;width:44px;font-size:22px;padding:0;background:transparent}
 .step output{min-width:40px;text-align:center;font-weight:900;font-style:italic;font-size:22px;color:var(--red)}
 .note{font-size:14px;font-weight:500;margin:8px 0 0;opacity:.9}
-.go{display:block;width:100%;max-width:420px;margin:20px auto 8px;min-height:64px;font-size:26px;font-weight:900;font-style:italic;background:var(--sun);color:var(--ink);border-radius:18px;box-shadow:0 4px 0 #0004}
+.go{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));display:block;width:100%;max-width:420px;margin:20px auto 8px;min-height:64px;font-size:26px;font-weight:900;font-style:italic;background:var(--sun);color:var(--ink);border-radius:18px;box-shadow:0 4px 0 #0004}
 .go:disabled{background:#ffffff8c}
 .foot{text-align:center;font-size:13px;font-weight:500;opacity:.8;margin:8px 0 0}
 .foot a{color:#fff}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#8fcdf2;color:#fff;font-size:24px;text-align:center;padding:24px;z-index:9}
-@media(max-width:520px){.cards{grid-template-columns:1fr 1fr;gap:10px}.card{padding:10px 10px 12px}.card svg{height:88px}.card b{font-size:18px}.card small{font-size:12.5px}.card .cups{font-size:11px;gap:4px}.cup{width:17px;height:17px}.seg button{padding:6px 10px}}
+@media(max-width:520px){.cards{grid-template-columns:1fr 1fr;gap:10px}.card{padding:10px 10px 12px}.card svg.trk{height:88px}.card b{font-size:18px}.card small{font-size:12.5px}.card .cups{font-size:11px;gap:4px}.card .cups svg.cup{width:18px;height:18px}.seg button{padding:6px 10px}}
 @media(max-width:340px){.cards{grid-template-columns:1fr}}
 
 /* ---------- game screen: version 1's interface */

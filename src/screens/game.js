@@ -29,7 +29,8 @@ export async function startGame({ track, settings, store, onExit, test = false }
   if (!test) loop.start();
   const game = {
     world, rules, hud, loop, step,
-    dispose() { loop.dispose(); hud.dispose(); removeEventListener('resize', sizeUp); world.dispose(); $('game').hidden = true; },
+    // a lost 3D context cannot be reused: the next game gets a fresh canvas
+    dispose() { loop.dispose(); hud.dispose(); removeEventListener('resize', sizeUp); world.dispose(); const c = $('c'); c.replaceWith(c.cloneNode(false)); $('game').hidden = true; },
   };
   // hooks for headless checks: step the game without drawing, draw only the frames to look at
   Object.assign(window.ff, { game, S: world.S, K: world.K, trk: world.trk, step, draw: world.draw, stop: () => loop.stop(), start: () => loop.start(), info: () => world.renderer.info.render, tBuild: world.tBuild });

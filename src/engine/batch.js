@@ -11,7 +11,7 @@ function prep(o, inv, attrs) {
 
 // root: group to flatten. cell: metres per area (0 = one area). local: keep results in root's own frame.
 export function mergeStatic(root, { cell = 0, local = true, filter = () => true } = {}) {
-  root.updateMatrixWorld(true);
+  root.updateWorldMatrix(true, true); // parents too: getWorldPosition below would otherwise change them halfway
   const inv = local ? root.matrixWorld.clone().invert() : null, groups = new Map(), drop = [], p = new T.Vector3();
   root.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || o.userData.keep || !filter(o)) return;

@@ -34,7 +34,7 @@ export function renderHome({ tracks, settings, ready, trophyOf, onTrack, onSetti
     for (const t of tracks) {
       const li = document.createElement('li'), b = document.createElement('button'), o = outlinePath(t.outline || [[0, 0]]), won = trophyOf(t.id);
       b.className = 'card'; b.type = 'button'; b.disabled = !t.ready;
-      b.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${o.d}"/><circle cx="${o.start[0].toFixed(1)}" cy="${o.start[1].toFixed(1)}" r="3.6"/></svg><b></b><small></small><span class="cups"></span>`;
+      b.innerHTML = `<svg class="trk" viewBox="0 0 100 100" aria-hidden="true"><path d="${o.d}"/><circle cx="${o.start[0].toFixed(1)}" cy="${o.start[1].toFixed(1)}" r="3.6"/></svg><b></b><small></small><span class="cups"></span>`;
       b.querySelector('b').textContent = t.name;
       b.querySelector('small').textContent = `${t.place} · ${km(t.length_m)}`;
       b.querySelector('.cups').innerHTML = won ? `${cup(TROPHY[won][1])}<span>${TROPHY[won][0]} no ${lvl}</span>` : `${cup(null)}<span>Sem troféu no ${lvl}</span>`;
