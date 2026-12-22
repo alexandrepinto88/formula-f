@@ -1,0 +1,1826 @@
+{
+ "track": "Circuit de Spa-Francorchamps",
+ "direction": "clockwise",
+ "turns": [
+  {
+   "n": 1,
+   "s": 373,
+   "dir": "right",
+   "name": "La Source",
+   "alt": [],
+   "note": "",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 2,
+   "s": 1061,
+   "dir": "left",
+   "name": "Eau Rouge",
+   "alt": [
+    "Raidillon de l'Eau Rouge"
+   ],
+   "note": "Bottom of the dip. The source groups 2/3/4 as one complex.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 3,
+   "s": 1173,
+   "dir": "right",
+   "name": "Raidillon",
+   "alt": [
+    "Raidillon de l'Eau Rouge",
+    "Eau Rouge"
+   ],
+   "note": "The climb. Many people call the whole 2/3/4 complex Eau Rouge.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 4,
+   "s": 1272,
+   "dir": "left",
+   "name": "Raidillon",
+   "alt": [
+    "Raidillon de l'Eau Rouge"
+   ],
+   "note": "Crest of the climb. Same name as 3: show one label for both.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 5,
+   "s": 2406,
+   "dir": "right",
+   "name": "Les Combes",
+   "alt": [],
+   "note": "Name covers 5 and 6.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 6,
+   "s": 2489,
+   "dir": "left",
+   "name": "Les Combes",
+   "alt": [],
+   "note": "Name covers 5 and 6.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 7,
+   "s": 2656,
+   "dir": "right",
+   "name": "Malmedy",
+   "alt": [],
+   "note": "",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 8,
+   "s": 3048,
+   "dir": "right",
+   "name": "Bruxelles",
+   "alt": [
+    "Rivage"
+   ],
+   "note": "",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 9,
+   "s": 3292,
+   "dir": "left",
+   "name": "Jacky Ickx",
+   "alt": [
+    "Speaker's Corner",
+    "The Corner With No Name"
+   ],
+   "note": "Current name; the alternatives are the former names.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 10,
+   "s": 3808,
+   "dir": "left",
+   "name": "Pouhon",
+   "alt": [
+    "Double Gauche"
+   ],
+   "note": "Name covers 10 and 11.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 11,
+   "s": 4056,
+   "dir": "left",
+   "name": "Pouhon",
+   "alt": [
+    "Double Gauche"
+   ],
+   "note": "Name covers 10 and 11.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 12,
+   "s": 4478,
+   "dir": "right",
+   "name": "Fagnes",
+   "alt": [
+    "Pif-Paf"
+   ],
+   "note": "Name covers 12 and 13.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 13,
+   "s": 4638,
+   "dir": "left",
+   "name": "Fagnes",
+   "alt": [
+    "Pif-Paf"
+   ],
+   "note": "Name covers 12 and 13.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 14,
+   "s": 4936,
+   "dir": "right",
+   "name": "Campus",
+   "alt": [
+    "Stavelot"
+   ],
+   "note": "Stavelot is the former name and is still used in the 2022 works coverage.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 15,
+   "s": 5185,
+   "dir": "right",
+   "name": "Paul Frère",
+   "alt": [
+    "Curve Paul Frere"
+   ],
+   "note": "",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 16,
+   "s": 5904,
+   "dir": "left",
+   "name": "Blanchimont",
+   "alt": [],
+   "note": "Name covers 16 and 17.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 17,
+   "s": 6179,
+   "dir": "left",
+   "name": "Blanchimont",
+   "alt": [],
+   "note": "Name covers 16 and 17.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 18,
+   "s": 6717,
+   "dir": "right",
+   "name": "Bus Stop",
+   "alt": [
+    "The Chicane"
+   ],
+   "note": "Name covers 18 and 19.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  },
+  {
+   "n": 19,
+   "s": 6797,
+   "dir": "left",
+   "name": "Bus Stop",
+   "alt": [
+    "The Chicane"
+   ],
+   "note": "Name covers 18 and 19.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+  }
+ ],
+ "straights": [
+  {
+   "name": "Start/finish straight",
+   "from": 6830,
+   "to": 338,
+   "note": "Wraps over the start line (7004 = 0). Start and end distances are estimated from the turn distances and the local centre line.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/"
+  },
+  {
+   "name": null,
+   "from": 429,
+   "to": 1036,
+   "note": "Downhill run from La Source to Eau Rouge, past the old pits. No official name found. Start and end distances are estimated from the turn distances and the local centre line.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/"
+  },
+  {
+   "name": "Kemmel",
+   "alt": [
+    "Kemmel Straight"
+   ],
+   "from": 1272,
+   "to": 2406,
+   "note": "FIA notes place it between Turns 4 and 5, so these are the T4 and T5 distances. Usable flat-out part is about 1330 to 2340 (estimate). The local centre line shows a very gentle right bend near 1600.",
+   "source": "https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_race_directors_competition_notes.pdf"
+  },
+  {
+   "name": null,
+   "from": 3361,
+   "to": 3756,
+   "note": "Downhill from Turn 9 to Pouhon. No official name found.",
+   "source": "estimate",
+   "source_reason": "read from the local centre line"
+  },
+  {
+   "name": null,
+   "from": 4121,
+   "to": 4439,
+   "note": "Pouhon to Fagnes. No official name found.",
+   "source": "estimate",
+   "source_reason": "read from the local centre line"
+  },
+  {
+   "name": null,
+   "from": 5258,
+   "to": 5877,
+   "note": "Turn 15 to Blanchimont, slight bends only. No official name found.",
+   "source": "estimate",
+   "source_reason": "read from the local centre line"
+  },
+  {
+   "name": null,
+   "from": 6254,
+   "to": 6648,
+   "note": "Blanchimont to the Bus Stop. No official name found.",
+   "source": "estimate",
+   "source_reason": "read from the local centre line"
+  }
+ ],
+ "edges": [
+  {
+   "from": 0,
+   "to": 308,
+   "side": "left",
+   "type": "grass",
+   "width_m": 6,
+   "barrier": "wall and fence",
+   "note": "Narrow strip, then the main-straight grandstands.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 308,
+   "to": 479,
+   "side": "left",
+   "type": "gravel",
+   "width_m": 40,
+   "barrier": "tyre barrier",
+   "note": "Outside of La Source. Gravel added and run-off extended in 2022. Build an asphalt strip about 15 m wide first, then gravel (strip is an estimate).",
+   "source": "https://racingnews365.com/the-extensive-changes-made-to-spa-ahead-of-the-2022-f1-belgian-gp/amp",
+   "confidence": "high"
+  },
+  {
+   "from": 479,
+   "to": 1007,
+   "side": "left",
+   "type": "grass",
+   "width_m": 5,
+   "barrier": "guardrail and fence",
+   "note": "Descent; the hillside grandstands sit close behind the fence.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 1007,
+   "to": 1106,
+   "side": "left",
+   "type": "grass",
+   "width_m": 10,
+   "barrier": "guardrail",
+   "note": "Inside of Turn 2. The rails here were moved back for more run-off in the 2022 works; surface is an estimate.",
+   "source": "https://www.europeanlemansseries.com/en/article/all-change-at-spa-francorchamps-61df2080cd561e2412cb7b04",
+   "confidence": "medium"
+  },
+  {
+   "from": 1106,
+   "to": 1347,
+   "side": "left",
+   "type": "asphalt",
+   "width_m": 45,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 3 and up over the crest: the ground on the left of the climb was cleared for a much larger tarmac run-off.",
+   "source": "https://www.europeanlemansseries.com/en/article/all-change-at-spa-francorchamps-61df2080cd561e2412cb7b04",
+   "confidence": "high"
+  },
+  {
+   "from": 1347,
+   "to": 2314,
+   "side": "left",
+   "type": "grass",
+   "width_m": 8,
+   "barrier": "guardrail",
+   "note": "Kemmel. Forest behind the rail.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "medium"
+  },
+  {
+   "from": 2314,
+   "to": 2460,
+   "side": "left",
+   "type": "gravel",
+   "width_m": 45,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 5. Tarmac replaced by gravel and barrier set further back in 2022. Keep a narrow asphalt strip next to the track (estimate).",
+   "source": "https://racingnews365.com/the-extensive-changes-made-to-spa-ahead-of-the-2022-f1-belgian-gp/amp",
+   "confidence": "high"
+  },
+  {
+   "from": 2460,
+   "to": 2610,
+   "side": "left",
+   "type": "grass",
+   "width_m": 12,
+   "barrier": "guardrail",
+   "note": "Inside of Turn 6.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 2610,
+   "to": 2781,
+   "side": "left",
+   "type": "gravel",
+   "width_m": 30,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 7 (Malmedy). Tarmac replaced by gravel, rails moved. Exact side not stated; taken as the outside.",
+   "source": "https://www.europeanlemansseries.com/en/article/all-change-at-spa-francorchamps-61df2080cd561e2412cb7b04",
+   "confidence": "medium"
+  },
+  {
+   "from": 2781,
+   "to": 2974,
+   "side": "left",
+   "type": "grass",
+   "width_m": 10,
+   "barrier": "guardrail",
+   "note": "Run down to Bruxelles.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 2974,
+   "to": 3193,
+   "side": "left",
+   "type": "gravel",
+   "width_m": 35,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 8. Part of the tarmac was taken out so the gravel could grow; keep some asphalt at the exit (estimate).",
+   "source": "https://www.europeanlemansseries.com/en/article/all-change-at-spa-francorchamps-61df2080cd561e2412cb7b04",
+   "confidence": "high"
+  },
+  {
+   "from": 3193,
+   "to": 3371,
+   "side": "left",
+   "type": "asphalt",
+   "width_m": 20,
+   "barrier": "guardrail",
+   "note": "Inside of Turn 9: the motorcycle-only link built in 2022 runs here. Draw as a grey side road that cars do not use.",
+   "source": "https://racingnews365.com/the-extensive-changes-made-to-spa-ahead-of-the-2022-f1-belgian-gp/amp",
+   "confidence": "medium"
+  },
+  {
+   "from": 3371,
+   "to": 3766,
+   "side": "left",
+   "type": "grass",
+   "width_m": 10,
+   "barrier": "guardrail",
+   "note": "Downhill to Pouhon.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 3766,
+   "to": 4151,
+   "side": "left",
+   "type": "grass",
+   "width_m": 10,
+   "barrier": "guardrail",
+   "note": "Inside of Pouhon.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 4151,
+   "to": 4449,
+   "side": "left",
+   "type": "grass",
+   "width_m": 10,
+   "barrier": "guardrail",
+   "note": "Pouhon to Fagnes.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 4449,
+   "to": 4594,
+   "side": "left",
+   "type": "gravel",
+   "width_m": 30,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 12.",
+   "source": "estimate",
+   "source_reason": "no page describes Fagnes; gravel is from model memory, no page opened confirms it",
+   "confidence": "medium"
+  },
+  {
+   "from": 4594,
+   "to": 4897,
+   "side": "left",
+   "type": "grass",
+   "width_m": 10,
+   "barrier": "guardrail",
+   "note": "Inside of Turn 13 and the short run to Turn 14.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 4897,
+   "to": 5108,
+   "side": "left",
+   "type": "gravel",
+   "width_m": 35,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 14 (Stavelot/Campus). Listed among the 2022 gravel traps; side taken as the outside.",
+   "source": "https://en.wikipedia.org/wiki/Circuit_de_Spa-Francorchamps",
+   "confidence": "high"
+  },
+  {
+   "from": 5108,
+   "to": 5358,
+   "side": "left",
+   "type": "asphalt",
+   "width_m": 12,
+   "barrier": "guardrail",
+   "note": "Outside of Turn 15, then grass.",
+   "source": "estimate",
+   "source_reason": "no page describes Turn 15; from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 5358,
+   "to": 5827,
+   "side": "left",
+   "type": "grass",
+   "width_m": 8,
+   "barrier": "guardrail",
+   "note": "Flat-out run to Blanchimont, forest behind.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "medium"
+  },
+  {
+   "from": 5827,
+   "to": 6355,
+   "side": "left",
+   "type": "grass",
+   "width_m": 8,
+   "barrier": "guardrail",
+   "note": "Inside of Blanchimont.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "medium"
+  },
+  {
+   "from": 6355,
+   "to": 6628,
+   "side": "left",
+   "type": "grass",
+   "width_m": 8,
+   "barrier": "guardrail",
+   "note": "Run to the Bus Stop.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 6628,
+   "to": 6786,
+   "side": "left",
+   "type": "asphalt",
+   "width_m": 30,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 18: straight-on escape area.",
+   "source": "estimate",
+   "source_reason": "no page describes the chicane run-off; from model memory, no page opened confirms it",
+   "confidence": "medium"
+  },
+  {
+   "from": 6786,
+   "to": 7000,
+   "side": "left",
+   "type": "grass",
+   "width_m": 6,
+   "barrier": "wall and fence",
+   "note": "Inside of Turn 19, then the start of the main straight in front of the grandstands.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 0,
+   "to": 338,
+   "side": "right",
+   "type": "wall",
+   "width_m": 4,
+   "barrier": "pit wall",
+   "note": "Pit wall, then the pit lane and garages.",
+   "source": "estimate",
+   "source_reason": "follows from the pits being on this side; width is a guess",
+   "confidence": "high"
+  },
+  {
+   "from": 338,
+   "to": 419,
+   "side": "right",
+   "type": "grass",
+   "width_m": 5,
+   "barrier": "wall",
+   "note": "Inside of La Source; the pit exit road passes behind it.",
+   "source": "estimate",
+   "source_reason": "follows from the pit exit position; surface is from model memory, no page opened confirms it",
+   "confidence": "medium"
+  },
+  {
+   "from": 419,
+   "to": 708,
+   "side": "right",
+   "type": "wall",
+   "width_m": 4,
+   "barrier": "wall",
+   "note": "Wall between the track and the pit exit road.",
+   "source": "estimate",
+   "source_reason": "FIA notes put the pit exit road on this side after Turn 1; lap distances are a guess",
+   "confidence": "medium"
+  },
+  {
+   "from": 708,
+   "to": 1017,
+   "side": "right",
+   "type": "wall",
+   "width_m": 5,
+   "barrier": "wall",
+   "note": "Approach to Turn 2. The wall on this side was lengthened for 2026; exact length not given.",
+   "source": "https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_race_directors_competition_notes.pdf",
+   "confidence": "high"
+  },
+  {
+   "from": 1017,
+   "to": 1206,
+   "side": "right",
+   "type": "asphalt",
+   "width_m": 20,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 2. Rails moved to enlarge the run-off; tarmac is an estimate.",
+   "source": "https://www.europeanlemansseries.com/en/article/all-change-at-spa-francorchamps-61df2080cd561e2412cb7b04",
+   "confidence": "medium"
+  },
+  {
+   "from": 1206,
+   "to": 1437,
+   "side": "right",
+   "type": "asphalt",
+   "width_m": 45,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 4 at the crest: enlarged tarmac run-off on the right.",
+   "source": "https://www.europeanlemansseries.com/en/article/all-change-at-spa-francorchamps-61df2080cd561e2412cb7b04",
+   "confidence": "high"
+  },
+  {
+   "from": 1437,
+   "to": 2374,
+   "side": "right",
+   "type": "grass",
+   "width_m": 8,
+   "barrier": "guardrail",
+   "note": "Kemmel. Forest behind the rail.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "medium"
+  },
+  {
+   "from": 2374,
+   "to": 2448,
+   "side": "right",
+   "type": "asphalt",
+   "width_m": 4,
+   "barrier": "none",
+   "note": "Behind the Turn 5 apex kerb: asphalt since 2026 in place of grasscrete. Grass further in.",
+   "source": "https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_race_directors_competition_notes.pdf",
+   "confidence": "high"
+  },
+  {
+   "from": 2448,
+   "to": 2600,
+   "side": "right",
+   "type": "gravel",
+   "width_m": 30,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 6. Tarmac replaced by gravel, rails moved. Exact side not stated; taken as the outside.",
+   "source": "https://www.europeanlemansseries.com/en/article/all-change-at-spa-francorchamps-61df2080cd561e2412cb7b04",
+   "confidence": "medium"
+  },
+  {
+   "from": 2600,
+   "to": 2974,
+   "side": "right",
+   "type": "grass",
+   "width_m": 12,
+   "barrier": "guardrail",
+   "note": "Inside of Turn 7 and the run down to Bruxelles.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 2974,
+   "to": 3193,
+   "side": "right",
+   "type": "grass",
+   "width_m": 12,
+   "barrier": "guardrail",
+   "note": "Inside of Turn 8.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 3193,
+   "to": 3251,
+   "side": "right",
+   "type": "grass",
+   "width_m": 10,
+   "barrier": "guardrail",
+   "note": "Short link to Turn 9.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 3251,
+   "to": 3422,
+   "side": "right",
+   "type": "gravel",
+   "width_m": 30,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 9. Listed among the 2022 gravel traps; side taken as the outside.",
+   "source": "https://en.wikipedia.org/wiki/Circuit_de_Spa-Francorchamps",
+   "confidence": "medium"
+  },
+  {
+   "from": 3422,
+   "to": 3766,
+   "side": "right",
+   "type": "grass",
+   "width_m": 10,
+   "barrier": "guardrail",
+   "note": "Downhill to Pouhon.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 3766,
+   "to": 4151,
+   "side": "right",
+   "type": "gravel",
+   "width_m": 50,
+   "barrier": "tyre barrier",
+   "note": "Outside of Pouhon. Listed among the 2022 gravel traps; side taken as the outside. Add an asphalt strip about 10 m wide before the gravel (estimate).",
+   "source": "https://en.wikipedia.org/wiki/Circuit_de_Spa-Francorchamps",
+   "confidence": "high"
+  },
+  {
+   "from": 4151,
+   "to": 4594,
+   "side": "right",
+   "type": "grass",
+   "width_m": 10,
+   "barrier": "guardrail",
+   "note": "Pouhon to Fagnes and inside of Turn 12.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 4594,
+   "to": 4767,
+   "side": "right",
+   "type": "gravel",
+   "width_m": 30,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 13.",
+   "source": "estimate",
+   "source_reason": "no page describes Fagnes; gravel is from model memory, no page opened confirms it",
+   "confidence": "medium"
+  },
+  {
+   "from": 4767,
+   "to": 5358,
+   "side": "right",
+   "type": "grass",
+   "width_m": 10,
+   "barrier": "guardrail",
+   "note": "Inside of Turns 14 and 15.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 5358,
+   "to": 5827,
+   "side": "right",
+   "type": "grass",
+   "width_m": 8,
+   "barrier": "guardrail",
+   "note": "Flat-out run to Blanchimont, forest behind.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "medium"
+  },
+  {
+   "from": 5827,
+   "to": 6085,
+   "side": "right",
+   "type": "gravel",
+   "width_m": 30,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 16. The tarmac was converted to gravel.",
+   "source": "https://www.europeanlemansseries.com/en/article/all-change-at-spa-francorchamps-61df2080cd561e2412cb7b04",
+   "confidence": "high"
+  },
+  {
+   "from": 6085,
+   "to": 6365,
+   "side": "right",
+   "type": "gravel",
+   "width_m": 45,
+   "barrier": "tyre barrier",
+   "note": "Outside of Turn 17. Run-off enlarged, new gravel trap, rail moved back. Keep an asphalt strip first (estimate).",
+   "source": "https://www.europeanlemansseries.com/en/article/all-change-at-spa-francorchamps-61df2080cd561e2412cb7b04",
+   "confidence": "high"
+  },
+  {
+   "from": 6365,
+   "to": 6648,
+   "side": "right",
+   "type": "grass",
+   "width_m": 8,
+   "barrier": "guardrail",
+   "note": "Run to the Bus Stop.",
+   "source": "estimate",
+   "source_reason": "generic filler: from model memory, no page opened confirms it",
+   "confidence": "low"
+  },
+  {
+   "from": 6648,
+   "to": 6862,
+   "side": "right",
+   "type": "asphalt",
+   "width_m": 15,
+   "barrier": "tyre barrier",
+   "note": "Pit entry road beside the chicane and outside of Turn 19.",
+   "source": "estimate",
+   "source_reason": "pit entry side comes from the FIA notes; surface and distances are from model memory, no page opened confirms it",
+   "confidence": "medium"
+  },
+  {
+   "from": 6862,
+   "to": 7000,
+   "side": "right",
+   "type": "wall",
+   "width_m": 4,
+   "barrier": "pit wall",
+   "note": "Pit wall, then the pit lane and garages.",
+   "source": "estimate",
+   "source_reason": "follows from the pits being on this side; width is a guess",
+   "confidence": "high"
+  }
+ ],
+ "pit": {
+  "side": "right",
+  "side_source": "https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_race_directors_competition_notes.pdf",
+  "side_note": "The notes put the pit entry to the right of the Safety Car Line 1 bollard, and practice starts on the right of the pit exit road after Turn 1. The local centre line also shows the infield on the right.",
+  "entry": {
+   "s": 6678,
+   "range_m": [
+    6628,
+    6733
+   ],
+   "note": "Splits to the right at the braking zone of the Bus Stop, next to Safety Car Line 1.",
+   "source": "https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_race_directors_competition_notes.pdf",
+   "source_reason": "side and bollard from the source; the distance is an estimate"
+  },
+  "exit": {
+   "s": 658,
+   "range_m": [
+    559,
+    807
+   ],
+   "note": "Exit road goes round the inside of La Source and joins from the right on the descent, before Turn 2.",
+   "source": "https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_race_directors_competition_notes.pdf",
+   "source_reason": "after Turn 1 and on the right from the source; the distance is an estimate"
+  },
+  "speed_limit_kmh": 80,
+  "speed_limit_source": "estimate",
+  "speed_limit_reason": "F1 standard value, from model memory, no page opened confirms it. The FIA 2026 notes and media kit for Spa do not state it.",
+  "garages": {
+   "from": 6869,
+   "to": 236,
+   "side": "right",
+   "offset_m": 22,
+   "note": "Single row facing the straight; the slower teams' garages are nearest La Source, opposite grandstand Gold 9. Paddock Club sits above.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "order and Paddock Club from the source; distances are estimates"
+  },
+  "typical_loss_s": 19.1,
+  "typical_loss_source": "local: tel/spa/corners.json (PitLossNormal; file layout year is 2021)",
+  "old_pits": {
+   "from": 529,
+   "to": 728,
+   "side": "right",
+   "offset_m": 20,
+   "note": "On the descent to Eau Rouge, used by support series, in view of grandstand Gold 2.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence and place from the source; distances are estimates"
+  }
+ },
+ "scenery": [
+  {
+   "id": "pit_building",
+   "s": 34,
+   "side": "right",
+   "offset_m": 22,
+   "size_m": {
+    "length": 380,
+    "depth": 18,
+    "height": 11
+   },
+   "look": "Long low white and grey block, row of dark garage doors, glazed Paddock Club floor on top.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "Paddock Club above the pits from the source; colours, size and distance are estimates",
+   "confidence": "medium"
+  },
+  {
+   "id": "podium",
+   "s": 6988,
+   "side": "right",
+   "offset_m": 20,
+   "size_m": {
+    "length": 10,
+    "depth": 5,
+    "height": 8
+   },
+   "look": "Small balcony on the pit building with three steps and flags.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "a podium in view from the chicane end of the straight is in the source; place is an estimate",
+   "confidence": "low"
+  },
+  {
+   "id": "start_gantry",
+   "s": 0,
+   "side": "both",
+   "offset_m": 0,
+   "size_m": {
+    "length": 20,
+    "depth": 2,
+    "height": 8
+   },
+   "look": "Steel gantry over the track with five red lights.",
+   "source": "estimate",
+   "source_reason": "standard F1 start lights; from model memory, no page opened confirms it",
+   "confidence": "medium"
+  },
+  {
+   "id": "gs_gold1_pit",
+   "s": 62,
+   "side": "left",
+   "offset_m": 14,
+   "size_m": {
+    "length": 160,
+    "depth": 22,
+    "height": 14
+   },
+   "look": "Covered permanent stand facing the garages.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, side and rough place from the source; lap distance and size are estimates",
+   "confidence": "high"
+  },
+  {
+   "id": "gs_gold9_pole",
+   "s": 221,
+   "side": "left",
+   "offset_m": 14,
+   "size_m": {
+    "length": 70,
+    "depth": 14,
+    "height": 9
+   },
+   "look": "Smaller temporary covered stand near La Source.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, side and rough place from the source; lap distance and size are estimates",
+   "confidence": "medium"
+  },
+  {
+   "id": "gs_gold8_source_start",
+   "s": 354,
+   "side": "left",
+   "offset_m": 62,
+   "size_m": {
+    "length": 80,
+    "depth": 20,
+    "height": 13
+   },
+   "look": "Covered stand behind the hairpin run-off, looking back down the start straight.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates",
+   "confidence": "medium"
+  },
+  {
+   "id": "gs_gold7_source",
+   "s": 449,
+   "side": "left",
+   "offset_m": 62,
+   "size_m": {
+    "length": 90,
+    "depth": 16,
+    "height": 10
+   },
+   "look": "Stand at the hairpin exit, roof only over the middle third.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates",
+   "confidence": "medium"
+  },
+  {
+   "id": "hotel_de_la_source",
+   "s": 409,
+   "side": "left",
+   "offset_m": 130,
+   "size_m": {
+    "length": 45,
+    "depth": 18,
+    "height": 14
+   },
+   "look": "Plain four-storey hotel, pitched dark roof.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "only that it is near La Source is in the source; the rest is an estimate",
+   "confidence": "low"
+  },
+  {
+   "id": "gs_gold2",
+   "s": 628,
+   "side": "left",
+   "offset_m": 14,
+   "size_m": {
+    "length": 150,
+    "depth": 24,
+    "height": 18
+   },
+   "look": "Large, tall, covered stand looking across at the old pits.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates. Side follows from it facing the old pits",
+   "confidence": "high"
+  },
+  {
+   "id": "old_pits",
+   "s": 628,
+   "side": "right",
+   "offset_m": 20,
+   "size_m": {
+    "length": 200,
+    "depth": 14,
+    "height": 8
+   },
+   "look": "Long, low two-storey concrete pit block with garage doors, older than the main one.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, side and rough place from the source; lap distance and size are estimates",
+   "confidence": "medium"
+  },
+  {
+   "id": "gs_silver1_francorchamps",
+   "s": 807,
+   "side": "left",
+   "offset_m": 16,
+   "size_m": {
+    "length": 110,
+    "depth": 22,
+    "height": 12
+   },
+   "look": "Open benches cut into the hillside, no roof.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates",
+   "confidence": "medium"
+  },
+  {
+   "id": "fanzone",
+   "s": 912,
+   "side": "left",
+   "offset_m": 20,
+   "size_m": {
+    "length": 70,
+    "depth": 30,
+    "height": 6
+   },
+   "look": "Open stand with coloured tents and food stalls behind.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates",
+   "confidence": "medium"
+  },
+  {
+   "id": "gs_gold4_eau_rouge",
+   "s": 982,
+   "side": "left",
+   "offset_m": 40,
+   "size_m": {
+    "length": 60,
+    "depth": 14,
+    "height": 9
+   },
+   "look": "Open stand, set back and turned at an odd angle.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates",
+   "confidence": "low"
+  },
+  {
+   "id": "eau_rouge_stream",
+   "s": 1046,
+   "side": "both",
+   "offset_m": 0,
+   "size_m": {
+    "length": 60,
+    "depth": 4,
+    "height": 1
+   },
+   "look": "Narrow stream with a rusty red tint, passing under the track at the lowest point.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs",
+   "source_reason": "stream, colour and crossing from the source; distance is set at the bottom of the dip",
+   "confidence": "high"
+  },
+  {
+   "id": "champions_club_tower",
+   "s": 1007,
+   "side": "right",
+   "offset_m": 45,
+   "size_m": {
+    "length": 25,
+    "depth": 18,
+    "height": 18
+   },
+   "look": "Compact modern glass hospitality tower, rebuilt for 2026.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates",
+   "confidence": "low"
+  },
+  {
+   "id": "gs_gold5_inside",
+   "s": 1119,
+   "side": "right",
+   "offset_m": 45,
+   "size_m": {
+    "length": 40,
+    "depth": 10,
+    "height": 7
+   },
+   "look": "Small open stand on the infield side.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, side and rough place from the source; lap distance and size are estimates",
+   "confidence": "medium"
+  },
+  {
+   "id": "gs_raidillon",
+   "s": 1237,
+   "side": "left",
+   "offset_m": 58,
+   "size_m": {
+    "length": 110,
+    "depth": 26,
+    "height": 18
+   },
+   "look": "Biggest landmark of the climb: large modern covered stand with 4,600 seats and VIP boxes, high above the run-off. Probably the same stand that is sold as Gold 3 Eau Rouge.",
+   "source": "https://www.europeanlemansseries.com/en/article/all-change-at-spa-francorchamps-61df2080cd561e2412cb7b04",
+   "source_reason": "roof, seats and top-of-Raidillon place from the source; side is from model memory; size is worked out from the seat count",
+   "confidence": "medium"
+  },
+  {
+   "id": "kemmel_ga_bank",
+   "s": 2015,
+   "side": "left",
+   "offset_m": 18,
+   "size_m": {
+    "length": 300,
+    "depth": 20,
+    "height": 5
+   },
+   "look": "Grass bank with scattered spectators, trees behind.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates",
+   "confidence": "low"
+  },
+  {
+   "id": "gs_combes_1_3",
+   "s": 2409,
+   "side": "left",
+   "offset_m": 62,
+   "size_m": {
+    "length": 90,
+    "depth": 14,
+    "height": 8
+   },
+   "look": "Three low stands in a row behind the run-off at Turn 5; the second and third have roofs.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, side and rough place from the source; lap distance and size are estimates",
+   "confidence": "high"
+  },
+  {
+   "id": "gs_combes_4",
+   "s": 2720,
+   "side": "left",
+   "offset_m": 45,
+   "size_m": {
+    "length": 50,
+    "depth": 14,
+    "height": 8
+   },
+   "look": "Low open stand behind the run-off, looking down towards the braking zone for Bruxelles.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, side and rough place from the source; lap distance and size are estimates",
+   "confidence": "medium"
+  },
+  {
+   "id": "gs_silver4_bruxelles",
+   "s": 3065,
+   "side": "left",
+   "offset_m": 50,
+   "size_m": {
+    "length": 80,
+    "depth": 18,
+    "height": 12
+   },
+   "look": "Covered stand high above the slow right-hander.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates",
+   "confidence": "medium"
+  },
+  {
+   "id": "speaker_tower",
+   "s": 3292,
+   "side": "right",
+   "offset_m": 48,
+   "size_m": {
+    "length": 5,
+    "depth": 5,
+    "height": 14
+   },
+   "look": "Thin commentary tower. History only: the source ties the corner's former name to a tower that broadcast the race; it may no longer stand.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs",
+   "source_reason": "former existence from the source; position and size are estimates",
+   "confidence": "low"
+  },
+  {
+   "id": "gs_silver3_double_gauche",
+   "s": 3924,
+   "side": "left",
+   "offset_m": 20,
+   "size_m": {
+    "length": 90,
+    "depth": 18,
+    "height": 11
+   },
+   "look": "Covered stand on the inside of Pouhon between the two apexes.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, side and rough place from the source; lap distance and size are estimates",
+   "confidence": "high"
+  },
+  {
+   "id": "pouhon_ga_hill",
+   "s": 3973,
+   "side": "right",
+   "offset_m": 70,
+   "size_m": {
+    "length": 280,
+    "depth": 40,
+    "height": 8
+   },
+   "look": "Large grass hillside full of fans, food stalls on top.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates",
+   "confidence": "medium"
+  },
+  {
+   "id": "gs_speed_corner",
+   "s": 4270,
+   "side": "right",
+   "offset_m": 18,
+   "size_m": {
+    "length": 120,
+    "depth": 18,
+    "height": 10
+   },
+   "look": "Large open stand along a fast section.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "source says outside the track between Turns 11 and 12; see conflicts",
+   "confidence": "low"
+  },
+  {
+   "id": "fan_area_double_gauche",
+   "s": 4221,
+   "side": "left",
+   "offset_m": 18,
+   "size_m": {
+    "length": 60,
+    "depth": 12,
+    "height": 6
+   },
+   "look": "Small open stand, new for 2026.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates",
+   "confidence": "low"
+  },
+  {
+   "id": "gs_silver5_6_fagnes",
+   "s": 4500,
+   "side": "left",
+   "offset_m": 42,
+   "size_m": {
+    "length": 90,
+    "depth": 14,
+    "height": 8
+   },
+   "look": "Two open stands side by side next to Turn 12.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates",
+   "confidence": "medium"
+  },
+  {
+   "id": "campus_automobile",
+   "s": 5017,
+   "side": "left",
+   "offset_m": 80,
+   "size_m": {
+    "length": 60,
+    "depth": 30,
+    "height": 9
+   },
+   "look": "Low modern training centre with flat roof and car park.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs",
+   "source_reason": "the centre and its link to Turn 14 are in the source; side, offset and size are estimates",
+   "confidence": "low"
+  },
+  {
+   "id": "area_17_27",
+   "s": 5508,
+   "side": "left",
+   "offset_m": 20,
+   "size_m": {
+    "length": 100,
+    "depth": 30,
+    "height": 8
+   },
+   "look": "Open stand and small stage with tents for young fans.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates",
+   "confidence": "low"
+  },
+  {
+   "id": "gs_gold6_chicane",
+   "s": 6699,
+   "side": "left",
+   "offset_m": 42,
+   "size_m": {
+    "length": 60,
+    "depth": 14,
+    "height": 9
+   },
+   "look": "Small covered stand facing the Bus Stop.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "existence, name and rough place from the source; side, lap distance and size are estimates",
+   "confidence": "medium"
+  },
+  {
+   "id": "gs_gold11_chicane",
+   "s": 6846,
+   "side": "left",
+   "offset_m": 16,
+   "size_m": {
+    "length": 18,
+    "depth": 45,
+    "height": 10
+   },
+   "look": "Covered premium stand set at right angles to the track, looking down the start straight.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "place and right-angle layout from the source; side, distance and size are estimates",
+   "confidence": "low"
+  },
+  {
+   "id": "giant_screen_1",
+   "s": 877,
+   "side": "right",
+   "offset_m": 14,
+   "size_m": {
+    "length": 10,
+    "depth": 1,
+    "height": 7
+   },
+   "look": "Big TV screen on two posts, facing the stand across the track.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "screens opposite grandstands from the source; exact spots are estimates",
+   "confidence": "low"
+  },
+  {
+   "id": "giant_screen_2",
+   "s": 1169,
+   "side": "right",
+   "offset_m": 28,
+   "size_m": {
+    "length": 10,
+    "depth": 1,
+    "height": 7
+   },
+   "look": "Big TV screen on two posts, facing the stand across the track.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "screens opposite grandstands from the source; exact spots are estimates",
+   "confidence": "low"
+  },
+  {
+   "id": "giant_screen_3",
+   "s": 2437,
+   "side": "right",
+   "offset_m": 14,
+   "size_m": {
+    "length": 10,
+    "depth": 1,
+    "height": 7
+   },
+   "look": "Big TV screen on two posts, facing the stand across the track.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "screens opposite grandstands from the source; exact spots are estimates",
+   "confidence": "low"
+  },
+  {
+   "id": "giant_screen_4",
+   "s": 3924,
+   "side": "right",
+   "offset_m": 58,
+   "size_m": {
+    "length": 10,
+    "depth": 1,
+    "height": 7
+   },
+   "look": "Big TV screen on two posts, facing the stand across the track.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "screens opposite grandstands from the source; exact spots are estimates",
+   "confidence": "low"
+  },
+  {
+   "id": "giant_screen_5",
+   "s": 6699,
+   "side": "right",
+   "offset_m": 28,
+   "size_m": {
+    "length": 10,
+    "depth": 1,
+    "height": 7
+   },
+   "look": "Big TV screen on two posts, facing the stand across the track.",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "screens opposite grandstands from the source; exact spots are estimates",
+   "confidence": "low"
+  },
+  {
+   "id": "forest_source_descent",
+   "s": 509,
+   "s_to": 1007,
+   "side": "left",
+   "offset_m": 60,
+   "size_m": {
+    "length": 500,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Medium belt of tall dark-green spruce, some lighter broadleaf trees. density=medium",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "medium"
+  },
+  {
+   "id": "forest_raidillon_left",
+   "s": 1007,
+   "s_to": 1347,
+   "side": "left",
+   "offset_m": 90,
+   "size_m": {
+    "length": 330,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Dense belt of tall dark-green spruce, some lighter broadleaf trees. density=dense",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "dense"
+  },
+  {
+   "id": "forest_kemmel_left_1",
+   "s": 1357,
+   "s_to": 1855,
+   "side": "left",
+   "offset_m": 12,
+   "size_m": {
+    "length": 500,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Dense belt of tall dark-green spruce, some lighter broadleaf trees. density=dense",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "dense"
+  },
+  {
+   "id": "forest_kemmel_left_2",
+   "s": 1855,
+   "s_to": 2174,
+   "side": "left",
+   "offset_m": 42,
+   "size_m": {
+    "length": 320,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Dense belt of tall dark-green spruce, some lighter broadleaf trees. density=dense",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "dense"
+  },
+  {
+   "id": "forest_kemmel_left_3",
+   "s": 2174,
+   "s_to": 2314,
+   "side": "left",
+   "offset_m": 12,
+   "size_m": {
+    "length": 140,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Dense belt of tall dark-green spruce, some lighter broadleaf trees. density=dense",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "dense"
+  },
+  {
+   "id": "forest_kemmel_right",
+   "s": 1447,
+   "s_to": 2374,
+   "side": "right",
+   "offset_m": 12,
+   "size_m": {
+    "length": 930,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Dense belt of tall dark-green spruce, some lighter broadleaf trees. density=dense",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "dense"
+  },
+  {
+   "id": "forest_combes",
+   "s": 2314,
+   "s_to": 2974,
+   "side": "left",
+   "offset_m": 85,
+   "size_m": {
+    "length": 650,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Medium belt of tall dark-green spruce, some lighter broadleaf trees. density=medium",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "medium"
+  },
+  {
+   "id": "forest_bruxelles",
+   "s": 2974,
+   "s_to": 3422,
+   "side": "left",
+   "offset_m": 75,
+   "size_m": {
+    "length": 450,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Medium belt of tall dark-green spruce, some lighter broadleaf trees. density=medium",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "medium"
+  },
+  {
+   "id": "forest_pouhon_right",
+   "s": 3422,
+   "s_to": 4151,
+   "side": "right",
+   "offset_m": 115,
+   "size_m": {
+    "length": 730,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Medium belt of tall dark-green spruce, some lighter broadleaf trees. density=medium",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "medium"
+  },
+  {
+   "id": "forest_pouhon_left",
+   "s": 3371,
+   "s_to": 4449,
+   "side": "left",
+   "offset_m": 45,
+   "size_m": {
+    "length": 1080,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Medium belt of tall dark-green spruce, some lighter broadleaf trees. density=medium",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "medium"
+  },
+  {
+   "id": "forest_fagnes",
+   "s": 4449,
+   "s_to": 4897,
+   "side": "left",
+   "offset_m": 62,
+   "size_m": {
+    "length": 440,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Dense belt of tall dark-green spruce, some lighter broadleaf trees. density=dense",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "dense"
+  },
+  {
+   "id": "forest_stavelot_1",
+   "s": 4897,
+   "s_to": 4967,
+   "side": "left",
+   "offset_m": 50,
+   "size_m": {
+    "length": 70,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Medium belt of tall dark-green spruce, some lighter broadleaf trees. density=medium",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "medium"
+  },
+  {
+   "id": "forest_stavelot_2",
+   "s": 4967,
+   "s_to": 5068,
+   "side": "left",
+   "offset_m": 115,
+   "size_m": {
+    "length": 100,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Medium belt of tall dark-green spruce, some lighter broadleaf trees. density=medium",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "medium"
+  },
+  {
+   "id": "forest_stavelot_3",
+   "s": 5068,
+   "s_to": 5358,
+   "side": "left",
+   "offset_m": 50,
+   "size_m": {
+    "length": 290,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Medium belt of tall dark-green spruce, some lighter broadleaf trees. density=medium",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "medium"
+  },
+  {
+   "id": "forest_blanchimont_run_left_1",
+   "s": 5358,
+   "s_to": 5448,
+   "side": "left",
+   "offset_m": 12,
+   "size_m": {
+    "length": 90,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Dense belt of tall dark-green spruce, some lighter broadleaf trees. density=dense",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "dense"
+  },
+  {
+   "id": "forest_blanchimont_run_left_2",
+   "s": 5448,
+   "s_to": 5567,
+   "side": "left",
+   "offset_m": 55,
+   "size_m": {
+    "length": 120,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Dense belt of tall dark-green spruce, some lighter broadleaf trees. density=dense",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "dense"
+  },
+  {
+   "id": "forest_blanchimont_run_left_3",
+   "s": 5567,
+   "s_to": 6628,
+   "side": "left",
+   "offset_m": 12,
+   "size_m": {
+    "length": 1060,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Dense belt of tall dark-green spruce, some lighter broadleaf trees. density=dense",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "dense"
+  },
+  {
+   "id": "forest_blanchimont_run_right",
+   "s": 5358,
+   "s_to": 5827,
+   "side": "right",
+   "offset_m": 12,
+   "size_m": {
+    "length": 470,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Dense belt of tall dark-green spruce, some lighter broadleaf trees. density=dense",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "dense"
+  },
+  {
+   "id": "forest_blanchimont_right",
+   "s": 5827,
+   "s_to": 6648,
+   "side": "right",
+   "offset_m": 55,
+   "size_m": {
+    "length": 820,
+    "depth": 60,
+    "height": 18
+   },
+   "look": "Dense belt of tall dark-green spruce, some lighter broadleaf trees. density=dense",
+   "source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "source_reason": "forest all around the circuit is in the source; density by section is from model memory, no page opened confirms it",
+   "confidence": "medium",
+   "density": "dense"
+  }
+ ],
+ "record": {
+  "time": "1:44.701",
+  "driver": "Sergio Pérez",
+  "car": "Red Bull Racing RB20",
+  "year": 2024,
+  "event": "Belgian Grand Prix",
+  "source": "https://en.wikipedia.org/wiki/Circuit_de_Spa-Francorchamps",
+  "source_2": "https://api.fia.com/sites/default/files/media_kit_spa_2026.pdf",
+  "note": "Both sources agree on time, driver and year; the stored copy of the encyclopedia page dates from 30 Nov 2026, after the 2026 race.",
+  "qualifying_reference": {
+   "time": "1:40.562",
+   "driver": "Norris",
+   "year": 2025,
+   "source": "local: tracks/spa.json and tel/spa/NOR_16.json",
+   "note": "Fastest lap in the local 2025 telemetry set. Not checked against an official page."
+  }
+ },
+ "conflicts": [
+  {
+   "topic": "Turn number of Jacky Ickx / Speaker's Corner",
+   "a": "Turn 9",
+   "a_source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs",
+   "b": "Turn 11",
+   "b_source": "https://en.wikipedia.org/wiki/Circuit_de_Spa-Francorchamps",
+   "b_source_2": "https://racingnews365.com/the-extensive-changes-made-to-spa-ahead-of-the-2022-f1-belgian-gp/amp",
+   "used": "Turn 9, which fits the given distance scale (a left at 3271)."
+  },
+  {
+   "topic": "Turn numbers for Les Combes and Malmedy",
+   "a": "5 and 6 are Les Combes, 7 is Malmedy",
+   "a_source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs",
+   "b": "6 and 7 for Les Combes and Malmedy together",
+   "b_source": "https://www.europeanlemansseries.com/en/article/all-change-at-spa-francorchamps-61df2080cd561e2412cb7b04",
+   "used": "a"
+  },
+  {
+   "topic": "Name of Turn 14",
+   "a": "Campus, with Stavelot as the former name",
+   "a_source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs",
+   "b": "Stavelot",
+   "b_source": "https://en.wikipedia.org/wiki/Circuit_de_Spa-Francorchamps",
+   "used": "Campus as name, Stavelot as alternative."
+  },
+  {
+   "topic": "Which corners received gravel in 2022",
+   "a": "La Source, Les Combes, Speaker's Corner, Pouhon, Stavelot, Blanchimont",
+   "a_source": "https://en.wikipedia.org/wiki/Circuit_de_Spa-Francorchamps",
+   "b": "La Source, Raidillon, Les Combes, Stavelot, Blanchimont (announced plan)",
+   "b_source": "https://www.the-race.com/formula-1/spa-to-add-five-gravel-traps-ahead-of-bike-racings-return.md",
+   "used": "a, plus Malmedy and Bruxelles from the ELMS article."
+  },
+  {
+   "topic": "Surface at Raidillon",
+   "a": "Larger tarmac run-off on both sides",
+   "a_source": "https://www.europeanlemansseries.com/en/article/all-change-at-spa-francorchamps-61df2080cd561e2412cb7b04",
+   "b": "A gravel trap (announced plan)",
+   "b_source": "https://www.the-race.com/formula-1/spa-to-add-five-gravel-traps-ahead-of-bike-racings-return.md",
+   "used": "Tarmac."
+  },
+  {
+   "topic": "Place of the new 4,600-seat stand",
+   "a": "Top of Raidillon",
+   "a_source": "https://www.europeanlemansseries.com/en/article/all-change-at-spa-francorchamps-61df2080cd561e2412cb7b04",
+   "b": "Outside of Eau Rouge",
+   "b_source": "https://www.the-race.com/formula-1/spa-to-add-five-gravel-traps-ahead-of-bike-racings-return.md",
+   "used": "Top of Raidillon. The ticket guide's Gold 3 Eau Rouge, rebuilt in 2022, is probably the same stand (inference)."
+  },
+  {
+   "topic": "Speed Corner grandstand",
+   "a": "Outside the track between Turns 11 and 12",
+   "a_source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "b": "Same page says it shows cars running into Pouhon, which would put it near 3550, before Turn 10",
+   "b_source": "https://gpdestinations.com/tickets-belgian-grand-prix-spa-francorchamps/",
+   "used": "a, low confidence. The page's turn numbers are not consistent with each other."
+  }
+ ],
+ "gaps": [
+  "No page opened gives lap distances for edges, pits or scenery. Every from/to/s, offset, width and size is an estimate placed on the given turn scale, even where the item itself has a URL.",
+  "offset_m is measured from the track edge to the nearest face of the object. In size_m, length runs along the track.",
+  "The 2022 works article from ELMS dates from January 2022 and describes works still under way; the finished state was not checked against photos.",
+  "F1 pit speed limit at Spa: no page opened states it. 80 km/h is from memory.",
+  "Exact pit entry, pit exit and Safety Car Line 2 distances not found.",
+  "Run-off at Fagnes, Turn 15 and the Bus Stop, and the verges on all straights, are not described in any page opened.",
+  "Grandstand sizes not found, except the 4,600 seats at Raidillon. Sides of Gold 4, 6, 7, 11, Silver 4, 5 and 6 and Area 17-27 are inferred.",
+  "Kart track, a big wheel and other fairground items: nothing found, so none are listed. Do not add them as real Spa features.",
+  "spa-francorchamps.be, RacingCircuits.info and photos were not opened: the 12-call web budget was used up."
+ ],
+ "offset_m_measured_from": "track edge to the nearest face of the object",
+ "distance_scale": "Converted to the scale of data/tracks/spa.json, lap 6999.6 m. Sources marked \"estimate\" were not confirmed on any page."
+}

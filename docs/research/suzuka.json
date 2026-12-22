@@ -1,0 +1,830 @@
+{
+ "track": {
+  "id": "suzuka",
+  "name": "Suzuka Circuit",
+  "location": "Suzuka, Mie, Japan",
+  "length_m": 5807,
+  "turn_count": 18,
+  "turns_right": 10,
+  "turns_left": 8,
+  "race_laps": 53,
+  "start_line_s": 296,
+  "start_line_note": "s=0 on this distance scale is the timing (finish) line, not the grid. The race distance is 300 m shorter than 53 full laps, so the grid start line sits about 300 m further on, near s=300. Place the grid behind s=300, not behind s=0.",
+  "source": "https://www.f1technical.net/news/28393",
+  "conventions": {
+   "s": "Lap distance in metres on the scale of the track file.",
+   "side": "Left or right as seen by the driver.",
+   "offset_m": "Track centre line to the centre of the object.",
+   "size_m": "[length along the track, depth away from the track, height].",
+   "edge_type": "Layers joined with + are listed from the track edge outwards.",
+   "source": "A URL covers the facts named in the note. Any part marked 'estimate' is not covered by a page and has its reason next to it. 'memory' means the researcher's general knowledge, not checked against a page."
+  }
+ },
+ "direction": "Clockwise from the start line to the crossover, then anticlockwise after it (figure of eight). Source: https://ja.wikipedia.org/wiki/鈴鹿サーキット for the change of direction at the crossing.",
+ "turns": [
+  {
+   "n": 1,
+   "name": null,
+   "alt": "First Curve (from the brief; not confirmed on any page opened)",
+   "source": "https://www.suzukacircuit.jp/eng/1000km/guide/viewing-area/ (the circuit simply calls it Corner 1)",
+   "s": 710,
+   "dir": "right"
+  },
+  {
+   "n": 2,
+   "name": null,
+   "alt": null,
+   "source": "https://www.suzukacircuit.jp/eng/1000km/guide/viewing-area/ (the circuit simply calls it Corner 2)",
+   "s": 825,
+   "dir": "right"
+  },
+  {
+   "n": 3,
+   "name": "S Curves",
+   "alt": "Esses; sponsor name ASURA S-curve since March 2024. One group name for T3-T6, so show it once",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット",
+   "s": 1073,
+   "dir": "left"
+  },
+  {
+   "n": 4,
+   "name": "S Curves",
+   "alt": "Esses (group name T3-T6)",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット",
+   "s": 1206,
+   "dir": "right"
+  },
+  {
+   "n": 5,
+   "name": "S Curves",
+   "alt": "Esses (group name T3-T6)",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット",
+   "s": 1361,
+   "dir": "left"
+  },
+  {
+   "n": 6,
+   "name": "S Curves",
+   "alt": "Gyaku-bank (reverse bank), the Japanese name for the last right-hander of the group",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット (match to T6 inferred: it is the last right before the T7 left)",
+   "s": 1528,
+   "dir": "right"
+  },
+  {
+   "n": 7,
+   "name": "Dunlop Curve",
+   "alt": "NIPPO Corner (sponsor name since June 2023)",
+   "source": "https://en.wikipedia.org/wiki/Suzuka_Circuit",
+   "s": 1857,
+   "dir": "left"
+  },
+  {
+   "n": 8,
+   "name": "Degner 1",
+   "alt": "Degner Curve",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット (number matched by geometry, see conflicts)",
+   "s": 2271,
+   "dir": "right"
+  },
+  {
+   "n": 9,
+   "name": "Degner 2",
+   "alt": "Degner Curve",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット (number matched by geometry, see conflicts)",
+   "s": 2427,
+   "dir": "right"
+  },
+  {
+   "n": 10,
+   "name": null,
+   "alt": "110R (radius label used in Japanese sources, not common in English broadcasts)",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット",
+   "s": 2745,
+   "dir": "right"
+  },
+  {
+   "n": 11,
+   "name": "Hairpin",
+   "alt": "NISSIN Brake Hairpin (sponsor name since April 2020)",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット",
+   "s": 2903,
+   "dir": "left"
+  },
+  {
+   "n": 12,
+   "name": "200R",
+   "alt": "Matchan (Japanese nickname for the 200R/250R stretch)",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット",
+   "s": 3159,
+   "dir": "right"
+  },
+  {
+   "n": 13,
+   "name": "Spoon Curve",
+   "alt": "Spoon, first part (group name T13-T14)",
+   "source": "https://f1chronicle.com/suzuka-international-racing-course-corners-guide",
+   "s": 3797,
+   "dir": "left"
+  },
+  {
+   "n": 14,
+   "name": "Spoon Curve",
+   "alt": "Spoon, second part (group name T13-T14)",
+   "source": "https://f1chronicle.com/suzuka-international-racing-course-corners-guide",
+   "s": 3955,
+   "dir": "left"
+  },
+  {
+   "n": 15,
+   "name": "130R",
+   "alt": null,
+   "source": "https://en.wikipedia.org/wiki/Suzuka_Circuit",
+   "s": 4995,
+   "dir": "left"
+  },
+  {
+   "n": 16,
+   "name": "Casio Triangle",
+   "alt": "Hitachi Astemo Chicane (sponsor name since March 2021). Group name T16-T17",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット",
+   "s": 5390,
+   "dir": "right"
+  },
+  {
+   "n": 17,
+   "name": "Casio Triangle",
+   "alt": "Hitachi Astemo Chicane. Group name T16-T17",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット",
+   "s": 5464,
+   "dir": "left"
+  },
+  {
+   "n": 18,
+   "name": null,
+   "alt": "Final Corner (a description used in Japanese sources, not a proper name)",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット",
+   "s": 5631,
+   "dir": "right"
+  }
+ ],
+ "crossover": {
+  "upper": {
+   "s": 4908,
+   "section": "Back straight (West Straight), about 90 m before 130R (T15)"
+  },
+  "lower": {
+   "s": 2543,
+   "section": "Exit of Degner 2 (T9), about 120 m after the apex and before T10"
+  },
+  "which_is_above_source": "https://en.wikipedia.org/wiki/Suzuka_Circuit and https://ja.wikipedia.org/wiki/鈴鹿サーキット",
+  "distances_source": "Computed from the project's own centre line (tracks/suzuka.json), rescaled to 5807 m. Expect about +/-15 m.",
+  "crossing_angle_deg": 60,
+  "road_level_difference_m": 5.3,
+  "road_level_difference_source": "Computed from the elevation in tracks/suzuka.json. That profile is smoothed, so the true value may differ.",
+  "clearance_m": 4.3,
+  "clearance_source": "estimate: 5.3 m level difference minus a deck assumed to be 1 m thick. No page opened gives a clearance.",
+  "bridge_size_m": [
+   30,
+   14,
+   1
+  ],
+  "bridge_look": "Short, flat, plain grey concrete road bridge with solid side walls below and a barrier plus debris fence on top; the parapet is a good spot for an advertising band.",
+  "bridge_source": "estimate: from memory; no page opened describes the structure or its size."
+ },
+ "edges": [
+  {
+   "from": 0,
+   "to": 553,
+   "side": "left",
+   "type": "grass+wall",
+   "note": "Narrow verge, then wall and debris fence in front of the main grandstand.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 553,
+   "to": 1006,
+   "side": "left",
+   "type": "asphalt+gravel+tyre_barrier",
+   "note": "Outside of T1 and T2, one of the widest run-offs on the lap. Sourced: the circuit in general has paved run-off with gravel beyond it, and the T1-T2 kerbs were widened in 2017 with paving in place of artificial grass. Estimate: exact extent and the tyre barrier.",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット"
+  },
+  {
+   "from": 1006,
+   "to": 1139,
+   "side": "left",
+   "type": "grass",
+   "note": "Inside of T3.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 1139,
+   "to": 1292,
+   "side": "left",
+   "type": "grass+gravel",
+   "note": "Outside of T4. Gravel traps exist somewhere along T1-T8 (GPFans), but the page does not say at which turns.",
+   "source": "estimate: placed on the outside of the corner; background https://www.gpfans.com/en/f1-news/1045851/f1-fia-confirm-japanese-grand-prix-track-changes/"
+  },
+  {
+   "from": 1292,
+   "to": 1442,
+   "side": "left",
+   "type": "grass",
+   "note": "Inside of T5.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 1442,
+   "to": 1711,
+   "side": "left",
+   "type": "grass+gravel+tyre_barrier",
+   "note": "Outside of T6.",
+   "source": "estimate: placed on the outside of the corner; background https://www.gpfans.com/en/f1-news/1045851/f1-fia-confirm-japanese-grand-prix-track-changes/"
+  },
+  {
+   "from": 1711,
+   "to": 2138,
+   "side": "left",
+   "type": "grass",
+   "note": "Inside of T7 and the run up to Degner.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 2138,
+   "to": 2360,
+   "side": "left",
+   "type": "gravel+tyre_barrier",
+   "note": "Outside of Degner 1 (T8), gravel close behind the kerb.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 2360,
+   "to": 2511,
+   "side": "left",
+   "type": "gravel+tyre_barrier",
+   "note": "Outside of Degner 2 (T9), short run-off. Sourced: a double kerb was added at T9. Estimate: surface and barrier.",
+   "source": "https://www.gpfans.com/en/f1-news/1045851/f1-fia-confirm-japanese-grand-prix-track-changes/"
+  },
+  {
+   "from": 2511,
+   "to": 2578,
+   "side": "left",
+   "type": "wall",
+   "note": "Underpass wall below the back straight.",
+   "source": "estimate: follows from the bridge position"
+  },
+  {
+   "from": 2578,
+   "to": 2838,
+   "side": "left",
+   "type": "grass+gravel+tyre_barrier",
+   "note": "Outside of T10 (110R). Sourced: gravel on this side, enlarged in May 2020. Estimate: verge and barrier.",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット"
+  },
+  {
+   "from": 2838,
+   "to": 2973,
+   "side": "left",
+   "type": "grass",
+   "note": "Inside of the hairpin (T11).",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 2973,
+   "to": 3712,
+   "side": "left",
+   "type": "grass+guardrail",
+   "note": "Outside of T12 (200R) and approach to Spoon, trees behind.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 3712,
+   "to": 4047,
+   "side": "left",
+   "type": "grass",
+   "note": "Inside of Spoon (T13-T14).",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 4047,
+   "to": 4876,
+   "side": "left",
+   "type": "grass+guardrail",
+   "note": "Back straight.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 4876,
+   "to": 4940,
+   "side": "left",
+   "type": "wall",
+   "note": "Bridge parapet.",
+   "source": "estimate: follows from the bridge position"
+  },
+  {
+   "from": 4940,
+   "to": 5349,
+   "side": "left",
+   "type": "grass+guardrail",
+   "note": "Inside of 130R (T15) and approach to the chicane.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 5349,
+   "to": 5482,
+   "side": "left",
+   "type": "asphalt+gravel+tyre_barrier",
+   "note": "Outside of the chicane entry (T16), works as an escape area for missed braking.",
+   "source": "estimate: from memory, in line with the paved-then-gravel pattern on https://ja.wikipedia.org/wiki/鈴鹿サーキット"
+  },
+  {
+   "from": 5482,
+   "to": 5700,
+   "side": "left",
+   "type": "grass+tyre_barrier",
+   "note": "Outside of T18, downhill on to the main straight.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 5700,
+   "to": 5803,
+   "side": "left",
+   "type": "grass+wall",
+   "note": "Start of the main straight, wall and debris fence.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 0,
+   "to": 395,
+   "side": "right",
+   "type": "pit_wall",
+   "note": "Sourced: a pit wall separates the pit lane from the main straight. Estimate: side and extent.",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット"
+  },
+  {
+   "from": 395,
+   "to": 642,
+   "side": "right",
+   "type": "wall+asphalt",
+   "note": "Pit exit road running alongside the track towards T1.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 642,
+   "to": 952,
+   "side": "right",
+   "type": "grass",
+   "note": "Inside of T1-T2.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 952,
+   "to": 1139,
+   "side": "right",
+   "type": "grass+gravel+tyre_barrier",
+   "note": "Outside of T3.",
+   "source": "estimate: placed on the outside of the corner; background https://www.gpfans.com/en/f1-news/1045851/f1-fia-confirm-japanese-grand-prix-track-changes/"
+  },
+  {
+   "from": 1139,
+   "to": 1292,
+   "side": "right",
+   "type": "grass",
+   "note": "Inside of T4.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 1292,
+   "to": 1442,
+   "side": "right",
+   "type": "grass+gravel+tyre_barrier",
+   "note": "Outside of T5.",
+   "source": "estimate: placed on the outside of the corner; background https://www.gpfans.com/en/f1-news/1045851/f1-fia-confirm-japanese-grand-prix-track-changes/"
+  },
+  {
+   "from": 1442,
+   "to": 1660,
+   "side": "right",
+   "type": "grass",
+   "note": "Inside of T6.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 1660,
+   "to": 2138,
+   "side": "right",
+   "type": "gravel+tyre_barrier",
+   "note": "Outside of Dunlop (T7). Sourced: run-off depth raised from 12 m to 25 m in 2002; f1chronicle adds that it was reworked after a 2014 accident. Estimate: gravel surface and tyre barrier.",
+   "source": "https://en.wikipedia.org/wiki/Suzuka_Circuit"
+  },
+  {
+   "from": 2138,
+   "to": 2511,
+   "side": "right",
+   "type": "grass",
+   "note": "Inside of both Degner corners.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 2511,
+   "to": 2578,
+   "side": "right",
+   "type": "wall",
+   "note": "Underpass wall below the back straight.",
+   "source": "estimate: follows from the bridge position"
+  },
+  {
+   "from": 2578,
+   "to": 2838,
+   "side": "right",
+   "type": "grass",
+   "note": "Inside of T10.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 2838,
+   "to": 2993,
+   "side": "right",
+   "type": "asphalt+gravel+tyre_barrier",
+   "note": "Outside of the hairpin (T11).",
+   "source": "estimate: from memory, in line with the paved-then-gravel pattern on https://ja.wikipedia.org/wiki/鈴鹿サーキット"
+  },
+  {
+   "from": 2993,
+   "to": 3712,
+   "side": "right",
+   "type": "grass+guardrail",
+   "note": "Inside of T12 (200R) and approach to Spoon.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 3712,
+   "to": 4126,
+   "side": "right",
+   "type": "asphalt+gravel+tyre_barrier",
+   "note": "Outside of Spoon (T13-T14). Sourced: new debris fence on the right at T13 in 2026. Estimate: surfaces and tyre barrier.",
+   "source": "https://www.fia.com/system/files/decision-document/2026_japanese_grand_prix_-_race_directors_competition_notes_.pdf"
+  },
+  {
+   "from": 4126,
+   "to": 4876,
+   "side": "right",
+   "type": "grass+guardrail",
+   "note": "Back straight.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 4876,
+   "to": 4940,
+   "side": "right",
+   "type": "wall",
+   "note": "Bridge parapet.",
+   "source": "estimate: follows from the bridge position"
+  },
+  {
+   "from": 4940,
+   "to": 5203,
+   "side": "right",
+   "type": "asphalt+tyre_barrier",
+   "note": "Outside of 130R (T15). Sourced: the barrier is close enough for a loss of control to be serious. Estimate: surface and barrier type.",
+   "source": "https://f1chronicle.com/suzuka-international-racing-course-corners-guide"
+  },
+  {
+   "from": 5203,
+   "to": 5338,
+   "side": "right",
+   "type": "grass+guardrail",
+   "note": "Between 130R and the pit entry.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 5338,
+   "to": 5700,
+   "side": "right",
+   "type": "grass+asphalt",
+   "note": "Inside of T16 and T18; the pit entry road runs beyond the verge.",
+   "source": "estimate: from memory"
+  },
+  {
+   "from": 5700,
+   "to": 5803,
+   "side": "right",
+   "type": "pit_wall",
+   "note": "Pit wall starts after the last corner.",
+   "source": "estimate: from memory"
+  }
+ ],
+ "pit": {
+  "side": "right",
+  "side_source": "estimate: from memory, and consistent with FIA notes that mention the right-hand side of the pit entry road and bollard (https://www.fia.com/system/files/decision-document/2026_japanese_grand_prix_-_race_directors_competition_notes_.pdf)",
+  "entry_s": 5338,
+  "entry_note": "Leaves the track on the right between 130R and the chicane, so pitting cars skip the chicane. The entry was moved about 70 m towards 130R in 1991.",
+  "entry_source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット for the 1991 move | estimate: the distance, from memory (+/-50 m)",
+  "exit_s": 642,
+  "exit_note": "Rejoins on the right just before T1. A painted line keeps cars leaving the pits to the inside after the exit.",
+  "exit_source": "https://www.fia.com/system/files/decision-document/2026_japanese_grand_prix_-_race_directors_competition_notes_.pdf for the painted line | estimate: the distance, from memory (+/-80 m)",
+  "speed_limit_kmh": 80,
+  "speed_limit_source": "https://www.f1technical.net/news/28393",
+  "garages": {
+   "from_s": 5758,
+   "to_s": 326,
+   "side": "right",
+   "note": "Ground floor of the pit building beside the main straight. Building replaced in 2008-2009, with a media centre and third-floor hospitality above."
+  },
+  "garages_source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット for the building | estimate: start and end distances"
+ },
+ "scenery": [
+  {
+   "id": "ferris_wheel",
+   "s": 5721,
+   "side": "left",
+   "offset_m": 85,
+   "size_m": [
+    46,
+    8,
+    50
+   ],
+   "look": "Large Ferris wheel (Circuit Wheel) just past the last corner, behind the start of the main straight. White spokes and A-frame legs, small cabins in mixed bright colours, 6 seats each.",
+   "source": "https://www.suzukacircuit.jp/eng/park/attraction/circuit-wheel (top about 50 m above ground, 6 per cabin) | position computed from the coordinates on https://coasterpedia.net/wiki/Circuit_Wheel against jp-1962.json, fit error about 2 m, precision of the published coordinates unknown | estimate: diameter, depth and all colours, from memory"
+  },
+  {
+   "id": "amusement_park",
+   "s": 5652,
+   "side": "left",
+   "offset_m": 170,
+   "size_m": [
+    300,
+    150,
+    12
+   ],
+   "look": "Suzuka Circuit Park around the wheel: a few low coloured pavilions, one small coaster loop, flags and trees.",
+   "source": "https://coasterpedia.net/wiki/Circuit_Wheel (the wheel stands inside the park) | estimate: extent and look"
+  },
+  {
+   "id": "main_grandstand",
+   "s": 138,
+   "side": "left",
+   "offset_m": 42,
+   "size_m": [
+    380,
+    35,
+    20
+   ],
+   "look": "Long stepped stand (V1 and V2) facing the pits, grey concrete, coloured seat blocks, flat roof over the rear rows.",
+   "source": "https://www.suzukacircuit.jp/eng/1000km/guide/viewing-area/ (V1/V2 on the main straight with view of the pits) | estimate: side (opposite the pits), size, look"
+  },
+  {
+   "id": "pit_building",
+   "s": 138,
+   "side": "right",
+   "offset_m": 42,
+   "size_m": [
+    380,
+    20,
+    13
+   ],
+   "look": "White and glass three-level block: garage doors at ground level, glazed upper floors, terrace on top.",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット (rebuilt 2008-2009, media centre, third-floor hospitality) | estimate: size, side, look"
+  },
+  {
+   "id": "big_screen",
+   "s": 198,
+   "side": "right",
+   "offset_m": 60,
+   "size_m": [
+    14,
+    1,
+    8
+   ],
+   "look": "Dark video screen on a frame, facing the main grandstand.",
+   "source": "https://www.suzukacircuit.jp/eng/1000km/guide/viewing-area/ (a large screen is visible from V1/V2) | estimate: position and size"
+  },
+  {
+   "id": "stand_t1_t2",
+   "s": 794,
+   "side": "left",
+   "offset_m": 85,
+   "size_m": [
+    160,
+    20,
+    10
+   ],
+   "look": "Open stepped stand behind the T1-T2 run-off, no roof.",
+   "source": "estimate: from memory; no page opened gives its position"
+  },
+  {
+   "id": "stand_s_curves",
+   "s": 1209,
+   "side": "left",
+   "offset_m": 45,
+   "size_m": [
+    180,
+    15,
+    8
+   ],
+   "look": "Low open stand on a grass bank, close to the track.",
+   "source": "https://www.suzukacircuit.jp/eng/1000km/guide/viewing-area/ (seats close to the track at the S Curves) | estimate: side, distance and size"
+  },
+  {
+   "id": "stand_degner",
+   "s": 2444,
+   "side": "left",
+   "offset_m": 50,
+   "size_m": [
+    70,
+    12,
+    8
+   ],
+   "look": "Small open stand behind the Degner 2 run-off.",
+   "source": "https://f1chronicle.com/suzuka-international-racing-course-corners-guide (a stand near Degner 2) | estimate: side, distance and size"
+  },
+  {
+   "id": "crossover_bridge",
+   "s": 2543,
+   "side": "both",
+   "offset_m": 0,
+   "size_m": [
+    14,
+    30,
+    6
+   ],
+   "look": "Flat grey concrete bridge carrying the back straight (s=4912) over the lower road, banner on the parapet.",
+   "source": "https://en.wikipedia.org/wiki/Suzuka_Circuit (which road is above) | estimate: look and size"
+  },
+  {
+   "id": "stand_hairpin",
+   "s": 2913,
+   "side": "right",
+   "offset_m": 50,
+   "size_m": [
+    100,
+    15,
+    8
+   ],
+   "look": "Open stand on a slope around the outside of the hairpin.",
+   "source": "estimate: from memory; the official page lists a hairpin viewing area without a position"
+  },
+  {
+   "id": "spoon_bank",
+   "s": 3880,
+   "side": "right",
+   "offset_m": 70,
+   "size_m": [
+    250,
+    30,
+    8
+   ],
+   "look": "Grass hillside for general admission, dotted with people, trees along the top.",
+   "source": "https://f1chronicle.com/suzuka-international-racing-course-corners-guide (hillside general admission at Spoon) | estimate: side, distance and size"
+  },
+  {
+   "id": "bank_130r",
+   "s": 5026,
+   "side": "right",
+   "offset_m": 65,
+   "size_m": [
+    150,
+    25,
+    8
+   ],
+   "look": "Grass hillside for general admission above 130R.",
+   "source": "https://f1chronicle.com/suzuka-international-racing-course-corners-guide (hillside general admission above 130R) | estimate: side, distance and size"
+  },
+  {
+   "id": "stand_chicane",
+   "s": 5454,
+   "side": "left",
+   "offset_m": 55,
+   "size_m": [
+    140,
+    25,
+    14
+   ],
+   "look": "Tall open stand overlooking the chicane, with the Ferris wheel visible behind it further along.",
+   "source": "estimate: from memory; no page opened gives its position"
+  },
+  {
+   "id": "trees_west",
+   "s": 3512,
+   "side": "both",
+   "offset_m": 45,
+   "size_m": [
+    1200,
+    40,
+    10
+   ],
+   "look": "Dense dark green woodland on low hills on both sides from the hairpin to Spoon.",
+   "source": "estimate: from memory"
+  },
+  {
+   "id": "trees_back_straight",
+   "s": 4451,
+   "side": "right",
+   "offset_m": 40,
+   "size_m": [
+    800,
+    30,
+    9
+   ],
+   "look": "Belt of rounded green trees behind the guardrail.",
+   "source": "estimate: from memory"
+  },
+  {
+   "id": "hotel",
+   "s": 198,
+   "side": "left",
+   "offset_m": 350,
+   "size_m": [
+    90,
+    20,
+    18
+   ],
+   "look": "Plain light-coloured mid-rise blocks among trees, background only.",
+   "source": "https://ja.wikipedia.org/wiki/鈴鹿サーキット (Suzuka Circuit Hotel is next to the circuit, 10-15 minutes on foot from the paddock) | estimate: position, side, size and look, low confidence"
+  },
+  {
+   "id": "kerbs",
+   "s": 0,
+   "side": "both",
+   "offset_m": 0,
+   "size_m": [
+    0,
+    1.5,
+    0.05
+   ],
+   "look": "Red and white striped kerbs at every corner, with a double kerb at Degner 2 (T9).",
+   "source": "https://www.gpfans.com/en/f1-news/1045851/f1-fia-confirm-japanese-grand-prix-track-changes/ (double kerb at T9) | estimate: colours and size, from memory"
+  }
+ ],
+ "record": {
+  "type": "race lap record",
+  "time": "1:30.965",
+  "seconds": 90.965,
+  "driver": "Andrea Kimi Antonelli",
+  "team": "Mercedes",
+  "year": 2025,
+  "source": "https://en.wikipedia.org/wiki/Suzuka_Circuit (copy dated 23 November 2026, so it still stood after the 2026 race)",
+  "source_2": "https://www.f1technical.net/news/28393",
+  "fastest_lap_any_session": {
+   "time": "1:26.983",
+   "seconds": 86.983,
+   "driver": "Max Verstappen",
+   "year": 2025,
+   "session": "qualifying",
+   "source": "https://en.wikipedia.org/wiki/Suzuka_Circuit"
+  }
+ },
+ "conflicts": [
+  {
+   "topic": "Dunlop and Degner turn numbers",
+   "a": "Wikipedia: Dunlop is T7",
+   "b": "f1chronicle: S Curves T3-T7, Dunlop T8, Degner T9 and T10",
+   "used": "Dunlop T7, Degner 1 T8, Degner 2 T9",
+   "why": "In the project geometry T7 is a left and T8 and T9 are tight rights, and the crossover comes right after T9. T10 is only a gentle right, which matches 110R."
+  },
+  {
+   "topic": "Direction of T2",
+   "a": "f1chronicle: left-hander",
+   "b": "Japanese Wikipedia and the project geometry: right-hander",
+   "used": "right"
+  },
+  {
+   "topic": "Road above the underpass",
+   "a": "f1chronicle: main straight",
+   "b": "English and Japanese Wikipedia: back straight (West Straight)",
+   "used": "back straight, confirmed by the geometry"
+  },
+  {
+   "topic": "Extent of the final chicane",
+   "a": "f1chronicle: T16-T18",
+   "b": "Japanese Wikipedia: a right-left chicane, then a separate last corner",
+   "used": "chicane T16-T17, T18 separate"
+  },
+  {
+   "topic": "Lap record",
+   "a": "1:30.965, Antonelli, 2025 race (English Wikipedia, f1technical)",
+   "b": "1:27.064, Vettel, 2019 qualifying (Japanese Wikipedia, copy dated April 2025)",
+   "used": "1:30.965",
+   "why": "The second is a qualifying time and has been beaten since."
+  },
+  {
+   "topic": "Chicane and corner sponsor names",
+   "a": "Traditional names: Casio Triangle, Dunlop, Hairpin",
+   "b": "Sponsor names: Hitachi Astemo Chicane, NIPPO Corner, NISSIN Brake Hairpin, ASURA S-curve",
+   "used": "traditional names, sponsor names kept in alt"
+  }
+ ],
+ "gaps": [
+  "Run-off surface corner by corner: no page opened gives it. Only T10 left (gravel), the T7 depth (25 m) and the general paved-then-gravel pattern are sourced. All other edge types are estimates.",
+  "Pit entry and exit distances, and an explicit statement of the pit side: not found. The FIA 2026 notes mention the lines but give no distances or map text.",
+  "Bridge clearance, size and appearance: not found.",
+  "Ferris wheel colours, diameter, cabin count and facing direction: not found. Only the height and seats per cabin are official.",
+  "Kerb colours: not found.",
+  "Grandstand positions, sides and sizes: only the V1/V2, S Curves, Degner 2, Spoon and 130R areas are mentioned at all. A ticket-seller seating guide was tried but the company has closed and the page is gone.",
+  "Hotel position relative to the track: only that it is next to the circuit.",
+  "'First Curve' as the name of T1: not confirmed on any page opened.",
+  "RacingCircuits.info and formula1.com were not opened; the limit of 14 web calls was reached.",
+  "Sponsor names may have changed: the Japanese Wikipedia copy used is dated April 2025."
+ ],
+ "offset_m_measured_from": "track centre line to the centre of the object",
+ "distance_scale": "Converted to the scale of data/tracks/suzuka.json, lap 5802.7 m. Sources marked \"estimate\" were not confirmed on any page."
+}

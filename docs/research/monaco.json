@@ -1,0 +1,1134 @@
+{
+ "track": {
+  "name": "Circuit de Monaco",
+  "layout": "current Grand Prix layout, in use since the 2015 Tabac change",
+  "length_m": 3337,
+  "turns_count": 19,
+  "source": "https://en.wikipedia.org/wiki/Circuit_de_Monaco",
+  "conventions": {
+   "s": "Lap distance in metres on the scale of the track file.",
+   "side": "left or right in driving direction",
+   "offset_m": "from the road centre line to the CENTRE of the object",
+   "size_m": "[length along the road, depth away from the road, height]",
+   "source": "A URL means the page supports the item. 'estimate' means no page read supports it; the reason is in 'reason'. When a URL item also has 'estimated', the listed fields are not from that page.",
+   "how_positions_were_estimated": "Approximate landmark coordinates (from memory, not checked against a page) projected on the georeferenced centre line, then each box tested so that it does not overlap the road."
+  }
+ },
+ "direction": "clockwise",
+ "turns": [
+  {
+   "n": 1,
+   "name": "Sainte Devote",
+   "alt": [
+    "Sainte-Dévote",
+    "Ste Devote"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 186,
+   "dir": "right"
+  },
+  {
+   "n": 2,
+   "name": "Beau Rivage",
+   "alt": [],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 573,
+   "dir": "right"
+  },
+  {
+   "n": 3,
+   "name": "Massenet",
+   "alt": [],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 736,
+   "dir": "left"
+  },
+  {
+   "n": 4,
+   "name": "Casino",
+   "alt": [
+    "Casino Square"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 865,
+   "dir": "right"
+  },
+  {
+   "n": 5,
+   "name": "Mirabeau Haute",
+   "alt": [
+    "Mirabeau Superior",
+    "Mirabeau"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 1104,
+   "dir": "right"
+  },
+  {
+   "n": 6,
+   "name": "Fairmont Hairpin",
+   "alt": [
+    "Grand Hotel Hairpin",
+    "Loews Hairpin",
+    "Station Hairpin"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 1229,
+   "dir": "left"
+  },
+  {
+   "n": 7,
+   "name": "Mirabeau Bas",
+   "alt": [
+    "Mirabeau Inferior"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 1312,
+   "dir": "right"
+  },
+  {
+   "n": 8,
+   "name": "Portier",
+   "alt": [
+    "Le Portier"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 1411,
+   "dir": "right"
+  },
+  {
+   "n": 9,
+   "name": "Tunnel",
+   "alt": [],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 1735,
+   "dir": "right"
+  },
+  {
+   "n": 10,
+   "name": "Nouvelle Chicane",
+   "alt": [
+    "Chicane du Port (name before 1986)"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 2057,
+   "dir": "left"
+  },
+  {
+   "n": 11,
+   "name": "Nouvelle Chicane",
+   "alt": [
+    "Chicane du Port (name before 1986)"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 2116,
+   "dir": "right"
+  },
+  {
+   "n": 12,
+   "name": "Tabac",
+   "alt": [
+    "Bureau de Tabac"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 2341,
+   "dir": "left"
+  },
+  {
+   "n": 13,
+   "name": "Louis Chiron",
+   "alt": [
+    "Swimming Pool",
+    "Piscine (first part)"
+   ],
+   "source": "https://f1chronicle.com/circuit-de-monaco-technical-guide/",
+   "s": 2493,
+   "dir": "left"
+  },
+  {
+   "n": 14,
+   "name": "Louis Chiron",
+   "alt": [
+    "Swimming Pool",
+    "Piscine (first part)"
+   ],
+   "source": "https://f1chronicle.com/circuit-de-monaco-technical-guide/",
+   "s": 2524,
+   "dir": "right"
+  },
+  {
+   "n": 15,
+   "name": "Piscine",
+   "alt": [
+    "Swimming Pool"
+   ],
+   "source": "https://f1chronicle.com/circuit-de-monaco-technical-guide/",
+   "s": 2662,
+   "dir": "right"
+  },
+  {
+   "n": 16,
+   "name": "Piscine",
+   "alt": [
+    "Swimming Pool",
+    "Swimming Pool exit"
+   ],
+   "source": "https://f1chronicle.com/circuit-de-monaco-technical-guide/",
+   "s": 2688,
+   "dir": "left"
+  },
+  {
+   "n": 17,
+   "name": null,
+   "alt": [],
+   "note": "formula1.com states that this small bend has no nickname; show only the number.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 2760,
+   "dir": "left"
+  },
+  {
+   "n": 18,
+   "name": "La Rascasse",
+   "alt": [
+    "Rascasse"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 2880,
+   "dir": "right"
+  },
+  {
+   "n": 19,
+   "name": "Antony Noghes",
+   "alt": [
+    "Antony Noghès",
+    "Anthony Noghes (common misspelling)"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "s": 2982,
+   "dir": "right"
+  }
+ ],
+ "width": {
+  "documented_figures": [],
+  "documented_note": "No page read gives a road width in metres, overall or for any corner. Every number below is an estimate for the game.",
+  "overall": {
+   "min_m": 8,
+   "typical_m": 10,
+   "max_m": 12,
+   "source": "estimate",
+   "reason": "Two-lane city streets between guard rails; must fit two cars of about 2 m side by side with a small margin. No published figure found."
+  },
+  "places": [
+   {
+    "place": "Start straight",
+    "from": 3022,
+    "to": 133,
+    "width_m": 11,
+    "source": "estimate",
+    "reason": "Boulevard with a two-column staggered grid; the straight wraps past the start line."
+   },
+   {
+    "place": "Sainte Devote",
+    "from": 133,
+    "to": 243,
+    "width_m": 12,
+    "source": "estimate",
+    "reason": "The entrance was widened in 2003 (Wikipedia, no figure) and the pit exit joins here."
+   },
+   {
+    "place": "Beau Rivage climb",
+    "from": 243,
+    "to": 685,
+    "width_m": 10,
+    "source": "estimate",
+    "reason": "Ordinary two-lane avenue between rails."
+   },
+   {
+    "place": "Massenet",
+    "from": 685,
+    "to": 803,
+    "width_m": 9.5,
+    "source": "estimate",
+    "reason": "Walls close on both sides (f1chronicle.com, no figure)."
+   },
+   {
+    "place": "Casino",
+    "from": 803,
+    "to": 923,
+    "width_m": 10,
+    "source": "estimate",
+    "reason": "Walls close on both sides (f1chronicle.com, no figure); square opens slightly."
+   },
+   {
+    "place": "Descent to Mirabeau",
+    "from": 923,
+    "to": 1161,
+    "width_m": 9,
+    "source": "estimate",
+    "reason": "Narrow avenue; barrier on the left stands on the pavement (pitpass.com, no figure)."
+   },
+   {
+    "place": "Fairmont Hairpin",
+    "from": 1181,
+    "to": 1272,
+    "width_m": 10,
+    "source": "estimate",
+    "reason": "Needs extra room for full steering lock."
+   },
+   {
+    "place": "Mirabeau Bas and Portier",
+    "from": 1272,
+    "to": 1457,
+    "width_m": 9,
+    "source": "estimate",
+    "reason": "Narrow linked right-handers."
+   },
+   {
+    "place": "Tunnel",
+    "from": 1457,
+    "to": 1869,
+    "width_m": 9.5,
+    "source": "estimate",
+    "reason": "Two-lane road tunnel with rails on both sides."
+   },
+   {
+    "place": "Nouvelle Chicane",
+    "from": 2030,
+    "to": 2152,
+    "width_m": 9,
+    "source": "estimate",
+    "reason": "Tight left-right between kerbs."
+   },
+   {
+    "place": "Tabac",
+    "from": 2310,
+    "to": 2385,
+    "width_m": 9.5,
+    "source": "estimate",
+    "reason": "Barrier very close to the car at the exit (f1chronicle.com)."
+   },
+   {
+    "place": "Swimming pool section",
+    "from": 2476,
+    "to": 2722,
+    "width_m": 9.5,
+    "source": "estimate",
+    "reason": "Quayside road, tight barriers on both sides (f1chronicle.com)."
+   },
+   {
+    "place": "La Rascasse",
+    "from": 2858,
+    "to": 2944,
+    "width_m": 8,
+    "source": "estimate",
+    "reason": "Treated as the narrowest place because of the tight 135 degree turn round the bar."
+   },
+   {
+    "place": "Antony Noghes",
+    "from": 2944,
+    "to": 3022,
+    "width_m": 9,
+    "source": "estimate",
+    "reason": "Tight right-hander beside the pit entry."
+   }
+  ]
+ },
+ "edges": [
+  {
+   "from": 0,
+   "to": 3316,
+   "side": "both",
+   "type": "guard rail",
+   "note": "Default for the whole lap: steel guard rail with debris fence right at the road edge and almost no run-off. No gravel or grass was mentioned on any page read. Put the rail about 0.5-1 m outside the white line (distance is an estimate).",
+   "source": "https://f1chronicle.com/circuit-de-monaco-technical-guide/"
+  },
+  {
+   "from": 0,
+   "to": 3316,
+   "side": "both",
+   "type": "totals",
+   "note": "Event set-up in 2014: about 21 km of rail, 1 km of TecPro, 20,000 square metres of netting and 3,000 tyres. TecPro and tyres are therefore the exception, only at a few corners.",
+   "source": "https://www.formula1.com/en/latest/features/2014/5/Monte-Carlos-miracle---making-Monaco-race-ready.html"
+  },
+  {
+   "from": 31,
+   "to": 218,
+   "side": "right",
+   "type": "pit exit road",
+   "note": "Pit exit road beside the straight; it cuts across Sainte Devote and joins after Turn 1, separated by a painted line. Start and end distances are estimates.",
+   "source": "https://www.fia.com/system/files/decision-document/2026_monaco_grand_prix_-_race_directors_competition_notes.pdf"
+  },
+  {
+   "from": 169,
+   "to": 218,
+   "side": "left",
+   "type": "TecPro barrier with short escape area",
+   "note": "TecPro at Sainte Devote is documented. The side (outside of the right-hander, straight on) and the short escape area before the chapel are estimates.",
+   "source": "https://new.pitpass.com/59138/Changes-to-the-track-at-Monaco"
+  },
+  {
+   "from": 218,
+   "to": 725,
+   "side": "both",
+   "type": "guard rail",
+   "note": "Rails with extra posts between Turns 1 and 3.",
+   "source": "https://new.pitpass.com/59138/Changes-to-the-track-at-Monaco"
+  },
+  {
+   "from": 854,
+   "to": 897,
+   "side": "left",
+   "type": "tyre barrier",
+   "note": "TecPro on the left of Turn 4 was replaced by tyres for 2026; earlier years had TecPro. Length is an estimate.",
+   "source": "https://www.fia.com/system/files/decision-document/2026_monaco_grand_prix_-_race_directors_competition_notes.pdf"
+  },
+  {
+   "from": 897,
+   "to": 1080,
+   "side": "left",
+   "type": "guard rail on the pavement",
+   "note": "Between Turns 4 and 5 the left rail stands on the pavement, not on the road.",
+   "source": "https://new.pitpass.com/59138/Changes-to-the-track-at-Monaco"
+  },
+  {
+   "from": 1086,
+   "to": 1126,
+   "side": "left",
+   "type": "escape road",
+   "note": "Turn 5 has a run-off, resurfaced and extended with debris fencing for 2026. Side (straight on, outside of the right-hander) and length are estimates; about 25 m is enough.",
+   "source": "https://www.fia.com/system/files/decision-document/2026_monaco_grand_prix_-_race_directors_competition_notes.pdf"
+  },
+  {
+   "from": 1126,
+   "to": 1457,
+   "side": "both",
+   "type": "guard rail",
+   "note": "No escape at the hairpin, Mirabeau Bas or Portier was described on the pages read.",
+   "source": "estimate",
+   "reason": "Absence of any mention plus general description of the track."
+  },
+  {
+   "from": 1457,
+   "to": 1869,
+   "side": "both",
+   "type": "tunnel wall behind guard rail",
+   "note": "See tunnel.",
+   "source": "estimate",
+   "reason": "Follows from the tunnel; limits are estimates."
+  },
+  {
+   "from": 2040,
+   "to": 2152,
+   "side": "right",
+   "type": "escape road",
+   "note": "The main run-off of the lap: a car that misses Turn 10 goes straight on and rejoins through a gap on its left when the marshal's light is green. Surface is rough and high-grip. The end of the rail that splits road and escape road was moved back in an earlier year. Distances are estimates.",
+   "source": "https://www.fia.com/system/files/decision-document/2025_monaco_event_-_f2_monaco_event_notes_2025_v3.pdf"
+  },
+  {
+   "from": 2107,
+   "to": 2133,
+   "side": "left",
+   "type": "TecPro barrier",
+   "note": "TecPro at Turn 11 is documented; side and length are estimates.",
+   "source": "https://new.pitpass.com/59138/Changes-to-the-track-at-Monaco"
+  },
+  {
+   "from": 2133,
+   "to": 2320,
+   "side": "both",
+   "type": "guard rail",
+   "note": "Rails between Turns 11 and 12 were realigned for 2026. The harbour is just behind the left rail.",
+   "source": "https://www.fia.com/system/files/decision-document/2026_monaco_grand_prix_-_race_directors_competition_notes.pdf"
+  },
+  {
+   "from": 2329,
+   "to": 2376,
+   "side": "right",
+   "type": "TecPro barrier",
+   "note": "TecPro at Tabac is documented; side (outside of the left-hander) and length are estimates. Cars pass less than a metre from the barrier here (f1chronicle.com).",
+   "source": "https://new.pitpass.com/59138/Changes-to-the-track-at-Monaco"
+  },
+  {
+   "from": 2476,
+   "to": 2517,
+   "side": "left",
+   "type": "guard rail",
+   "note": "Inside of Turn 13: three-row rail with debris fence. An angled fence top was added on the left between Turns 13 and 15 in 2024.",
+   "source": "https://new.pitpass.com/59138/Changes-to-the-track-at-Monaco"
+  },
+  {
+   "from": 2656,
+   "to": 2714,
+   "side": "left",
+   "type": "small paved run-off with TecPro barrier",
+   "note": "Run-off and TecPro at Turns 15-16 are documented, with a speed bump that stops about 3 m before the TecPro. Side (outside of Turn 15) and length are estimates.",
+   "source": "https://new.pitpass.com/59138/Changes-to-the-track-at-Monaco"
+  },
+  {
+   "from": 2722,
+   "to": 3022,
+   "side": "both",
+   "type": "guard rail",
+   "note": "Rascasse and Antony Noghes: rails on both sides, with the pit entry opening on the right. An extra rail line was added at the pit entry for 2026.",
+   "source": "https://www.fia.com/system/files/decision-document/2026_monaco_grand_prix_-_race_directors_competition_notes.pdf"
+  },
+  {
+   "from": 3022,
+   "to": 3316,
+   "side": "both",
+   "type": "guard rail",
+   "note": "Start straight: rail and buildings on the left, low wall and back of the pit building on the right.",
+   "source": "estimate",
+   "reason": "Follows from the pit layout described on Wikipedia."
+  }
+ ],
+ "tunnel": {
+  "start_s": 1496,
+  "end_s": 1849,
+  "start_range": [
+   1457,
+   1550
+  ],
+  "end_range": [
+   1790,
+   1970
+  ],
+  "length_m": 360,
+  "source": "estimate",
+  "reason": "No page read gives the lap distances. In the project's 2025 telemetry the car position signal is lost at about 1526-1772, so the road is certainly covered there; the road stays level until about 1955 and then drops to the chicane. Turn 9 (1717) is a kink inside the tunnel.",
+  "documented": [
+   {
+    "fact": "Runs under the Fairmont hotel, straight after Portier; it was lengthened towards Portier in 1973 when the hotel was built.",
+    "source": "https://en.wikipedia.org/wiki/Circuit_de_Monaco"
+   },
+   {
+    "fact": "One site gives a length of 500 m; see conflicts.",
+    "source": "https://f1chronicle.com/circuit-de-monaco-technical-guide/"
+   },
+   {
+    "fact": "Described as an enclosed passage.",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   }
+  ],
+  "sea_side": "left",
+  "sea_side_source": "Geometry: the car heads south and then west here, with the sea on its left.",
+  "open_side": null,
+  "open_side_note": "No page read confirms an open side. From memory only: solid wall on the right, some openings between pillars on the left near the exit. A simple version: closed on both sides, ceiling lights, a few bright slots on the left over the last 100 m."
+ },
+ "pit": {
+  "side": "right",
+  "side_source": "https://en.wikipedia.org/wiki/Circuit_de_Monaco",
+  "layout": "From left to right across the start straight: road, pit building with its back to the road, then the pit lane. Since 2004 the garages open away from the track, towards the swimming pool and harbour. Wikipedia calls this unique in F1.",
+  "layout_source": "https://en.wikipedia.org/wiki/Circuit_de_Monaco",
+  "speed_limit_kmh": 60,
+  "speed_limit_note": "Set by the race director at 60 km/h for the whole event, race included, replacing the standard limit. Confirmed in the 2024 and 2026 F1 notes and the 2025 F2 notes.",
+  "speed_limit_source": [
+   "https://www.fia.com/system/files/decision-document/2026_monaco_grand_prix_-_race_directors_competition_notes.pdf",
+   "https://fia.com/sites/default/files/decision-document/2024%20Monaco%20Grand%20Prix%20-%20Race%20Director's%20Event%20Notes.pdf",
+   "https://www.fia.com/system/files/decision-document/2025_monaco_event_-_f2_monaco_event_notes_2025_v3.pdf"
+  ],
+  "entry": {
+   "s": 2961,
+   "range": [
+    2922,
+    2987
+   ],
+   "side": "right",
+   "note": "Leaves the track on the right between Rascasse (T18) and Antony Noghes (T19).",
+   "source": "estimate",
+   "reason": "The German Wikipedia page puts the entry at this double right-hander; no distance is published on the pages read."
+  },
+  "exit": {
+   "lane_end_s": 40,
+   "merge_s": 215,
+   "side": "right",
+   "note": "The exit road runs beside the last part of the straight, past the 100 m brake board, and joins after Turn 1.",
+   "source": "https://www.fia.com/system/files/decision-document/2026_monaco_grand_prix_-_race_directors_competition_notes.pdf",
+   "estimated": [
+    "lane_end_s",
+    "merge_s"
+   ]
+  },
+  "garages": {
+   "from": 3101,
+   "to": 5,
+   "side": "right",
+   "offset_m": 16,
+   "depth_m": 8,
+   "height_m": 8,
+   "floors": 2,
+   "note": "Two-storey semi-permanent buildings (Wikipedia). Build as four 60 m boxes that follow the slight bend of the straight. Put the pit lane at 21-32 m from the centre line of the straight.",
+   "source": "https://en.wikipedia.org/wiki/Circuit_de_Monaco",
+   "estimated": [
+    "from",
+    "to",
+    "offset_m",
+    "depth_m",
+    "height_m"
+   ]
+  },
+  "space_check": "On the project centre line, the start straight and the harbour road are only 47 m apart at s 3000-3100 and s 50-100, and 78 m apart at s 3200-3300. The pit building, pit lane and any grandstand must fit in between."
+ },
+ "scenery": [
+  {
+   "id": "casino",
+   "s": 796,
+   "side": "right",
+   "offset_m": 53,
+   "size_m": [
+    60,
+    45,
+    18
+   ],
+   "facing": "north-west, towards the square inside Turn 4",
+   "look": "Wide, symmetrical, pale cream palace with two slim towers, small green domes and a clock over the entrance.",
+   "source": "https://arch-vault.com/building/3573",
+   "estimated": [
+    "s",
+    "offset_m",
+    "size_m",
+    "colours",
+    "floors",
+    "clock"
+   ],
+   "detail": {
+    "documented": [
+     {
+      "fact": "Beaux-Arts style; main front on Place du Casino; Salle Garnier concert hall on the sea side.",
+      "source": "https://en.wikipedia.org/wiki/Monte_Carlo_Casino"
+     },
+     {
+      "fact": "Symmetrical wings, balustrades and domes on the front; listed with twin towers and a copper roof.",
+      "source": "https://arch-vault.com/building/3573"
+     }
+    ],
+    "from_memory_not_verified": [
+     "two tall main floors plus a decorated attic",
+     "cream or pale sand stone",
+     "grey-green roof, as aged copper",
+     "clock at the top centre of the front with sculpted figures",
+     "glass and iron canopy over the door",
+     "the tallest pair of towers may stand on the sea side, not the square side"
+    ],
+    "simple_build": [
+     "main box 60 x 45 x 16, cream",
+     "centre block 18 x 6 x 20 standing 3 m forward, three tall arches as dark rectangles, round white clock on top",
+     "two square towers 5 x 5 x 28 left and right of the centre block, each with a green half-sphere and a thin spike",
+     "grey-green low roof slab 2 m high, set back 3 m",
+     "white strip along the roof edge as balustrade",
+     "five wide steps and a small dark canopy at the door"
+    ]
+   }
+  },
+  {
+   "id": "casino_square",
+   "s": 854,
+   "side": "right",
+   "offset_m": 24,
+   "size_m": [
+    24,
+    20,
+    1
+   ],
+   "look": "Open paved square with a round fountain or mirror disc and a ring of flowers. Good place for the parked red cars with open doors.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "estimated": [
+    "s",
+    "offset_m",
+    "size_m",
+    "look"
+   ]
+  },
+  {
+   "id": "casino_gardens",
+   "s": 912,
+   "side": "left",
+   "offset_m": 45,
+   "size_m": [
+    60,
+    40,
+    1
+   ],
+   "look": "Green lawn strip with palm trees, uphill from the square.",
+   "source": "estimate",
+   "reason": "Wikipedia mentions casino gardens but places them behind the building; this position is from memory."
+  },
+  {
+   "id": "hotel_de_paris",
+   "s": 843,
+   "side": "left",
+   "offset_m": 36,
+   "size_m": [
+    60,
+    35,
+    28
+   ],
+   "look": "White, richly decorated grand hotel with rows of small balconies, a curved corner and a pale grey roof.",
+   "source": "https://en.wikipedia.org/wiki/Monte_Carlo_Casino",
+   "estimated": [
+    "s",
+    "side",
+    "offset_m",
+    "size_m",
+    "look"
+   ]
+  },
+  {
+   "id": "cafe_de_paris",
+   "s": 928,
+   "side": "right",
+   "offset_m": 34,
+   "size_m": [
+    45,
+    28,
+    12
+   ],
+   "look": "Low cream building with a wide terrace, awnings and small tables facing the square.",
+   "source": "https://en.wikipedia.org/wiki/Monte_Carlo_Casino",
+   "estimated": [
+    "s",
+    "side",
+    "offset_m",
+    "size_m",
+    "look"
+   ]
+  },
+  {
+   "id": "fairmont_hotel",
+   "s": 1228,
+   "side": "right",
+   "offset_m": 34,
+   "size_m": [
+    56,
+    30,
+    26
+   ],
+   "look": "Long, stepped, white 1970s block with continuous balconies, outside the hairpin; it also covers the start of the tunnel.",
+   "source": "https://en.wikipedia.org/wiki/Circuit_de_Monaco",
+   "estimated": [
+    "s",
+    "side",
+    "offset_m",
+    "size_m",
+    "look"
+   ],
+   "note": "The box reaches over the lower road at s 1490, which is correct because that part is tunnel. Its base must sit above the tunnel roof there."
+  },
+  {
+   "id": "old_mirabeau_block",
+   "s": 1334,
+   "side": "right",
+   "offset_m": 20,
+   "size_m": [
+    18,
+    14,
+    35
+   ],
+   "look": "Plain apartment tower with balconies on the site of the former Mirabeau hotel.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "estimated": [
+    "s",
+    "offset_m",
+    "size_m"
+   ],
+   "note": "The page puts the old hotel to the right of Turn 7. Kept small to fit between the two road levels."
+  },
+  {
+   "id": "sainte_devote_chapel",
+   "s": 180,
+   "side": "left",
+   "offset_m": 80,
+   "size_m": [
+    10,
+    18,
+    14
+   ],
+   "look": "Small pale chapel with a pointed roof and a little bell tower, tucked below the hillside straight ahead of Turn 1.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "estimated": [
+    "s",
+    "side",
+    "offset_m",
+    "size_m",
+    "look"
+   ]
+  },
+  {
+   "id": "harbour_water",
+   "s": 2458,
+   "side": "left",
+   "from": 2133,
+   "to": 2848,
+   "offset_m": 200,
+   "size_m": [
+    500,
+    380,
+    0
+   ],
+   "look": "Flat blue water starting about 9 m left of the centre line, 2 m below the road.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "estimated": [
+    "from",
+    "to",
+    "offset_m",
+    "size_m",
+    "side"
+   ],
+   "note": "The side follows from the geometry of the centre line."
+  },
+  {
+   "id": "yachts",
+   "s": 2251,
+   "side": "left",
+   "from": 2152,
+   "to": 2817,
+   "offset_m": 32,
+   "size_m": [
+    9,
+    38,
+    11
+   ],
+   "look": "About 12 white yachts parked stern-first to the quay, 22 m apart: white hull, two or three stacked cabins, dark window strip, small mast.",
+   "source": "estimate",
+   "reason": "The harbour is documented; number, spacing and size of yachts are a game choice."
+  },
+  {
+   "id": "yacht_club",
+   "s": 1960,
+   "side": "left",
+   "offset_m": 32,
+   "size_m": [
+    90,
+    24,
+    18
+   ],
+   "look": "Modern white building with long stacked decks like a ship, between tunnel exit and chicane.",
+   "source": "estimate",
+   "reason": "From memory; not found on the pages read."
+  },
+  {
+   "id": "swimming_pool",
+   "s": 2605,
+   "side": "right",
+   "offset_m": 36,
+   "size_m": [
+    50,
+    21,
+    1
+   ],
+   "look": "Rainier III nautical stadium: light blue 50 m pool with white deck, low white walls and a small diving board.",
+   "source": "https://en.wikipedia.org/wiki/Circuit_de_Monaco",
+   "estimated": [
+    "s",
+    "side",
+    "offset_m",
+    "size_m",
+    "look"
+   ],
+   "note": "The side follows from the geometry: the harbour road passes between pool (right) and harbour (left)."
+  },
+  {
+   "id": "rascasse_bar",
+   "s": 2915,
+   "side": "right",
+   "offset_m": 14,
+   "size_m": [
+    14,
+    9,
+    6
+   ],
+   "look": "Low two-storey bar on the inside of the corner with a terrace full of people.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX",
+   "estimated": [
+    "s",
+    "side",
+    "offset_m",
+    "size_m",
+    "look"
+   ]
+  },
+  {
+   "id": "palace_rock",
+   "s": 2922,
+   "side": "left",
+   "offset_m": 200,
+   "size_m": [
+    500,
+    180,
+    60
+   ],
+   "look": "Large grey-beige cliff with a flat top, trees on the edge, and on it a long pale palace with crenellated towers and a red-white flag.",
+   "source": "estimate",
+   "reason": "From memory; projected position keeps it 110 m clear of the road at Rascasse."
+  },
+  {
+   "id": "hillside_towers",
+   "s": 448,
+   "side": "left",
+   "from": 272,
+   "to": 615,
+   "offset_m": 35,
+   "size_m": [
+    35,
+    22,
+    45
+   ],
+   "look": "Six apartment towers in cream, pale pink and white with rows of balconies, 30-60 m high, stepping up the hill. Suggested s: 270, 330, 400, 470, 540, 620.",
+   "source": "estimate",
+   "reason": "From memory; positions tested, at least 19 m from the centre line."
+  },
+  {
+   "id": "start_straight_buildings",
+   "s": 3184,
+   "side": "left",
+   "from": 3092,
+   "to": 31,
+   "offset_m": 28,
+   "size_m": [
+    50,
+    16,
+    22
+   ],
+   "look": "Continuous row of five- to seven-floor buildings in cream and ochre with shutters. Suggested s: 3080, 3150, 3220, 3290, 30.",
+   "source": "estimate",
+   "reason": "From memory; positions tested, 20 m from the centre line."
+  },
+  {
+   "id": "grandstand_sainte_devote",
+   "s": 153,
+   "side": "left",
+   "offset_m": 20,
+   "size_m": [
+    35,
+    10,
+    9
+   ],
+   "look": "Steel stand with coloured seats, facing Turn 1.",
+   "source": "https://de.wikipedia.org/wiki/Circuit_de_Monaco",
+   "estimated": [
+    "s",
+    "side",
+    "offset_m",
+    "size_m"
+   ],
+   "note": "The page mentions a stand on a bridge above the church."
+  },
+  {
+   "id": "grandstand_casino",
+   "s": 891,
+   "side": "left",
+   "offset_m": 16,
+   "size_m": [
+    20,
+    7,
+    7
+   ],
+   "look": "Small stand just after Turn 4, facing the square.",
+   "source": "estimate",
+   "reason": "From memory (stand B); side uncertain, placed where it clears the hotel box."
+  },
+  {
+   "id": "grandstand_tabac_pool",
+   "s": 2422,
+   "side": "right",
+   "offset_m": 18,
+   "size_m": [
+    90,
+    12,
+    11
+   ],
+   "look": "Long steel stand facing the harbour and the yachts.",
+   "source": "estimate",
+   "reason": "From memory (stand K)."
+  },
+  {
+   "id": "grandstand_opposite_pits",
+   "s": 2777,
+   "side": "right",
+   "offset_m": 12,
+   "size_m": [
+    80,
+    6,
+    9
+   ],
+   "look": "Narrow, steep stand between the harbour road and the pit lane.",
+   "source": "estimate",
+   "reason": "From memory (stand T); must stay within 15 m of the harbour road or it hits the pit lane."
+  },
+  {
+   "id": "grandstand_noghes",
+   "s": 2961,
+   "side": "left",
+   "offset_m": 18,
+   "size_m": [
+    35,
+    10,
+    8
+   ],
+   "look": "Stand on the outside of Rascasse and Antony Noghes.",
+   "source": "estimate",
+   "reason": "From memory (stand V)."
+  },
+  {
+   "id": "palm_trees",
+   "s": 912,
+   "side": "both",
+   "from": 871,
+   "to": 1017,
+   "offset_m": 12,
+   "size_m": [
+    3,
+    3,
+    9
+   ],
+   "look": "Thin brown trunk with six to eight green leaf planes. Rows by the casino gardens, on the start straight (left, offset 13) and near the pool (right, offset 20).",
+   "source": "estimate",
+   "reason": "From memory."
+  }
+ ],
+ "record": {
+  "time": "1:12.909",
+  "driver": "Lewis Hamilton",
+  "team": "Mercedes",
+  "year": 2021,
+  "source": "https://en.wikipedia.org/wiki/Circuit_de_Monaco",
+  "also": [
+   "https://f1chronicle.com/circuit-de-monaco-technical-guide/",
+   "https://www.pirelli.com/global/en-ww/race/racingspot/formula-1/five-fast-facts-about-the-monaco-grand-prix-75499/"
+  ]
+ },
+ "conflicts": [
+  {
+   "topic": "Names of Turns 13-16",
+   "versions": [
+    {
+     "value": "All four are called Swimming Pool",
+     "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+    },
+    {
+     "value": "13-14 Louis Chiron, 15-16 Piscine",
+     "source": "https://f1chronicle.com/circuit-de-monaco-technical-guide/"
+    },
+    {
+     "value": "13 Louis Chiron, 15 Swimming Pool, 16 Swimming Pool exit",
+     "source": "https://new.pitpass.com/59138/Changes-to-the-track-at-Monaco"
+    }
+   ],
+   "used": "13-14 Louis Chiron, 15-16 Piscine"
+  },
+  {
+   "topic": "Turn 17",
+   "versions": [
+    {
+     "value": "No name",
+     "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+    },
+    {
+     "value": "17-18 together are La Rascasse",
+     "source": "https://f1chronicle.com/circuit-de-monaco-technical-guide/"
+    }
+   ],
+   "used": "null for 17, La Rascasse for 18"
+  },
+  {
+   "topic": "Turn numbering",
+   "versions": [
+    {
+     "value": "19 turns, as in the task",
+     "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+    },
+    {
+     "value": "18 numbers: the chicane is 10 only, 11 is the tunnel exit, 13 Chiron, 14 Piscine, 15, 17 and 18 without names, 16 a double right",
+     "source": "https://de.wikipedia.org/wiki/Circuit_de_Monaco"
+    }
+   ],
+   "used": "19 turns"
+  },
+  {
+   "topic": "Tunnel length",
+   "versions": [
+    {
+     "value": "500 m",
+     "source": "https://f1chronicle.com/circuit-de-monaco-technical-guide/"
+    },
+    {
+     "value": "about 360 m (from Portier at 1382 a 500 m tunnel would end close to the braking point for the chicane, which looks too long)",
+     "source": "estimate"
+    }
+   ],
+   "used": "360 m"
+  },
+  {
+   "topic": "Shape of the Nouvelle Chicane",
+   "versions": [
+    {
+     "value": "left-right-left",
+     "source": "https://en.wikipedia.org/wiki/Circuit_de_Monaco"
+    },
+    {
+     "value": "Turn 10 left, Turn 11 right, only two numbered turns",
+     "source": "project telemetry and centre line"
+    }
+   ],
+   "used": "two numbered turns"
+  },
+  {
+   "topic": "Tabac speed",
+   "versions": [
+    {
+     "value": "about 195 km/h",
+     "source": "https://en.wikipedia.org/wiki/Circuit_de_Monaco"
+    },
+    {
+     "value": "about 165 km/h",
+     "source": "https://f1chronicle.com/circuit-de-monaco-technical-guide/"
+    }
+   ],
+   "used": "neither; use the telemetry"
+  },
+  {
+   "topic": "Barrier at Turn 4",
+   "versions": [
+    {
+     "value": "TecPro (older article, date not seen)",
+     "source": "https://new.pitpass.com/59138/Changes-to-the-track-at-Monaco"
+    },
+    {
+     "value": "Tyre barrier since 2026",
+     "source": "https://www.fia.com/system/files/decision-document/2026_monaco_grand_prix_-_race_directors_competition_notes.pdf"
+    }
+   ],
+   "used": "tyre barrier"
+  },
+  {
+   "topic": "Casino date",
+   "versions": [
+    {
+     "value": "opened 1865",
+     "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+    },
+    {
+     "value": "completed 1863, enlarged by Dutrou and Garnier in 1878-79",
+     "source": "https://en.wikipedia.org/wiki/Monte_Carlo_Casino"
+    },
+    {
+     "value": "built 1879 by Garnier",
+     "source": "https://www.montecarlosbm.com/en/inspiration/casino-de-monte-carlo-mysterious-architectural-jewel"
+    }
+   ],
+   "used": "not needed for the game"
+  }
+ ],
+ "gaps": [
+  "Track width: no figure in metres on any page read, overall or by corner.",
+  "Tunnel: no published lap distances and no page confirming an open side.",
+  "Pit entry and exit: documented by position relative to corners only, no lap distances and no pit lane length.",
+  "Casino: number of floors, clock, colours and dimensions were not on the pages read; they come from memory.",
+  "Grandstands: letters, exact sides and seat numbers were not on the pages read.",
+  "Palace rock, yacht club, palm trees and apartment towers: from memory only.",
+  "Exact ends of each TecPro or tyre barrier: only the turn numbers are documented.",
+  "The FIA circuit map, acm.mc and OpenStreetMap were not opened; the 25-call web limit was used up. FIA and article pages were read through an extraction tool, not word for word."
+ ],
+ "offset_m_measured_from": "track centre line to the centre of the object",
+ "distance_scale": "Converted to the scale of data/tracks/monaco.json, lap 3316.5 m. Sources marked \"estimate\" were not confirmed on any page."
+}

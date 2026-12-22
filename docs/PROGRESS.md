@@ -18,4 +18,5 @@
 
 ## Open questions
 - Monaco with 22 Monster Trucks: does it jam?
-- Real Monaco widths: estimates so far.
+- Real Monaco widths: no published figure found, estimates of 8 to 12 m in use.
+- Interlagos measured data shows a 14% descent at the S do Senna: not cross-checked. It does not matter while version 1's geometry is used.

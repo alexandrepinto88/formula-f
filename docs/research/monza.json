@@ -1,0 +1,1049 @@
+{
+ "track": "Autodromo Nazionale Monza (current F1 layout, 5793 m)",
+ "direction": "clockwise",
+ "turns": [
+  {
+   "n": 1,
+   "name": "Variante del Rettifilo",
+   "alt": [
+    "Prima Variante",
+    "First Chicane"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK ; https://www.monzanet.it/en/?p=4265",
+   "s": 888,
+   "dir": "right"
+  },
+  {
+   "n": 2,
+   "name": "Variante del Rettifilo",
+   "alt": [
+    "Prima Variante",
+    "First Chicane"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK ; https://www.monzanet.it/en/?p=4265",
+   "s": 955,
+   "dir": "left"
+  },
+  {
+   "n": 3,
+   "name": "Curva Grande",
+   "alt": [
+    "Curva Biassono"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK ; https://www.monzanet.it/en/?p=4265",
+   "s": 1470,
+   "dir": "right"
+  },
+  {
+   "n": 4,
+   "name": "Variante della Roggia",
+   "alt": [
+    "Seconda Variante",
+    "Second Chicane",
+    "Curva della Roggia"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK ; https://www.monzanet.it/en/?p=4265",
+   "s": 2119,
+   "dir": "left"
+  },
+  {
+   "n": 5,
+   "name": "Variante della Roggia",
+   "alt": [
+    "Seconda Variante",
+    "Second Chicane",
+    "Curva della Roggia"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK ; https://www.monzanet.it/en/?p=4265",
+   "s": 2174,
+   "dir": "right"
+  },
+  {
+   "n": 6,
+   "name": "Lesmo 1",
+   "alt": [
+    "First Lesmo",
+    "Curva delle Querce (historic)"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK ; https://www.monzanet.it/en/?p=4265",
+   "s": 2535,
+   "dir": "right"
+  },
+  {
+   "n": 7,
+   "name": "Lesmo 2",
+   "alt": [
+    "Second Lesmo",
+    "Curva dei 100 Metri (historic)",
+    "Curva del Bosco dei Cervi (historic)"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK ; https://www.monzanet.it/en/?p=4265",
+   "s": 2858,
+   "dir": "right"
+  },
+  {
+   "n": 8,
+   "name": "Variante Ascari",
+   "alt": [
+    "Ascari Chicane",
+    "Curva del Vialone (historic)",
+    "Curva del Platano (historic)"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK ; https://www.monzanet.it/en/?p=4265",
+   "s": 3929,
+   "dir": "left"
+  },
+  {
+   "n": 9,
+   "name": "Variante Ascari",
+   "alt": [
+    "Ascari Chicane",
+    "Curva del Vialone (historic)",
+    "Curva del Platano (historic)"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK ; https://www.monzanet.it/en/?p=4265",
+   "s": 4022,
+   "dir": "right"
+  },
+  {
+   "n": 10,
+   "name": "Variante Ascari",
+   "alt": [
+    "Ascari Chicane",
+    "Curva del Vialone (historic)",
+    "Curva del Platano (historic)"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK ; https://www.monzanet.it/en/?p=4265",
+   "s": 4126,
+   "dir": "left"
+  },
+  {
+   "n": 11,
+   "name": "Curva Alboreto",
+   "alt": [
+    "Parabolica",
+    "Curva Parabolica"
+   ],
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK ; https://en.wikipedia.org/wiki/Monza_Circuit",
+   "s": 5213,
+   "dir": "right"
+  }
+ ],
+ "straights": [
+  {
+   "name": "Rettifilo Tribune",
+   "from": 5483,
+   "to": 888,
+   "note": "Wraps through the finish line at s=0. The circuit gives 1194.4 m from the end of the last corner to the first chicane; the start point here is worked back from that.",
+   "source": "https://en.wikipedia.org/wiki/Monza_Circuit (name) ; https://www.monzanet.it/en/?p=4265 (length)"
+  },
+  {
+   "name": null,
+   "from": 955,
+   "to": 1215,
+   "note": "Short run out of the first chicane into the long right-hander. No name found.",
+   "source": "estimate: limits read from the local centre line"
+  },
+  {
+   "name": null,
+   "from": 1818,
+   "to": 2119,
+   "note": "Run from the end of Curva Grande to the second chicane. No name found.",
+   "source": "estimate: limits read from the local centre line"
+  },
+  {
+   "name": null,
+   "from": 2174,
+   "to": 2535,
+   "note": "Short link to Lesmo 1; the circuit quotes about 200 m for the straight part. No name found.",
+   "source": "https://www.monzanet.it/en/?p=4265 (length); estimate: limits"
+  },
+  {
+   "name": null,
+   "from": 2535,
+   "to": 2858,
+   "note": "Short link between the Lesmos, about 200 m of straight. No name found.",
+   "source": "https://www.monzanet.it/en/?p=4265 (length); estimate: limits"
+  },
+  {
+   "name": "Serraglio",
+   "from": 2858,
+   "to": 3929,
+   "note": "Contains an unnumbered, flat-out left kink (radius above 600 m) near s=3250, then drops under the old banking near s=3550.",
+   "source": "https://www.monzanet.it/en/?p=4265 ; https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK ; estimate: s of the kink read from the local centre line"
+  },
+  {
+   "name": "Rettifilo Centro",
+   "from": 4126,
+   "to": 5213,
+   "note": "Back straight from Ascari to the last corner, parallel to the main straight and driven the other way.",
+   "source": "estimate: name came with the task and matches model memory, no page opened confirms it; the circuit page opened only calls it the opposite straight"
+  }
+ ],
+ "edges": [
+  {
+   "from": 0,
+   "to": 795,
+   "side": "left",
+   "type": "grass",
+   "note": "Narrow verge, then guardrail and debris fence in front of the stands.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 0,
+   "to": 523,
+   "side": "right",
+   "type": "wall",
+   "note": "Pit wall, with the pit lane and garages behind it.",
+   "source": "estimate: follows from the pit being on the right; model memory, no page opened confirms it"
+  },
+  {
+   "from": 523,
+   "to": 795,
+   "side": "right",
+   "type": "grass",
+   "note": "Verge beside the pit exit road and then the road itself merging.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 795,
+   "to": 1013,
+   "side": "left",
+   "type": "asphalt",
+   "note": "Straight-on escape road for anyone who misses T1. Rows of foam blocks force a slow zig-zag; cars must go round the end of each row and rejoin at its far end. Crossing the grass is tolerated only when unavoidable.",
+   "source": "https://fia.com/sites/default/files/decision-document/2024%20Monza%20Event%20-%20F2%20Event%20Notes%20V2.pdf"
+  },
+  {
+   "from": 795,
+   "to": 855,
+   "side": "right",
+   "type": "grass",
+   "note": "Verge and barrier on the inside before T1.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 855,
+   "to": 1063,
+   "side": "right",
+   "type": "grass",
+   "note": "Inside of T1 then outside of T2: kerb, thin verge, barrier. Stub of the old banked track lies behind.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 935,
+   "to": 972,
+   "side": "left",
+   "type": "gravel",
+   "note": "Strip 2.5 m wide on the inside of T2. It replaced the bollards in 2024, so a small cut costs time and a big one leads to the escape road.",
+   "source": "https://fia.com/sites/default/files/decision-document/2024%20Monza%20Event%20-%20F2%20Event%20Notes%20V2.pdf ; https://www.planetf1.com/news/iconic-monza-circuit-status-under-threat-significant-track-changes"
+  },
+  {
+   "from": 1013,
+   "to": 1063,
+   "side": "left",
+   "type": "grass",
+   "note": "Verge after the escape road rejoins.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 1063,
+   "to": 1868,
+   "side": "left",
+   "type": "gravel",
+   "note": "Outside of Curva Grande: grass verge, gravel bed, then guardrail with tyres in the middle of the arc. Trees right behind.",
+   "source": "estimate: model memory, no page opened confirms it; 2024+ state not confirmed"
+  },
+  {
+   "from": 1063,
+   "to": 2018,
+   "side": "right",
+   "type": "grass",
+   "note": "Inside of Curva Grande: kerb, grass, guardrail, trees.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 1868,
+   "to": 2018,
+   "side": "left",
+   "type": "grass",
+   "note": "Verge and guardrail before the second chicane, thinner trees.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 2018,
+   "to": 2178,
+   "side": "left",
+   "type": "grass",
+   "note": "Inside of T4: kerb then grass.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 2018,
+   "to": 2079,
+   "side": "right",
+   "type": "grass",
+   "note": "Verge before the paved run-off starts.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 2079,
+   "to": 2278,
+   "side": "right",
+   "type": "asphalt",
+   "note": "Outside of T4 and straight-on zone. Paved since 2007 (gravel before). Whoever goes straight must stay right of the yellow line and bollard, and can rejoin only at the far end after T5.",
+   "source": "https://fia.com/sites/default/files/decision-document/2024%20Monza%20Event%20-%20F2%20Event%20Notes%20V2.pdf ; https://en.wikipedia.org/wiki/Monza_Circuit"
+  },
+  {
+   "from": 2129,
+   "to": 2168,
+   "side": "right",
+   "type": "gravel",
+   "note": "Strip 2.5 m wide set 1 m off the track edge between T4 and T5, added for 2024. Punishes shallow cuts.",
+   "source": "https://fia.com/sites/default/files/decision-document/2024%20Monza%20Event%20-%20F2%20Event%20Notes%20V2.pdf ; https://www.planetf1.com/news/iconic-monza-circuit-status-under-threat-significant-track-changes"
+  },
+  {
+   "from": 2178,
+   "to": 2319,
+   "side": "left",
+   "type": "gravel",
+   "note": "Outside of the T5 exit: kerb, short verge, gravel, barrier.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 2278,
+   "to": 2319,
+   "side": "right",
+   "type": "grass",
+   "note": "Verge after the paved run-off ends.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 2319,
+   "to": 2490,
+   "side": "both",
+   "type": "grass",
+   "note": "Link to Lesmo 1. Verge, guardrail, trees.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 2490,
+   "to": 2702,
+   "side": "left",
+   "type": "gravel",
+   "note": "Outside of Lesmo 1: kerb, gravel bed, tyre barrier.",
+   "source": "estimate: model memory, no page opened confirms it; 2024+ state not confirmed"
+  },
+  {
+   "from": 2490,
+   "to": 2702,
+   "side": "right",
+   "type": "grass",
+   "note": "Inside of Lesmo 1: kerb and grass.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 2702,
+   "to": 2803,
+   "side": "both",
+   "type": "grass",
+   "note": "Link between the Lesmos.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 2803,
+   "to": 3015,
+   "side": "left",
+   "type": "gravel",
+   "note": "Outside of Lesmo 2: kerb, gravel bed, tyre barrier.",
+   "source": "estimate: model memory, no page opened confirms it; 2024+ state not confirmed"
+  },
+  {
+   "from": 2803,
+   "to": 3015,
+   "side": "right",
+   "type": "grass",
+   "note": "Inside of Lesmo 2: kerb and grass.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 3015,
+   "to": 3521,
+   "side": "both",
+   "type": "grass",
+   "note": "Narrow verge and guardrail, woods close on both sides.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 3521,
+   "to": 3642,
+   "side": "both",
+   "type": "wall",
+   "note": "Cutting and concrete abutments of the banking bridge; no run-off.",
+   "source": "https://www.monzanet.it/en/?p=4265 (underpass); estimate: extent from the dip in local elevation data"
+  },
+  {
+   "from": 3642,
+   "to": 3854,
+   "side": "both",
+   "type": "grass",
+   "note": "Climb out of the dip and braking zone for Ascari.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 3854,
+   "to": 3973,
+   "side": "left",
+   "type": "grass",
+   "note": "Inside of T8. Kerb lowered and flattened in 2024, so cars ride over it; beyond it a small cut unsettles the car.",
+   "source": "https://au.motorsport.com/f1/news/how-the-controversial-kerb-changes-have-really-altered-monza/10649314/ (kerb); estimate: grass behind it"
+  },
+  {
+   "from": 3854,
+   "to": 4011,
+   "side": "right",
+   "type": "gravel",
+   "note": "Outside of T8: verge then gravel and tyre barrier.",
+   "source": "estimate: model memory, no page opened confirms it; 2024+ state not confirmed"
+  },
+  {
+   "from": 3973,
+   "to": 4099,
+   "side": "left",
+   "type": "gravel",
+   "note": "Outside of T9: verge then gravel and tyre barrier.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 4011,
+   "to": 4089,
+   "side": "right",
+   "type": "grass",
+   "note": "Inside of T9. Flattened kerb, easier to cut than before 2024.",
+   "source": "https://www.planetf1.com/news/iconic-monza-circuit-status-under-threat-significant-track-changes ; https://au.motorsport.com/f1/news/how-the-controversial-kerb-changes-have-really-altered-monza/10649314/ (kerb); estimate: grass behind it"
+  },
+  {
+   "from": 4089,
+   "to": 4289,
+   "side": "right",
+   "type": "asphalt",
+   "note": "Outside of the T10 exit: wide kerb and paved strip, then gravel and barrier.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 4099,
+   "to": 4168,
+   "side": "left",
+   "type": "grass",
+   "note": "Inside of T10: flat kerb then grass.",
+   "source": "https://au.motorsport.com/f1/news/how-the-controversial-kerb-changes-have-really-altered-monza/10649314/ (kerb); estimate: grass behind it"
+  },
+  {
+   "from": 4168,
+   "to": 4289,
+   "side": "left",
+   "type": "grass",
+   "note": "Verge along the Ascari exit.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 4289,
+   "to": 5055,
+   "side": "both",
+   "type": "grass",
+   "note": "Verge and guardrail along the back straight. Trees on the left, support paddock area on the right near the start.",
+   "source": "estimate: model memory, no page opened confirms it ; https://fia.com/sites/default/files/decision-document/2024%20Monza%20Event%20-%20F2%20Event%20Notes%20V2.pdf (support paddock access after T10)"
+  },
+  {
+   "from": 5055,
+   "to": 5483,
+   "side": "left",
+   "type": "asphalt",
+   "note": "Outside of the last corner: wide tarmac where gravel used to be. A 2016 plan to bring the gravel back was suspended.",
+   "source": "https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-trivia-2024-italian-grand-prix.1aWNaICxFMmzFSmKBuOZBg ; https://en.wikipedia.org/wiki/Monza_Circuit"
+  },
+  {
+   "from": 5055,
+   "to": 5483,
+   "side": "right",
+   "type": "grass",
+   "note": "Inside of the last corner: kerb and grass.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 5135,
+   "to": 5454,
+   "side": "left",
+   "type": "tyre_barrier",
+   "note": "Tyre wall at the back of the tarmac, some 40-60 m from the track at the widest point, possibly with leftover gravel in front.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 5483,
+   "to": 5790,
+   "side": "left",
+   "type": "grass",
+   "note": "Verge, guardrail and stands along the start of the main straight.",
+   "source": "estimate: model memory, no page opened confirms it"
+  },
+  {
+   "from": 5483,
+   "to": 5790,
+   "side": "right",
+   "type": "grass",
+   "note": "Verge beside the pit entry road, then the start of the pit wall.",
+   "source": "estimate: model memory, no page opened confirms it"
+  }
+ ],
+ "pit": {
+  "side": "right",
+  "side_source": "https://fia.com/sites/default/files/decision-document/2024%20Monza%20Event%20-%20F2%20Event%20Notes%20V2.pdf (entry bollard and grid light panels are on the right); inside of a clockwise lap",
+  "entry_s": 5533,
+  "entry_source": "estimate: entry road leaves on the right just after the last corner; +/-60 m",
+  "speed_limit_start_s": 5751,
+  "speed_limit_end_s": 523,
+  "limit_lines_source": "estimate: the finish line sits near the pit entrance (https://www.fia.com/sites/default/files/media_kit_-_italian_grand_prix_2025.pdf); length of about 560 m fits the 23.7 s pit loss at 80 km/h; +/-80 m",
+  "exit_s": 654,
+  "exit_source": "estimate: exit road runs beside the straight on the right and merges before the T1 braking zone; +/-80 m",
+  "speed_limit_kmh": 80,
+  "speed_limit_source": "estimate: standard F1 limit from model memory; the only event document opened is for F2 and says 60 km/h",
+  "garages": {
+   "from": 20,
+   "to": 423,
+   "side": "right",
+   "note": "One long row facing the main straight, behind pit lane and pit wall. Paddock behind it.",
+   "source": "estimate: position from pit side and finish line; length from memory"
+  },
+  "time_loss_s": 23.71,
+  "time_loss_source": "https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-trivia-2024-italian-grand-prix.1aWNaICxFMmzFSmKBuOZBg",
+  "crossing_note": "No overtaking on the entry road and a dotted white line closes the lane at the exit.",
+  "crossing_source": "https://fia.com/sites/default/files/decision-document/2024%20Monza%20Event%20-%20F2%20Event%20Notes%20V2.pdf"
+ },
+ "scenery": [
+  {
+   "id": "banking_bridge",
+   "s": 3581,
+   "side": "over",
+   "offset_m": 0,
+   "size_m": {
+    "l": 14,
+    "w": 40,
+    "h": 8
+   },
+   "look": "Grey concrete bridge carrying the tilted old oval across the track, nearly at right angles. The road dips about 5 m to pass under it. Weathered concrete, thin guardrail on top.",
+   "source": "https://www.monzanet.it/en/?p=4265 (north banking passes over here); estimate: s from the dip in local elevation data (3544-3557) and a simple oval model (3519-3588); size"
+  },
+  {
+   "id": "banking_north_right",
+   "s": 3551,
+   "side": "right",
+   "offset_m": 10,
+   "size_m": {
+    "l": 250,
+    "w": 14,
+    "h": 8
+   },
+   "look": "Curved concrete wall-like slope, about 30 degrees, fading into trees as it bends back towards the main straight.",
+   "source": "https://en.wikipedia.org/wiki/Monza_Circuit (oval 4250 m, about 30 degrees); estimate: visible length and height"
+  },
+  {
+   "id": "banking_north_left",
+   "s": 3612,
+   "side": "left",
+   "offset_m": 10,
+   "size_m": {
+    "l": 250,
+    "w": 14,
+    "h": 8
+   },
+   "look": "Same slope on the other side, bending towards the hidden east straight of the oval.",
+   "source": "https://en.wikipedia.org/wiki/Monza_Circuit ; estimate: visible length and height"
+  },
+  {
+   "id": "banking_stub_first_chicane",
+   "s": 805,
+   "side": "right",
+   "offset_m": 25,
+   "size_m": {
+    "l": 150,
+    "w": 14,
+    "h": 6
+   },
+   "look": "Start of the old north banking peeling off to the right just before the first chicane, half hidden by trees.",
+   "source": "estimate: oval model from local centre line plus model memory, no page opened confirms it"
+  },
+  {
+   "id": "banking_south",
+   "s": 5285,
+   "side": "left",
+   "offset_m": 110,
+   "size_m": {
+    "l": 300,
+    "w": 14,
+    "h": 8
+   },
+   "look": "Old south banking looping outside the last corner, behind run-off, stands and trees.",
+   "source": "estimate: oval model gives 55-160 m around the corner; low confidence"
+  },
+  {
+   "id": "main_grandstand",
+   "s": 252,
+   "side": "left",
+   "offset_m": 15,
+   "size_m": {
+    "l": 140,
+    "w": 20,
+    "h": 16
+   },
+   "look": "Long roofed stand with a thin flat canopy, opposite the garages. Full of red.",
+   "source": "https://www.monzanet.it/en/?p=4265 (stand 1, Central); estimate: position from the finish line having moved back about 250 m in 1998; size and roof from memory"
+  },
+  {
+   "id": "stands_finish_line",
+   "s": 60,
+   "side": "left",
+   "offset_m": 15,
+   "size_m": {
+    "l": 180,
+    "w": 12,
+    "h": 8
+   },
+   "look": "Row of simple open bleachers before the main stand, around the finish line.",
+   "source": "https://www.monzanet.it/en/?p=4265 (stands 27-30); estimate: numbered list of stands on the circuit page seems to follow lap order; left side because the public faces the pits; +/-80 m"
+  },
+  {
+   "id": "stands_right_wing",
+   "s": 5672,
+   "side": "left",
+   "offset_m": 15,
+   "size_m": {
+    "l": 120,
+    "w": 12,
+    "h": 8
+   },
+   "look": "Three open bleachers (26 A-C) before the finish line.",
+   "source": "https://www.monzanet.it/en/?p=4265 ; estimate: numbered list of stands on the circuit page seems to follow lap order; left side because the public faces the pits; +/-80 m"
+  },
+  {
+   "id": "stands_left_wing",
+   "s": 403,
+   "side": "left",
+   "offset_m": 15,
+   "size_m": {
+    "l": 130,
+    "w": 12,
+    "h": 8
+   },
+   "look": "Open bleachers 2, 3 and 4 after the main stand.",
+   "source": "https://www.monzanet.it/en/?p=4265 ; estimate: numbered list of stands on the circuit page seems to follow lap order; left side because the public faces the pits; +/-80 m"
+  },
+  {
+   "id": "stand_pool",
+   "s": 523,
+   "side": "left",
+   "offset_m": 15,
+   "size_m": {
+    "l": 60,
+    "w": 12,
+    "h": 8
+   },
+   "look": "Small open bleacher (5).",
+   "source": "https://www.monzanet.it/en/?p=4265 ; estimate: numbered list of stands on the circuit page seems to follow lap order; left side because the public faces the pits; +/-80 m"
+  },
+  {
+   "id": "stands_high_speed",
+   "s": 684,
+   "side": "left",
+   "offset_m": 15,
+   "size_m": {
+    "l": 170,
+    "w": 12,
+    "h": 9
+   },
+   "look": "Three open bleachers (6 A-C) facing the braking zone.",
+   "source": "https://www.monzanet.it/en/?p=4265 ; estimate: numbered list of stands on the circuit page seems to follow lap order; left side because the public faces the pits; +/-80 m"
+  },
+  {
+   "id": "stand_first_chicane",
+   "s": 930,
+   "side": "left",
+   "offset_m": 40,
+   "size_m": {
+    "l": 90,
+    "w": 14,
+    "h": 10
+   },
+   "look": "Open stand (8) outside the first chicane, behind the escape road.",
+   "source": "https://www.monzanet.it/en/?p=4265 ; estimate: name says outer side; distance leaves room for the escape road"
+  },
+  {
+   "id": "stands_roggia",
+   "s": 2148,
+   "side": "left",
+   "offset_m": 25,
+   "size_m": {
+    "l": 90,
+    "w": 12,
+    "h": 7
+   },
+   "look": "Two open bleachers (9 and 10) at the second chicane.",
+   "source": "https://www.monzanet.it/en/?p=4265 ; estimate: position from the names; side is a guess, the run-off fills the right"
+  },
+  {
+   "id": "stands_ascari",
+   "s": 3992,
+   "side": "left",
+   "offset_m": 35,
+   "size_m": {
+    "l": 200,
+    "w": 12,
+    "h": 8
+   },
+   "look": "Group of open bleachers (12-16) around the Ascari entry.",
+   "source": "https://www.monzanet.it/en/?p=4265 ; estimate: position from the names; side is a guess"
+  },
+  {
+   "id": "stands_ascari_exit",
+   "s": 4249,
+   "side": "left",
+   "offset_m": 25,
+   "size_m": {
+    "l": 130,
+    "w": 12,
+    "h": 7
+   },
+   "look": "Three open bleachers (18-20 A-C) after the chicane.",
+   "source": "https://www.monzanet.it/en/?p=4265 ; estimate: position from the names; side is a guess"
+  },
+  {
+   "id": "stands_parabolica",
+   "s": 5266,
+   "side": "left",
+   "offset_m": 70,
+   "size_m": {
+    "l": 180,
+    "w": 15,
+    "h": 10
+   },
+   "look": "Curved line of open stands (21-23) behind the run-off of the last corner.",
+   "source": "https://www.monzanet.it/en/?p=4265 ; estimate: outer side is the only one with a view of the whole corner; size"
+  },
+  {
+   "id": "stand_vedano",
+   "s": 5504,
+   "side": "left",
+   "offset_m": 25,
+   "size_m": {
+    "l": 70,
+    "w": 12,
+    "h": 7
+   },
+   "look": "Open stand (24) at the corner exit.",
+   "source": "https://www.monzanet.it/en/?p=4265 ; estimate: numbered list of stands on the circuit page seems to follow lap order; left side because the public faces the pits; +/-80 m"
+  },
+  {
+   "id": "pit_building",
+   "s": 221,
+   "side": "right",
+   "offset_m": 28,
+   "size_m": {
+    "l": 400,
+    "w": 16,
+    "h": 12
+   },
+   "look": "Low, long white and grey block: garage doors below, glass hospitality floor above, flat roof.",
+   "source": "estimate: beyond pit wall and lane; look and size from memory"
+  },
+  {
+   "id": "podium",
+   "s": 252,
+   "side": "right",
+   "offset_m": 8,
+   "size_m": {
+    "l": 12,
+    "w": 12,
+    "h": 8
+   },
+   "look": "Round platform on an arm reaching from the pit building over the pit lane towards the straight, so the crowd can fill the track below.",
+   "source": "estimate: model memory, no page opened confirms it; s guessed as opposite the main stand"
+  },
+  {
+   "id": "start_gantry",
+   "s": 320,
+   "side": "over",
+   "offset_m": 0,
+   "size_m": {
+    "l": 2,
+    "w": 14,
+    "h": 7
+   },
+   "look": "Plain gantry with five red lights, just ahead of pole position. Grid stretches back about 180 m for 22 cars.",
+   "source": "https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-trivia-2024-italian-grand-prix.1aWNaICxFMmzFSmKBuOZBg (472 m from pole to T1 braking); estimate: s = braking point at about 790 in local telemetry minus 472; +/-30 m"
+  },
+  {
+   "id": "finish_line",
+   "s": 0,
+   "side": "over",
+   "offset_m": 0,
+   "size_m": {
+    "l": 1,
+    "w": 12,
+    "h": 0.1
+   },
+   "look": "Chequered line across the track, well before the start line, near the pit entrance.",
+   "source": "https://www.fia.com/sites/default/files/media_kit_-_italian_grand_prix_2025.pdf ; estimate: s=0 is the timing line of the distance scale"
+  },
+  {
+   "id": "sponsor_bridge",
+   "s": 4299,
+   "side": "over",
+   "offset_m": 0,
+   "size_m": {
+    "l": 4,
+    "w": 16,
+    "h": 7
+   },
+   "look": "Flat advertising bridge just after Ascari. Use an invented brand or plain colour.",
+   "source": "https://fia.com/sites/default/files/decision-document/2024%20Monza%20Event%20-%20F2%20Event%20Notes%20V2.pdf (bridge after T10); estimate: exact s and size"
+  },
+  {
+   "id": "t1_foam_blocks",
+   "s": 896,
+   "side": "left",
+   "offset_m": 8,
+   "size_m": {
+    "l": 120,
+    "w": 10,
+    "h": 1
+   },
+   "look": "Three or four staggered rows of white and red blocks across the escape road.",
+   "source": "https://fia.com/sites/default/files/decision-document/2024%20Monza%20Event%20-%20F2%20Event%20Notes%20V2.pdf ; estimate: number of rows and colours"
+  },
+  {
+   "id": "trees_curva_grande",
+   "s": 1468,
+   "side": "both",
+   "offset_m": 22,
+   "size_m": {
+    "l": 800,
+    "w": 60,
+    "h": 20
+   },
+   "look": "Dense dark green deciduous wood on both sides.",
+   "source": "https://en.wikipedia.org/wiki/Monza_Circuit (woodland setting); estimate: density and distance"
+  },
+  {
+   "id": "trees_roggia",
+   "s": 2148,
+   "side": "both",
+   "offset_m": 45,
+   "size_m": {
+    "l": 250,
+    "w": 30,
+    "h": 15
+   },
+   "look": "Thinner cover: scattered trees and an open lot.",
+   "source": "https://forums.autosport.com/topic/226709-gran-premio-ditalia-2024-build-up-thread (trees lost to a storm, area cleared; forum post, weak); estimate: distance"
+  },
+  {
+   "id": "trees_lesmo",
+   "s": 2671,
+   "side": "both",
+   "offset_m": 28,
+   "size_m": {
+    "l": 600,
+    "w": 60,
+    "h": 22
+   },
+   "look": "Thickest wood of the lap, oaks behind the gravel.",
+   "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK (oak wood behind the old corner name); estimate: density and distance"
+  },
+  {
+   "id": "trees_serraglio",
+   "s": 3328,
+   "side": "both",
+   "offset_m": 12,
+   "size_m": {
+    "l": 800,
+    "w": 60,
+    "h": 22
+   },
+   "look": "Tall trees close to the guardrail, tunnel feeling before the bridge.",
+   "source": "https://en.wikipedia.org/wiki/Monza_Circuit ; estimate: density and distance"
+  },
+  {
+   "id": "trees_back_straight",
+   "s": 4682,
+   "side": "left",
+   "offset_m": 15,
+   "size_m": {
+    "l": 750,
+    "w": 50,
+    "h": 18
+   },
+   "look": "Continuous tree line on the outside.",
+   "source": "https://en.wikipedia.org/wiki/Monza_Circuit ; estimate: density and distance"
+  },
+  {
+   "id": "trees_infield",
+   "s": 4732,
+   "side": "right",
+   "offset_m": 40,
+   "size_m": {
+    "l": 600,
+    "w": 40,
+    "h": 15
+   },
+   "look": "Looser trees and lawn on the inside.",
+   "source": "https://en.wikipedia.org/wiki/Monza_Circuit ; estimate: density and distance"
+  },
+  {
+   "id": "trees_parabolica",
+   "s": 5285,
+   "side": "left",
+   "offset_m": 130,
+   "size_m": {
+    "l": 350,
+    "w": 40,
+    "h": 18
+   },
+   "look": "Tree line far behind the run-off and stands.",
+   "source": "https://en.wikipedia.org/wiki/Monza_Circuit ; estimate: density and distance"
+  },
+  {
+   "id": "tifosi_flags",
+   "s": 252,
+   "side": "left",
+   "offset_m": 16,
+   "size_m": {
+    "l": 300,
+    "w": 2,
+    "h": 3
+   },
+   "look": "Red flags and banners along the stands, light red smoke if cheap to draw.",
+   "source": "estimate: home crowd icon; model memory, no page opened confirms it"
+  }
+ ],
+ "record": {
+  "time": "1:20.901",
+  "driver": "Lando Norris",
+  "team": "McLaren",
+  "year": 2025,
+  "avg_kmh": 257.781,
+  "source": "https://en.wikipedia.org/wiki/Monza_Circuit",
+  "check": "5793 m in 80.901 s gives 257.78 km/h, matching the listed average. The page copy read dates from 7 Dec 2026 and lists nothing faster.",
+  "previous": {
+   "time": "1:21.046",
+   "driver": "Rubens Barrichello",
+   "team": "Ferrari",
+   "year": 2004,
+   "source": "https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-trivia-2024-italian-grand-prix.1aWNaICxFMmzFSmKBuOZBg"
+  },
+  "fastest_qualifying": {
+   "time": "1:18.792",
+   "driver": "Max Verstappen",
+   "team": "Red Bull",
+   "year": 2025,
+   "source": "https://en.wikipedia.org/wiki/Monza_Circuit",
+   "note": "Qualifying lap, not a race record. Team from model memory."
+  }
+ },
+ "conflicts": [
+  {
+   "topic": "race lap record",
+   "a": {
+    "claim": "1:21.046, Barrichello, 2004",
+    "source": "https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-trivia-2024-italian-grand-prix.1aWNaICxFMmzFSmKBuOZBg"
+   },
+   "b": {
+    "claim": "1:20.901, Norris, 2025",
+    "source": "https://en.wikipedia.org/wiki/Monza_Circuit"
+   },
+   "resolution": "Both were right when written. The first page is from 2024; the 2025 race time is 0.145 s quicker, so Norris holds it."
+  },
+  {
+   "topic": "race record vs qualifying lap",
+   "a": {
+    "claim": "FIA media kit 2025 lists 1:18.887, Hamilton, 2020 as lap record",
+    "source": "https://www.fia.com/sites/default/files/media_kit_-_italian_grand_prix_2025.pdf"
+   },
+   "b": {
+    "claim": "Race record is slower than that",
+    "source": "https://en.wikipedia.org/wiki/Monza_Circuit"
+   },
+   "resolution": "The 2020 time is a one-lap pace figure from qualifying, not a race lap (qualifying origin from model memory). Do not use it as race record."
+  },
+  {
+   "topic": "T1-T2 name",
+   "a": {
+    "claim": "Rettifilo name dropped in 2000 for Prima Variante",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK"
+   },
+   "b": {
+    "claim": "Variante del Rettifilo still in use",
+    "source": "https://www.monzanet.it/en/?p=4265 ; https://en.wikipedia.org/wiki/Monza_Circuit"
+   },
+   "resolution": "Kept Variante del Rettifilo, with Prima Variante as alt."
+  },
+  {
+   "topic": "T3 name",
+   "a": {
+    "claim": "Officially Biassono",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK.53lIthEwI2Ko9BC8YRnuZK ; https://www.monzanet.it/en/?p=4265"
+   },
+   "b": {
+    "claim": "Curva Grande in common use",
+    "source": "https://en.wikipedia.org/wiki/Monza_Circuit"
+   },
+   "resolution": "Curva Grande as name, Biassono as alt."
+  },
+  {
+   "topic": "chicane gravel in 2024",
+   "a": {
+    "claim": "New 2.5 m strips at T2 and between T4 and T5",
+    "source": "https://fia.com/sites/default/files/decision-document/2024%20Monza%20Event%20-%20F2%20Event%20Notes%20V2.pdf ; https://www.planetf1.com/news/iconic-monza-circuit-status-under-threat-significant-track-changes"
+   },
+   "b": {
+    "claim": "Planned gravel not visible in early videos, Roggia still paved",
+    "source": "https://forums.autosport.com/topic/226709-gran-premio-ditalia-2024-build-up-thread"
+   },
+   "resolution": "FIA notes win. Both fit together: narrow strips inside a mostly paved run-off."
+  },
+  {
+   "topic": "last corner gravel",
+   "a": {
+    "claim": "2024 article presents tarmac replacing gravel among the changes",
+    "source": "https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-trivia-2024-italian-grand-prix.1aWNaICxFMmzFSmKBuOZBg"
+   },
+   "b": {
+    "claim": "A plan to return the gravel was already shelved in 2016, so it had gone earlier",
+    "source": "https://en.wikipedia.org/wiki/Monza_Circuit"
+   },
+   "resolution": "Tarmac today either way; the swap predates 2016."
+  },
+  {
+   "topic": "pit speed limit",
+   "a": {
+    "claim": "60 km/h",
+    "source": "https://fia.com/sites/default/files/decision-document/2024%20Monza%20Event%20-%20F2%20Event%20Notes%20V2.pdf"
+   },
+   "b": {
+    "claim": "80 km/h for F1",
+    "source": "estimate: model memory"
+   },
+   "resolution": "The document is for F2. Use 80 for F1, unconfirmed."
+  }
+ ],
+ "gaps": [
+  "Conventions: s is the centre of each scenery object, size_m is l (along the track), w (away from it), h (height); offset_m is measured from the track edge to the near side. Side both means repeat on each side; over means spanning the track.",
+  "No 2024 or later F1 event notes were opened, only the F2 notes for the same weekend. Changes made for 2025 or 2026 were not checked.",
+  "Run-off at Curva Grande, both Lesmos and Ascari has no page behind it; those entries come from model memory.",
+  "Pit entry, exit and limiter lines: no page gives lap distances. F1 pit speed limit not confirmed by a page.",
+  "Podium shape and position, stand sizes, stand positions and heights: not found. Names and numbers of stands are sourced, positions are inferred.",
+  "Banking angle: Wikipedia says about 30 degrees; no page opened gives width or height of the bridge.",
+  "Links T2-T3, T3-T4, T5-T6 and T6-T7 have no name in the pages read, so name is null.",
+  "Tree positions are generic; only the woodland setting is sourced. The thin cover at Roggia rests on a forum post.",
+  "Record and 2025 qualifying time come from one page; no 2026 race result was looked up separately."
+ ],
+ "offset_m_measured_from": "track edge to the nearest face of the object",
+ "distance_scale": "Converted to the scale of data/tracks/monza.json, lap 5790.0 m. Sources marked \"estimate\" were not confirmed on any page."
+}

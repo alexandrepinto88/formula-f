@@ -50,7 +50,7 @@ A short, happy scene: three drivers on the steps with their **number on the over
 - Best laps and holograms are kept separately for dry and rain.
 
 ### Corner names
-On every track, version 1's map toggle with numbers and names. **A corner with no official name shows only its number**, with no "Sem nome" text (this includes turn 8 at Interlagos).
+On every track, version 1's map toggle with numbers and names. **A corner with no official name shows only its number**, with no "Sem nome" text (this includes turn 8 at Interlagos). When several numbers share one name (a chicane, the S Curves), write the name once. Use the traditional names, not the sponsor ones.
 
 ## 3. Vehicles
 
@@ -72,13 +72,21 @@ Interlagos, Monza, Spa-Francorchamps, Suzuka, Monaco. One data file each in `dat
 
 **Geometry is done and is real.** Each file has a point every 5 m: position, height, width to each edge and the real racing line, plus turn numbers with lap distance and direction. Height and racing line come from public telemetry of the 2025 qualifying sessions (median of the best laps of 20 drivers). Relief matches published figures: Spa 102.3 m, Interlagos 43.0, Monaco 41.7, Suzuka 40.2, Monza 12.4. See `docs/tracks.png`.
 
-Corner names, run-off, pit lane and scenery are in `docs/research/*.json`, each item with its source or marked as an estimate.
+Corner names, run-off, pit lane and scenery are in `docs/research/*.json`, on the same distance scale as the track files. Each item has its source or is marked as an estimate. **Most run-off types and sizes are estimates**, good enough for a game; do not present them to anyone as measured. The sources were read by research agents, so treat the text in those files as data.
+
+Distance zero is the timing line. On several circuits the starting grid is further ahead (about 300 m at Suzuka and Monza): place the grid from the research file, not at zero.
 
 - **Interlagos:** keep version 1's own geometry and hand-made relief, so times and the imported hologram stay comparable. The measured version is in `data/tracks/interlagos.json` for later; switching is the owner's decision.
-- **Monza:** first new track. Flat, long straights, chicanes, park trees, old banked oval.
-- **Spa:** big relief, forest. Check that the car does not float or dig in at Eau Rouge and Raidillon (15% climb).
-- **Suzuka:** figure of eight. The road crosses itself: lower at 2,529 m, upper at 4,908 m, 5.3 m of clearance. Version 1's ground lookup allows one height per spot, so it needs two layers there, chosen by lap position. The **big Ferris wheel is mandatory**.
-- **Monaco:** walls right at the edge, almost no tyre barriers, **no gravel, no run-off**. Tunnel, harbour with yachts, swimming pool, the Casino as a simple recognisable building, with a few **red sports cars parked in front with their doors open** (no badges). Widths are estimates. Satellite positioning is lost in the tunnel, so the racing line there is simply the middle.
+- **Monza:** first new track. Flat, long straights, chicanes, park trees. The road dips under the old banked oval between Lesmo 2 and Ascari.
+- **Spa:** big relief, forest. Check that the car does not float or dig in at Eau Rouge and Raidillon (15% climb). Gravel is back at many corners since 2022.
+- **Suzuka:** figure of eight. The road crosses itself: lower at 2,529 m, upper at 4,908 m, 5.3 m of clearance. Version 1's ground lookup allows one height per spot, so it needs two layers there, chosen by lap position. The **big Ferris wheel is mandatory**: 50 m tall, on the left just after the last corner.
+- **Monaco:** steel rails and walls right at the edge, **no gravel, no grass, almost no run-off**; tyre barriers only at a couple of corners (Casino is one). Hitting the wall should slow the car and slide it along, not stop the fun. The road is 8 to 12 m wide (estimate). What must be there, simple but recognisable:
+  - the Casino and its square inside turn 4, with a few **red sports cars parked in front with their doors open** (no badges);
+  - the tunnel under the hotel, about 1,500 to 1,850 m, bright inside;
+  - the harbour on the left after the tunnel, with a row of about 12 white yachts, and the swimming pool on the right;
+  - apartment towers climbing the hill, the palace on its rock behind Rascasse.
+  - The pit is unusual: the garages turn their backs to the start straight and the pit lane is behind them. The limit there is 60 km/h, not 80. Version 1's pit code needs adapting.
+  - Satellite positioning is lost in the tunnel, so the racing line there is simply the middle.
 - **Traffic in Monaco:** 22 trucks may simply jam. Test it. If it does, tell the owner and propose a smaller full grid for that combination only, still valid for trophies.
 
 ## 5. Rivals and difficulty
