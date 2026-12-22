@@ -38,7 +38,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   scene.add(sun, sun.target);
 
   // ---------- state of the player's car (version 1's fields)
-  const S = { x: 0, z: 0, h: 0, v: 0, steer: 0, auto: false, onboard: false, yaw: .6, pitch: .2, dist: 6.2, drag: -9, t: 0, s: 0, lapT: 0, lapOn: false, half: false, best: 0, pit: null, call: false, inLane: null, exitRoad: false, roll: 0, dive: 0, rollV: 0, diveV: 0, heave: 0, heaveV: 0, gear: 1, ped: 0, r: 0, rpm: 4, last: 0, lastBot: false, robot: false, modeT: 0 };
+  const S = { x: 0, z: 0, h: 0, v: 0, steer: 0, auto: false, onboard: false, yaw: .6, pitch: .2, dist: 6.2, drag: -9, t: 0, s: 0, lapT: 0, lapOn: false, half: false, best: 0, pit: null, call: false, inLane: null, exitRoad: false, roll: 0, dive: 0, rollV: 0, diveV: 0, heave: 0, heaveV: 0, air: 0, vy: 0, gear: 1, ped: 0, r: 0, rpm: 4, last: 0, lastBot: false, robot: false, modeT: 0 };
   const K = { left: 0, right: 0, up: 0, down: 0 };
 
   // phones get a lighter car body (same shape, coarser curves)
@@ -54,7 +54,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   const camera = makeCamera(canvas, S, calm, DM.cam), cam = camera.cam;
   const sound = makeSound(vehData.sound || 'f1', soundOpts);
   // old cars to crush, for the Monster Truck only
-  const junk = veh.kind === 'truck' ? makeJunk(trk, rnd) : null; if (junk) scene.add(junk.mesh);
+  const junk = veh.kind === 'truck' ? makeJunk(trk, rnd, phys.plan) : null; if (junk) scene.add(junk.mesh);
   let ghostMesh = null; // built after the car has its colours
 
   let snap = true, joy = 0, crewT = null;
@@ -92,12 +92,21 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
     const r = phys.step(S, K, dt, hooks), now = at(S.x, S.z);
     world.rules?.update(dt, now, r.gas, r.brk);
     // car on the ground
-    const f = V(Math.cos(S.h), 0, -Math.sin(S.h)), rr = V(-f.z, 0, f.x), h4 = (a, b) => gy(S.x + f.x * a + rr.x * b, S.z + f.z * a + rr.z * b), a1 = h4(DM.front, 0), b1 = h4(DM.rear, 0), r1 = h4(0, DM.halfTrack), l1 = h4(0, -DM.halfTrack);
+    const f = V(Math.cos(S.h), 0, -Math.sin(S.h)), rr = V(-f.z, 0, f.x), h4 = (a, b) => gy(S.x + f.x * a + rr.x * b, S.z + f.z * a + rr.z * b);
+    let a1 = h4(DM.front, 0), b1 = h4(DM.rear, 0), r1 = h4(0, DM.halfTrack), l1 = h4(0, -DM.halfTrack);
+    // truck: its tyres climb onto the old cars (front-right, front-left, rear-right, rear-left, then the middle)
+    const tyres = junk && [[DM.front, DM.halfTrack], [DM.front, -DM.halfTrack], [DM.rear, DM.halfTrack], [DM.rear, -DM.halfTrack], [0, 0]].map(([a, b]) => ({ x: S.x + f.x * a + rr.x * b, z: S.z + f.z * a + rr.z * b }));
+    if (junk) { const j = tyres.slice(0, 4).map(p => junk.heightAt(p.x, p.z)); a1 += (j[0] + j[1]) / 2; b1 += (j[2] + j[3]) / 2; r1 += (j[0] + j[2]) / 2; l1 += (j[1] + j[3]) / 2; }
     const car = veh.car; car.position.set(S.x, (a1 + b1 + r1 + l1) / 4, S.z); const fx = V(f.x, (a1 - b1) / (DM.front - DM.rear), f.z).normalize(), rz = V(rr.x, (r1 - l1) / (2 * DM.halfTrack), rr.z).normalize(), uy = rz.clone().cross(fx).normalize(); rz.crossVectors(fx, uy);
     joy = Math.max(0, joy - dt); S.modeT = Math.max(0, S.modeT - dt);
     const pt = S.pit && S.pit.ph !== 'in' ? S.pit.t : null, far2 = Math.hypot(S.x - pit.pitG.position.x, S.z - pit.pitG.position.z) > 150;
     if (pt !== null) crewT = pt; else if (crewT !== null && (far2 || S.pit)) { crewT = null; pit.resetColours(); } else if (crewT !== null) crewT += dt;
     car.position.y += DM.lift * pit.crewStep(crewT, joy, S);
+    if (junk) { // the hop after crushing a car: a little flight, then the body settles on landing
+      if (snap || S.pit) { S.air = 0; S.vy = 0; }
+      else if (dt && (S.air > 0 || S.vy > 0)) { S.vy -= 14 * dt; S.air += S.vy * dt; if (S.air <= 0) { if (S.vy < -2) { S.heaveV += S.vy * .35; sound.thud(-S.vy * 3); } S.air = 0; S.vy = 0; } }
+      car.position.y += S.air;
+    }
     qc.setFromRotationMatrix(bm.makeBasis(fx, uy, rz)); snap ? car.quaternion.copy(qc) : car.quaternion.slerp(qc, 1 - Math.exp(-14 * dt));
     const body = veh.body, a = Math.abs(S.v), SP = vehData.springs;
     if (!SP) { // F1: version 1's small lean and dive
@@ -114,7 +123,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
     }
     for (const w of veh.wheels) { w.spin.rotation.z -= S.v * dt / DM.WR; if (w.front) w.steer.rotation.y = S.steer; }
     if (r.off && a > 5 && rnd() < dt * 40) puffs.puff(S.x + f.x * (DM.rear - .18) + rr.x * (rnd() < .5 ? DM.halfTrack : -DM.halfTrack), S.z + f.z * (DM.rear - .18) + rr.z * (rnd() < .5 ? DM.halfTrack : -DM.halfTrack), r.onGravel ? '#d8c09a' : '#9fae78');
-    if (junk) junk.step(dt, S, DM.halfWidth + .8, sp => { S.v *= .97; S.heaveV += 1.1; S.diveV += .7; S.rollV += (rnd() - .5) * .8; sound.crunch(sp); });
+    if (junk) junk.step(dt, S, tyres, sp => { S.v *= .97; S.heaveV += .6; S.rollV += (rnd() - .5) * .8; S.vy = Math.max(S.vy, 2.6 + Math.min(2.4, sp * .06)); sound.crunch(sp); });
     M.rain.emissiveIntensity = r.brk ? 4 : Math.sin(S.t * 14) > 0 ? 1.6 : .2;
     veh.state.waveT = Math.max(0, veh.state.waveT - dt); car.updateMatrixWorld(true); veh.pose(clamp(S.steer * (1 + a * .02), -vehData.steerMax, vehData.steerMax), S.t);
     scen.cheer.uCar.value.set(S.x, S.z); scen.cheer.uT.value = calm ? 0 : S.t;
