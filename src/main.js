@@ -1,0 +1,63 @@
+// Entry point: home -> setup -> game, with the browser's back button working between them.
+// ?pista=<id> goes straight to practice on that track (used by the headless checks).
+import { $ } from './util.js';
+import { store } from './store.js';
+import { renderHome } from './screens/home.js';
+import { renderSetup } from './screens/setup.js';
+import { startGame } from './screens/game.js';
+
+window.ff = { version: 2 };
+
+// what can be chosen in this stage of the build; the rest shows "em breve"
+const READY = { vehicle: ['f1'], mode: ['treino'], light: ['dia'], weather: ['seco'] };
+const DEFAULTS = { vehicle: 'f1', level: 'medio', mode: 'treino', light: 'dia', weather: 'seco', kind: 'valendo', rivals: 21, laps: 3 };
+const settings = {};
+for (const k in DEFAULTS) settings[k] = store.setting(k, DEFAULTS[k]);
+for (const k of ['vehicle', 'mode', 'light', 'weather']) if (!READY[k].includes(settings[k])) settings[k] = DEFAULTS[k];
+const setSetting = (k, v) => { settings[k] = v; store.set(k, v); };
+
+let tracks = [], game = null, busy = false;
+const screens = ['home', 'setup', 'game'];
+const show = id => { for (const s of screens) $(s).hidden = s !== id; window.scrollTo(0, 0); };
+const trophyOf = id => store.data.trophies?.[`${settings.vehicle}.${id}.${settings.level}`] || null;
+
+function home() {
+  show('home');
+  renderHome({ tracks, settings, ready: READY, trophyOf, onSetting: setSetting, onTrack: t => { history.pushState({ s: 'setup', t: t.id }, ''); setup(t); } });
+}
+function setup(t) {
+  show('setup');
+  renderSetup({ track: t, settings, ready: READY, onSetting: setSetting, onStart: () => { history.pushState({ s: 'game', t: t.id }, ''); play(t); } });
+}
+async function play(t, test = false) {
+  if (busy) return; busy = true;
+  const load = $('load'); load.hidden = false; load.textContent = 'Aquecendo os pneus…';
+  try {
+    game = await startGame({ track: t, settings: { ...settings }, store, test, onExit: () => { if (history.state?.s === 'game') history.back(); else leave(); } });
+    show('game'); load.hidden = true; $('c').focus({ preventScroll: true });
+  } catch (e) {
+    console.error(e); game?.dispose?.(); game = null;
+    load.innerHTML = '';
+    const p = document.createElement('p'); p.textContent = 'O 3D não abriu neste navegador. Tente recarregar a página ou usar outro navegador.';
+    const b = document.createElement('button'); b.textContent = 'Voltar'; b.onclick = () => { load.hidden = true; history.back(); };
+    load.append(p, b);
+  } finally { busy = false; }
+}
+function leave() { if (game) { game.dispose(); game = null; } }
+
+addEventListener('popstate', e => {
+  const st = e.state || { s: 'home' };
+  if (st.s !== 'game') leave();
+  const t = tracks.find(x => x.id === st.t);
+  if (st.s === 'setup' && t) setup(t);
+  else if (st.s === 'game' && t) { history.replaceState({ s: 'setup', t: t.id }, ''); setup(t); }
+  else home();
+});
+
+(async () => {
+  try { tracks = (await (await fetch('data/tracks/index.json')).json()).tracks; }
+  catch { $('load').hidden = false; $('load').textContent = 'Não consegui carregar as pistas. Confira a internet e recarregue a página.'; return; }
+  const q = new URLSearchParams(location.search), direct = tracks.find(t => t.id === q.get('pista'));
+  if (direct) { history.replaceState({ s: 'home' }, ''); history.pushState({ s: 'game', t: direct.id }, ''); show('game'); play(direct, q.has('teste')); return; }
+  history.replaceState({ s: 'home' }, ''); home();
+})();

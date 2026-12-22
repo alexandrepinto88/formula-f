@@ -1,0 +1,33 @@
+// Browser storage. Everything this game writes starts with "ff2.".
+// Keys starting with "f1." belong to version 1 (same domain): read them, never write or delete them.
+// Every access is wrapped: the game must work with storage blocked or full.
+const SAVE = 'ff2.save', VERSION = 1;
+
+const raw = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) {
+    if (!k.startsWith('ff2.')) throw new Error('refusing to write outside ff2.*: ' + k);
+    try { localStorage.setItem(k, v); return true; } catch { return false; }
+  },
+};
+
+const fresh = () => ({ v: VERSION, settings: {}, best: {}, trophies: {} });
+let data = fresh();
+try {
+  const d = JSON.parse(raw.get(SAVE) || 'null');
+  if (d && d.v === VERSION && typeof d === 'object') data = { ...fresh(), ...d };
+} catch { /* broken save: start fresh, keep the broken copy untouched */ }
+
+const save = () => raw.set(SAVE, JSON.stringify(data));
+
+export const store = {
+  setting(k, d) { return k in data.settings ? data.settings[k] : d; },
+  set(k, v) { data.settings[k] = v; save(); },
+  best(key) { return +data.best[key] || 0; },
+  setBest(key, t) { data.best[key] = +t.toFixed(3); save(); },
+  ghost(key) { try { return JSON.parse(raw.get('ff2.ghost.' + key) || 'null'); } catch { return null; } },
+  setGhost(key, g) { return raw.set('ff2.ghost.' + key, JSON.stringify(g)); },
+  // read-only access to version 1's keys
+  v1(k) { return raw.get('f1.' + k); },
+  get data() { return data; },
+};

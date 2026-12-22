@@ -1,0 +1,86 @@
+// The ground: one terrain mesh, with the road, kerbs, gravel, pit lane and grid painted by its shader
+// from the distance field. Version 1's method, generalised to any track file.
+import * as T from 'three';
+
+function noiseTex(rnd) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256);
+  for (let i = 0; i < 65536; i++) { for (let k = 0; k < 3; k++) d.data[i * 4 + k] = rnd() * 255; d.data[i * 4 + 3] = 255; }
+  g.putImageData(d, 0, 0); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return t;
+}
+
+export function makeGround(trk, rnd) {
+  const { N, SS, TL, WD, kerb, side, PIT, pu, laneD, inPit, garage, F, OX, OZ, GW, GH, C, CAP, SHIFT, hg, g } = trk;
+  // per-point profile: rows 0 and 1 are the two sides (width, kerb, ground code, barrier), row 2 the pit lane
+  const PT = new Float32Array(N * 3 * 4);
+  for (let i = 0; i < N; i++) if (inPit(i)) PT.set([Math.max(2, laneD(pu(i * SS))), PIT.half, garage(i) ? 1 : 0, 0], (2 * N + i) * 4);
+  for (const q of [0, 1]) for (let i = 0; i < N; i++) PT.set([WD[q][i], q === PIT.q && inPit(i) && laneD(pu(i * SS)) - PIT.half < WD[q][i] + 2 ? 0 : kerb[i], side[q].grav[i], side[q].has[i] ? side[q].B[i] : 70], (q * N + i) * 4);
+  const dtex = (a, w, h, f) => { const t = new T.DataTexture(a, w, h, f, T.FloatType); t.needsUpdate = true; return t; };
+  const noise = noiseTex(rnd);
+  const f1 = x => (+x).toFixed(3);
+  const boxS = (PIT.in + PIT.box) % TL, limA = trk.g.pitSigns.lim[0], limB = trk.g.pitSigns.lim[1], grid = g.grid;
+
+  const { xs, zs, all } = hg, W = xs.length, pos = [], idx = [];
+  zs.forEach((z, j) => xs.forEach((x, i) => pos.push(x, all[j * W + i], z)));
+  for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < W - 1; i++) { const a = j * W + i; idx.push(a, a + W, a + 1, a + 1, a + W, a + W + 1); }
+  const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const m = new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .5 });
+  const uniforms = { tS: { value: dtex(F, GW, GH, T.RGFormat) }, tP: { value: dtex(PT, N, 3, T.RGBAFormat) }, tN: { value: noise } };
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, uniforms);
+    s.vertexShader = 'varying vec2 vXZ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvXZ=position.xz;');
+    s.fragmentShader = `varying vec2 vXZ;uniform highp sampler2D tS,tP;uniform sampler2D tN;
+#define LAP ${f1(TL)}
+#define NS ${N}
+#define SHIFT ${f1(SHIFT)}
+vec3 C(float r,float g,float b){return pow(vec3(r,g,b)/255.,vec3(2.2));}
+float band(float x,float a,float b,float f){return clamp((x-a)/f+.5,0.,1.)*clamp((b-x)/f+.5,0.,1.);}
+vec4 prof(float s,int q){float u=s/LAP*float(NS);int i=int(floor(u));return mix(texelFetch(tP,ivec2(i%NS,q),0),texelFetch(tP,ivec2((i+1)%NS,q),0),fract(u));}
+float rel(float s,float a){return mod(s-a+LAP*.5,LAP)-LAP*.5;}
+float sOf(vec4 t){return t.g<0.?-1.-t.g:t.g;}
+` + s.fragmentShader.replace('#include <color_fragment>', `
+ vec3 n1=texture2D(tN,vXZ*.035).rgb,n2=texture2D(tN,vXZ*.0021).rgb,n3=texture2D(tN,vXZ*.007).rgb;
+ float px=max(fwidth(vXZ.x),fwidth(vXZ.y))+.004;
+ vec3 col=mix(C(84.,146.,48.),C(112.,170.,62.),n3.r*.55+n2.g*.45)*(.86+.28*n1.r);
+ vec2 u=(vXZ-vec2(${f1(OX)},${f1(OZ)}))/${f1(C)}-.5;
+ if(u.x>1.&&u.y>1.&&u.x<${GW - 3}.&&u.y<${GH - 3}.){
+  ivec2 i=ivec2(floor(u));vec2 f=fract(u);
+  vec4 a=texelFetch(tS,i,0),b=texelFetch(tS,i+ivec2(1,0),0),c=texelFetch(tS,i+ivec2(0,1),0),e4=texelFetch(tS,i+ivec2(1,1),0),nn=texelFetch(tS,i+ivec2(step(.5,f.x),step(.5,f.y)),0);
+  float sa=sOf(a),sb=sOf(b),sc=sOf(c),se=sOf(e4),lft=nn.g<0.?1.:0.;
+  float d=mix(mix(a.r,b.r,f.x),mix(c.r,e4.r,f.x),f.y),s=mix(mix(sa,sb,f.x),mix(sc,se,f.x),f.y);
+  if(max(max(sa,sb),max(sc,se))-min(min(sa,sb),min(sc,se))>20.)s=sOf(nn);
+  s=mod(s+SHIFT,LAP);
+  if(d<${f1(CAP - 2)}){vec4 p=prof(s,int(lft+.5));float e=d-p.x;
+   vec3 asp=C(92.,95.,102.)*(.88+.2*n1.g)*(.93+.14*n3.b);
+   float wob=(n3.g-.5)*2.+(n1.b-.5)*.6;
+   if(p.z>.5)col=mix(col,C(214.,190.,148.)*(.68+.6*n1.b)*(.9+.2*n3.r),band(e+wob,4.2,p.w-p.x-1.6,px+.15));
+   if(p.z<-.5)col=mix(col,C(142.,146.,150.)*(.92+.14*n1.r),band(e,.0,p.w-p.x+1.5,px));
+   float k=band(e,0.,1.5,px)*step(.5,p.y);
+   float st=clamp(sin(s*3.14159/2.)/(3.14159/2.*max(fwidth(vXZ.x),fwidth(vXZ.y))+.02)*.5+.5,0.,1.);
+   col=mix(col,mix(C(222.,24.,34.),C(246.,246.,246.),mix(st,.5,clamp(px/3.,0.,1.))),k);
+   vec4 q=prof(s,2);
+   if(abs(lft-${PIT.q}.)<.5&&q.y>2.){float l=abs(d-q.x)-q.y,bs=rel(s,${f1(boxS)});
+    if(q.z>.5){vec3 ap=C(176.,180.,184.)*(.92+.14*n1.r);float bx=abs(mod(bs+4.,8.)-4.);ap=mix(ap,C(245.,245.,245.),band(bx,3.92,4.08,px));
+     float ex=abs(bs),ez=abs(d-${f1(PIT.bay)});if(ex<4.&&ez<1.6)ap=mix(ap,C(255.,205.,0.),max(band(ex,3.2,3.45,px)*step(ez,1.45),band(ez,1.22,1.42,px)*step(ex,3.45)));
+     col=mix(col,ap,band(d,q.x+q.y-.1,${f1(PIT.bay + 3.9)},px));}
+    vec3 la=C(70.,73.,80.)*(.88+.2*n1.g);la=mix(la,C(245.,245.,245.),band(l,-.3,-.12,px)*min(1.,.4/px));
+    for(int i=0;i<2;i++){float o=rel(s,i==0?${f1(limA)}:${f1(limB)});la=mix(la,C(245.,245.,245.),band(o,0.,.6,px));la=mix(la,C(222.,24.,34.),band(o,.6,1.2,px));}
+    col=mix(col,la,clamp(-l/px+.5,0.,1.));}
+   asp*=1.-.16*exp(-pow((d-2.4)/1.6,2.));
+   asp=mix(asp,C(240.,240.,240.),band(e,-.42,-.22,px)*min(1.,.4/px));
+   float sg=rel(s,${f1(grid.start)}),sf=rel(s,${f1(grid.finish)}),ld=lft>.5?-d:d;
+   if(sg>-${grid.slots * 8 + 10}.&&sg<3.){
+    float g=-sg-6.;float sl=floor(g/8.),lo=g-sl*8.,cx=mod(sl,2.)<.5?3.2:-3.2;
+    if(g>0.&&sl<${grid.slots}.)asp=mix(asp,C(245.,245.,245.),max(band(lo,.0,.2,px)*band(ld,cx-1.6,cx+1.6,px),band(lo,0.,1.3,px)*(band(ld,cx-1.6,cx-1.42,px)+band(ld,cx+1.42,cx+1.6,px))));
+    ${grid.start !== grid.finish ? 'if(sg>0.&&sg<.5)asp=C(245.,245.,245.);' : ''}}
+   if(sf>0.&&sf<2.4)asp=mix(C(18.,18.,20.),C(245.,245.,245.),mod(floor(sf/.6)+floor((ld+30.)/.6),2.));
+   col=mix(col,asp,clamp(-e/px+.5,0.,1.));}}
+ diffuseColor.rgb=col;`);
+  };
+  const ground = new T.Mesh(geo, m); ground.receiveShadow = true;
+  const group = new T.Group(); group.add(ground);
+  for (const w of g.water || []) {
+    const o = new T.Mesh(new T.CircleGeometry(1, 64), new T.MeshStandardMaterial({ color: '#2f8fc4', roughness: .12, metalness: .3 }));
+    o.rotation.x = -Math.PI / 2; o.scale.set(w.a * 1.06, w.b * 1.06, 1); o.position.set(w.x, w.y - .1, w.z); o.receiveShadow = true; group.add(o);
+  }
+  return { group, uniforms };
+}

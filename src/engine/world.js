@@ -1,0 +1,133 @@
+// The 3D world for one track and one vehicle: renderer, scene, car, ground, scenery, pit, camera, sound.
+// world.step(dt) advances everything; the rules plug in through hooks. Nothing here touches the page's HUD.
+import * as T from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { clamp, lerp, makeRnd } from '../util.js';
+import { buildTrack } from './track.js';
+import { makeMaterials, PAINTS } from './materials.js';
+import { makeF1, WR } from './vehicle.js';
+import { makeGround } from './ground.js';
+import { makeScenery } from './scenery.js';
+import { makeBarriers, makePuffs } from './barriers.js';
+import { makePit, COMP } from './pit.js';
+import { makePhysics } from './physics.js';
+import { makeCamera } from './camera.js';
+import { makeSound } from './sound.js';
+import { makeGhostMesh } from './ghost.js';
+
+const V = (x, y, z) => new T.Vector3(x, y, z);
+
+export function makeWorld({ canvas, trackData, vehData, calm = false }) {
+  const t0 = performance.now();
+  const trk = buildTrack(trackData.game), tBuild = performance.now() - t0;
+  const { P, Nr, SS, TL, atS, at, gy, headOf, PIT } = trk;
+  const rnd = makeRnd(7);
+
+  // ---------- renderer and scene (version 1's light)
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+  let pixelRatio = Math.min(devicePixelRatio, 2); renderer.setPixelRatio(pixelRatio);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  const scene = new T.Scene(); scene.background = new T.Color('#8fcdf2'); scene.fog = new T.Fog('#b5def5', 350, 1900);
+  const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55; pm.dispose();
+  scene.add(new T.HemisphereLight('#dff2ff', '#5c8a3a', 1));
+  const sun = new T.DirectionalLight('#fff3dc', 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 60 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035;
+  scene.add(sun, sun.target);
+
+  // ---------- state of the player's car (version 1's fields)
+  const S = { x: 0, z: 0, h: 0, v: 0, steer: 0, auto: false, onboard: false, yaw: .6, pitch: .2, dist: 6.2, drag: -9, t: 0, s: 0, lapT: 0, lapOn: false, half: false, best: 0, pit: null, call: false, inLane: null, exitRoad: false, roll: 0, dive: 0, gear: 1, ped: 0, r: 0, rpm: 4, last: 0, lastBot: false, robot: false, modeT: 0 };
+  const K = { left: 0, right: 0, up: 0, down: 0 };
+
+  const M = makeMaterials(), veh = makeF1(M); scene.add(veh.car);
+  const ground = makeGround(trk, rnd); scene.add(ground.group);
+  const scen = makeScenery(trk, M, rnd); scene.add(scen.root);
+  const bars = makeBarriers(trk, rnd); scene.add(bars.root);
+  const puffs = makePuffs(gy, rnd); scene.add(puffs.mesh);
+  const pit = makePit(trk, M, veh, scen.beside); scene.add(pit.root);
+  const phys = makePhysics(trk, vehData);
+  const camera = makeCamera(canvas, S, calm), cam = camera.cam;
+  const sound = makeSound();
+  let ghostMesh = null; // built after the car has its colours
+
+  let snap = true, joy = 0, crewT = null;
+  const closeTo = p => { const d = Math.hypot(p.x - S.x, p.z - S.z); return clamp(1.12 - d / 170, 0, 1) ** 1.4; };
+  const place = (k, off = 0) => Object.assign(S, { x: P[k].x + Nr[k].x * off, z: P[k].z + Nr[k].z * off, h: headOf(k), v: 0, steer: 0, s: k * SS, drag: -9, pit: null, call: false, inLane: false, exitRoad: false });
+  const clearPit = () => { for (const w of veh.wheels) w.spin.visible = true; };
+  const ev = { onLapReset: () => { }, onPitChange: () => { } };
+  const world = {
+    trk, S, K, scene, cam, renderer, veh, M, sound, pit, phys, scen, bars, PAINTS, COMP, tBuild,
+    rules: null, // set by the game: { update(dt, now, gas, brk), after() }
+    snap() { snap = true; },
+    place,
+    reset() { const p = trk.g.practice; place(atS(p.s), p.off); clearPit(); Object.assign(S, { lapOn: false, half: false, lapT: 0, yaw: S.h + .75 }); snap = true; world.rules?.reset?.(); ev.onPitChange(); },
+    toTrack() { if (S.pit) return; place(at(S.x, S.z).k); clearPit(); snap = true; ev.onPitChange(); },
+    setAuto(v) { if (v && !S.pit && !S.exitRoad && (at(S.x, S.z).d > 9 || Math.cos(S.h - headOf(at(S.x, S.z).k)) < .5)) world.toTrack(); S.auto = v; if (v) S.robot = true; },
+    // box button: stopped, go straight to the lane; moving, call the box for the next pass
+    box() {
+      if (S.pit) return;
+      if (Math.abs(S.v) < 2) { place(atS(PIT.in - 70)); snap = true; S.yaw = S.h + Math.PI; S.lapOn = false; S.half = false; world.rules?.reset?.(); pit.enterPit(S, -70, 42); }
+      else S.call = !S.call;
+      ev.onPitChange();
+    },
+    ev,
+    ghostMesh: () => ghostMesh,
+    nearestStand() { let n = 0, b = scen.stands[0] || V(0, 0, 0); for (const p of scen.stands) { const k = closeTo(p); if (k > n) { n = k; b = p; } } return [n, b]; },
+  };
+  const hooks = {
+    enterPit: (u, v) => { pit.enterPit(S, u, v); ev.onPitChange(); },
+    pitMove: dt => pit.pitMove(S, dt, { party: () => sound.party(), gun: () => sound.gun(), joy: j => { joy = j; }, done: () => { S.modeT = 2.2; ev.onPitChange(); } }),
+    thud: sp => sound.thud(sp),
+  };
+  const qc = new T.Quaternion(), bm = new T.Matrix4();
+
+  world.step = dt => {
+    const r = phys.step(S, K, dt, hooks), now = at(S.x, S.z);
+    world.rules?.update(dt, now, r.gas, r.brk);
+    // car on the ground
+    const f = V(Math.cos(S.h), 0, -Math.sin(S.h)), rr = V(-f.z, 0, f.x), h4 = (a, b) => gy(S.x + f.x * a + rr.x * b, S.z + f.z * a + rr.z * b), a1 = h4(1.75, 0), b1 = h4(-1.72, 0), r1 = h4(0, .8), l1 = h4(0, -.8);
+    const car = veh.car; car.position.set(S.x, (a1 + b1 + r1 + l1) / 4, S.z); const fx = V(f.x, (a1 - b1) / 3.47, f.z).normalize(), rz = V(rr.x, (r1 - l1) / 1.6, rr.z).normalize(), uy = rz.clone().cross(fx).normalize(); rz.crossVectors(fx, uy);
+    joy = Math.max(0, joy - dt); S.modeT = Math.max(0, S.modeT - dt);
+    const pt = S.pit && S.pit.ph !== 'in' ? S.pit.t : null, far2 = Math.hypot(S.x - pit.pitG.position.x, S.z - pit.pitG.position.z) > 150;
+    if (pt !== null) crewT = pt; else if (crewT !== null && (far2 || S.pit)) { crewT = null; pit.resetColours(); } else if (crewT !== null) crewT += dt;
+    car.position.y += .11 * pit.crewStep(crewT, joy, S);
+    qc.setFromRotationMatrix(bm.makeBasis(fx, uy, rz)); snap ? car.quaternion.copy(qc) : car.quaternion.slerp(qc, 1 - Math.exp(-14 * dt));
+    S.roll = lerp(S.roll, clamp(S.v * S.v / phys.LB * Math.tan(S.steer) * .0008, -.03, .03), 1 - Math.exp(-6 * dt)); S.dive = lerp(S.dive, clamp(r.acc * .0005, -.016, .01), 1 - Math.exp(-6 * dt));
+    const body = veh.body, a = Math.abs(S.v); body.rotation.x = S.roll; body.rotation.z = S.dive; body.position.y = calm ? 0 : Math.sin(S.t * 47) * .0015 * Math.min(1, a / 20) + (r.off ? Math.sin(S.t * 31) * .009 * Math.min(1, a / 6) : 0);
+    for (const w of veh.wheels) { w.spin.rotation.z -= S.v * dt / WR; if (w.front) w.steer.rotation.y = S.steer; }
+    if (r.off && a > 5 && rnd() < dt * 40) puffs.puff(S.x - f.x * 1.9 + rr.x * (rnd() < .5 ? .8 : -.8), S.z - f.z * 1.9 + rr.z * (rnd() < .5 ? .8 : -.8), r.onGravel ? '#d8c09a' : '#9fae78');
+    M.rain.emissiveIntensity = r.brk ? 4 : Math.sin(S.t * 14) > 0 ? 1.6 : .2;
+    veh.state.waveT = Math.max(0, veh.state.waveT - dt); car.updateMatrixWorld(true); veh.pose(clamp(S.steer * (1 + a * .02), -.42, .42), S.t);
+    if (!calm) for (const c of scen.crowds) { const n = closeTo(c.p); c.g.position.y = n > 0 ? Math.abs(Math.sin(S.t * 7)) * (.06 + .3 * n) : 0; }
+    bars.step(dt, S, car.position.y, sp => sound.thud(sp), puffs.puff); puffs.step(dt); phys.revs(S, r.gas, dt); sound.engine(S, r.gas);
+    const [n, p] = world.nearestStand(); sound.crowd(dt, n, p, cam);
+    const bay = S.pit && (S.pit.ph === 'stop' || S.pit.ph === 'in' && PIT.box - S.pit.u < 75);
+    camera.update(dt, { car, qc, slope: r.slope, a, off: r.off, gy, bay, steering: K.left || K.right, snap });
+    const cy = car.position.y; sun.position.set(S.x + 9, cy + 17, S.z + 11); sun.target.position.set(S.x, cy, S.z); snap = false;
+    world.rules?.after?.();
+    return { now, ...r };
+  };
+
+  // automatic quality: if frames are slow for a while, draw fewer pixels, then drop soft shadows
+  let slowT = 0, fastT = 0, level = 0;
+  world.quality = frameMs => {
+    if (frameMs > 45) { slowT += frameMs / 1000; fastT = 0; } else { fastT += frameMs / 1000; slowT = Math.max(0, slowT - frameMs / 4000); }
+    if (slowT > 3 && level < 4) {
+      level++; slowT = 0;
+      if (level <= 3) { pixelRatio = Math.max(.6, pixelRatio * .75); renderer.setPixelRatio(pixelRatio); world.size(); }
+      else { renderer.shadowMap.type = T.BasicShadowMap; sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+    }
+  };
+  world.qualityLevel = () => level;
+  world.size = () => { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  world.draw = () => renderer.render(scene, cam);
+  world.buildGhost = () => { ghostMesh = makeGhostMesh(veh, gy); scene.add(ghostMesh.holo); return ghostMesh; };
+  world.dispose = () => {
+    camera.dispose(); sound.close();
+    scene.traverse(o => { o.geometry?.dispose(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { for (const k in x) if (x[k]?.isTexture) x[k].dispose(); x.dispose(); }); });
+    for (const u of Object.values(ground.uniforms)) u.value?.dispose?.();
+    scene.environment?.dispose(); renderer.dispose(); renderer.forceContextLoss?.();
+  };
+  world.size();
+  return world;
+}

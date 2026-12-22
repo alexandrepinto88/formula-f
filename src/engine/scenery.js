@@ -1,0 +1,184 @@
+// Scenery kit. Each track file lists what stands where; this module knows how to build each kind, cheaply.
+// Long things (stands, buildings, woods) are cut into pieces that follow the bend of the road.
+import * as T from 'three';
+import { clamp, lerp } from '../util.js';
+import { std, canvasTex } from './materials.js';
+import { mesh } from './vehicle.js';
+
+const D = new T.Object3D(), C = new T.Color();
+export function inst(geo, mat, list, parent) {
+  const m = new T.InstancedMesh(geo, mat, list.length);
+  list.forEach((o, i) => { D.position.set(...o.p); D.scale.set(...o.s); D.rotation.set(o.rx || 0, o.r || 0, o.rz || 0); D.updateMatrix(); m.setMatrixAt(i, D.matrix); if (o.c) m.setColorAt(i, C.set(o.c)); });
+  m.computeBoundingSphere(); parent.add(m); return m;
+}
+
+export function makeScenery(trk, M, rnd) {
+  const { P, Tg, Nr, N, SS, TL, atS, ix, side, WD, gy, at, PIT, g } = trk;
+  const root = new T.Group(), stands = [], crowds = [], footprints = [];
+  // frame standing beside the track: local +x along the lap, +z away from the road, on the chosen side
+  const beside = (s, q, off) => {
+    const i = atS((s + TL) % TL), grp = new T.Group(), n = side[q].nsign, x = P[i].x + Nr[i].x * n * off, z = P[i].z + Nr[i].z * n * off;
+    grp.position.set(x, gy(x, z), z); grp.rotation.y = Math.atan2(-Tg[i].z, Tg[i].x) + (q ? Math.PI : 0); root.add(grp); return grp;
+  };
+  const maxOver = (s, len, f) => { let m = -1e9; for (let d = -len / 2; d <= len / 2; d += 5) m = Math.max(m, f(atS((s + d + TL) % TL))); return m; };
+  const outB = (s, q, len) => maxOver(s, len, i => side[q].B[i]) + 5;
+  // pieces of at most `piece` metres along [s-len/2, s+len/2]
+  const pieces = (s, len, piece) => { const n = Math.max(1, Math.ceil(len / piece)), l = len / n; return Array.from({ length: n }, (_, k) => ({ s: s - len / 2 + l * (k + .5), l })); };
+  const foot = (s, len, q, o0, o1) => footprints.push({ s0: s - len / 2, s1: s + len / 2, q, o0, o1 });
+
+  // crowd painted on a strip: cheap, and it bobs when the car is near
+  const crowdTex = canvasTex(512, 64, c => {
+    const cs = ['#e01525', '#e01525', '#ffd21a', '#1747d1', '#ffffff', '#19a35b', '#ff7a1a', '#e01525'], sk = ['#f1c7a3', '#c98d62', '#8a5a3a', '#e6b088'];
+    for (let i = 0; i < 26; i++) { const x = i * 19.7 + rnd() * 6; if (rnd() < .12) continue; c.fillStyle = cs[rnd() * cs.length | 0]; c.fillRect(x, 30, 13, 34); c.fillStyle = sk[rnd() * 4 | 0]; c.beginPath(); c.arc(x + 6.5, 22, 6.5, 0, 7); c.fill(); }
+  });
+  crowdTex.wrapS = T.RepeatWrapping;
+  const crowdM = new T.MeshStandardMaterial({ map: crowdTex, alphaTest: .5, side: T.DoubleSide, roughness: .9 });
+  const standM = std('#fff', { roughness: .8 });
+
+  function stand(o) {
+    const q = o.side, rows = clamp(Math.round((o.depth || 12) / 1.5), 4, 14), len = o.len || 74;
+    for (const p of pieces(o.s, len, o.auto ? 1e9 : 40)) {
+      const off = o.auto ? outB(p.s, q, p.l + 2) : Math.max(maxOver(p.s, p.l, i => WD[q][i]) + (o.edge ?? 15), outB(p.s, q, p.l) - 1);
+      const grp = beside(p.s, q, off), L = p.l - (o.auto ? 2 : 1.5), st = [];
+      stands.push(grp.position); foot(p.s, p.l, q, off - 4, off + rows * 1.5 + 6);
+      for (let r = 0; r < rows; r++) st.push({ p: [0, -2.5 + r * .45, 1 + r * 1.5], s: [L, 7 + r * .9, 1.5], c: r & 1 ? '#d6dbe2' : '#eef1f4' });
+      inst(new T.BoxGeometry(1, 1, 1), standM, st, grp);
+      const crowd = new T.Group(); grp.add(crowd); crowds.push({ g: crowd, p: grp.position });
+      for (let r = 0; r < rows; r++) {
+        const pl = new T.PlaneGeometry(L - 1, 1.3), uv = pl.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, uv.getX(k) * (L - 1) / 10 + r * .37);
+        const m = new T.Mesh(pl, crowdM); m.position.set(0, 1.62 + r * .9, 1 + r * 1.5 - .3); crowd.add(m);
+      }
+      const top = rows * .9 + 4.2;
+      if (o.roof || o.auto) { mesh(new T.BoxGeometry(L + 2, .4, rows * 1.5 + 2), o.roof ? M.white : (stands.length % 4 ? M.red : M.white), [0, top, rows * .75 + .5], grp, false); for (let i = 0; i <= L / 12; i++) mesh(new T.CylinderGeometry(.18, .18, top + 4, 8), M.white, [-L / 2 + i * 12, top / 2 - 2, rows * 1.5 + .5], grp, false); }
+    }
+  }
+
+  // version 1's pit building block: 73 m, garage doors, glass band, roof cones
+  function pitBlock(s, q, off, len = 73) {
+    const grp = beside(s, q, off); mesh(new T.BoxGeometry(len, 12, 14), M.white, [0, 2, 7], grp, false);
+    const n = Math.round(len / 8); for (let i = 0; i < n; i++) mesh(new T.BoxGeometry(6.4, 3.6, .3), M.rim, [-len / 2 + 4 + i * 8, 2, -.1], grp, false);
+    mesh(new T.BoxGeometry(len, 2, .3), std('#5d8fb5', { roughness: .15, metalness: .5 }), [0, 6, -.1], grp, false);
+    return grp;
+  }
+
+  function banner(o) { // gantry over the timing line with the track name
+    const grp = beside(o.s, 0, 0), w = maxOver(o.s, 4, i => Math.max(WD[0][i], WD[1][i])) * 2 + 9;
+    for (const s of [-1, 1]) mesh(new T.BoxGeometry(.6, 9, .6), M.white, [0, 3.5, s * w / 2], grp);
+    const b = canvasTex(1024, 80, c => { c.fillStyle = '#d90d1e'; c.fillRect(0, 0, 1024, 80); for (const X of [0, 904]) for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) { c.fillStyle = (x + y) & 1 ? '#111' : '#fff'; c.fillRect(X + x * 20, y * 20, 20, 20); } c.fillStyle = '#fff'; c.font = 'italic 900 60px "Arial Black",Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.text, 512, 44); });
+    for (const s of [-1, 1]) { const p = mesh(new T.PlaneGeometry(w + .1, 2), new T.MeshStandardMaterial({ map: b, roughness: .7 }), [s * .32, 7.2, 0], grp); p.rotation.y = s * Math.PI / 2; }
+    mesh(new T.BoxGeometry(.6, 2, w + .1), M.red, [0, 7.2, 0], grp);
+  }
+
+  function lights(o) { // start gantry: posts, beam, five pairs of red lights (off until a race)
+    const grp = beside(o.s, 0, 0), w = maxOver(o.s, 4, i => Math.max(WD[0][i], WD[1][i])) * 2 + 7, dark = std('#2a0507', { emissive: '#ff1626', emissiveIntensity: 0 });
+    for (const s of [-1, 1]) mesh(new T.BoxGeometry(.5, 8, .5), M.carbon, [0, 3, s * w / 2], grp);
+    mesh(new T.BoxGeometry(.5, .6, w), M.carbon, [0, 6.6, 0], grp);
+    const lamps = [];
+    for (let i = 0; i < 5; i++) { const z = (i - 2) * 1.1; mesh(new T.BoxGeometry(.4, 1.6, .9), M.black, [0, 6, z], grp); for (const y of [6.3, 5.8]) { const m = dark.clone(); lamps.push(m); const b = mesh(new T.SphereGeometry(.2, 12, 8), m, [-.25, y, z], grp, false); } }
+    root.userData.startLights = lamps;
+  }
+
+  function footbridge(o) {
+    const grp = beside(o.s, 0, 0), w = (o.span || 16) + 2, t = canvasTex(512, 64, c => { c.fillStyle = '#f4f4f2'; c.fillRect(0, 0, 512, 64); c.fillStyle = '#d90d1e'; c.fillRect(0, 0, 512, 12); c.fillRect(0, 52, 512, 12); c.fillStyle = '#15171c'; c.font = 'italic 900 34px "Arial Black",Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(g.banner || g.name.toUpperCase(), 256, 33); });
+    for (const s of [-1, 1]) mesh(new T.BoxGeometry(1.2, 8, 1.2), M.white, [0, 3.5, s * w / 2], grp);
+    mesh(new T.BoxGeometry(2.4, 1.6, w + 1.2), M.white, [0, 7.3, 0], grp);
+    for (const s of [-1, 1]) { const p = mesh(new T.PlaneGeometry(w, 1.5), new T.MeshStandardMaterial({ map: t, roughness: .7 }), [s * 1.25, 7.3, 0], grp, false); p.rotation.y = s * Math.PI / 2; }
+  }
+
+  const concrete = std('#b9b4aa', { roughness: .95 }), grassM = std('#5e8f3c', { roughness: 1 });
+  function bridge(o) { // the old banked oval crossing over the road, with its banking running off on both sides
+    const i = atS(o.s), y0 = gy(P[i].x, P[i].z), grp = beside(o.s, 0, 0), span = o.span || 40, deck = o.deck || 14, h = o.h || 6.5;
+    grp.position.y = y0;
+    mesh(new T.BoxGeometry(deck, 1.4, span), concrete, [0, h + .7, 0], grp);
+    for (const s of [-1, 1]) {
+      const z = s * (maxOver(o.s, deck, k => WD[s > 0 ? 0 : 1][k]) + 2.5);
+      mesh(new T.BoxGeometry(deck, h + 2, 2), concrete, [0, h / 2 - 1, z], grp);
+      // banking: a tilted strip carrying on from each end of the bridge, curving gently, on an embankment
+      let x = 0, zz = s * span / 2, a = s * Math.PI / 2; const seg = 12;
+      for (let k = 0; k < 14; k++) {
+        a -= s * .035; const nx = x + Math.cos(a) * seg * .5, nz = zz + Math.sin(a) * seg * .5;
+        const sl = mesh(new T.BoxGeometry(seg + .6, .8, deck), concrete, [nx, h + .3, nz], grp, false); sl.rotation.set(0, -a, 0); sl.rotateX(s * .5);
+        const em = mesh(new T.BoxGeometry(seg + .6, h + 1, deck * 1.25), grassM, [nx, h / 2 - .6, nz], grp, false); em.rotation.y = -a;
+        x = nx + Math.cos(a) * seg * .5; zz = nz + Math.sin(a) * seg * .5;
+      }
+      mesh(new T.BoxGeometry(deck, .9, .3), M.metal, [0, h + 1.9, s * (span / 2 - .3)], grp, false);
+    }
+    foot(o.s, 60, 0, 0, 200); foot(o.s, 60, 1, 0, 200);
+  }
+
+  function banking(o) { // stretch of the old oval seen beside the road: a tilted concrete strip on an embankment
+    for (const p of pieces(o.s, o.len || 150, 20)) {
+      const off = maxOver(p.s, p.l, i => WD[o.side][i]) + (o.edge || 10) + (o.depth || 14) / 2, grp = beside(p.s, o.side, off), hh = o.h || 6;
+      const sl = mesh(new T.BoxGeometry(p.l + .5, .8, o.depth || 14), concrete, [0, hh * .55, 0], grp, false); sl.rotation.x = -.5;
+      mesh(new T.BoxGeometry(p.l + .5, hh * .5, (o.depth || 14) * 1.1), grassM, [0, hh * .2, 2], grp, false);
+      foot(p.s, p.l, o.side, off - 9, off + 9);
+    }
+  }
+
+  // ---------- trees: chunks of instanced trunks and crowns, so whole chunks drop out of view
+  const trees = [];
+  const within = (s, a, b) => { a = (a % TL + TL) % TL; b = (b % TL + TL) % TL; return a <= b ? s >= a && s <= b : s >= a || s <= b; };
+  const okTree = (x, z, clear) => {
+    const a = at(x, z); if (a.d < side[a.side].B[a.k] + clear) return false;
+    for (const f of footprints) if (a.side === f.q && within(a.s, f.s0, f.s1) && a.d >= f.o0 - 3 && a.d <= f.o1 + 3) return false;
+    for (const w of g.water || []) if (Math.hypot((x - w.x) / w.a, (z - w.z) / w.b) < 1.25) return false;
+    return true;
+  };
+  function woods(o) {
+    const qs = o.side === 'both' ? [0, 1] : [o.side], len = o.len || 300, depth = o.depth || 40, n = Math.round(len * depth / 170);
+    for (const q of qs) for (let k = 0; k < n; k++) {
+      const s = o.s + (rnd() - .5) * len, i = atS((s + TL) % TL), off = WD[q][i] + (o.edge || 15) + rnd() * depth;
+      const x = P[i].x + Nr[i].x * side[q].nsign * off + (rnd() - .5) * 4, z = P[i].z + Nr[i].z * side[q].nsign * off + (rnd() - .5) * 4;
+      if (okTree(x, z, 6)) trees.push([x, gy(x, z) - .2, z, (o.h || 18) / 14 * (.75 + rnd() * .5)]);
+    }
+  }
+  function scatter(o) {
+    const xs = P.map(p => p.x), zs = P.map(p => p.z);
+    const box = o.box || [Math.min(...xs) - 60, Math.max(...xs) + 60, Math.min(...zs) - 60, Math.max(...zs) + 60];
+    let guard = 0, n = 0;
+    while (n < o.n && guard++ < o.n * 20) {
+      const x = box[0] + rnd() * (box[1] - box[0]), z = box[2] + rnd() * (box[3] - box[2]);
+      let b = 1e9, k = 0; for (let i = 0; i < N; i += 2) { const d = (P[i].x - x) ** 2 + (P[i].z - z) ** 2; if (d < b) { b = d; k = i; } }
+      b = Math.sqrt(b); const s = k * SS;
+      if (b < (o.clearRoad || 17)) continue;
+      if (o.clearSpots && o.clearSpots.some(([a, c, r]) => within(s, a, c) && b < r)) continue;
+      if (!okTree(x, z, 7)) continue;
+      trees.push([x, gy(x, z) - .2, z, .9 + rnd() * 1.1]); n++;
+    }
+  }
+
+  function horizon(h) {
+    const xs = P.map(p => p.x), zs = P.map(p => p.z), mid = h.mid || [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
+    const leaf = new T.IcosahedronGeometry(1, 1);
+    if (h.hills) inst(new T.SphereGeometry(1, 24, 12), std('#fff', { roughness: 1 }), [...Array(h.hills.n)].map((_, i) => { const a = i / h.hills.n * 6.283, r = h.hills.r + rnd() * 150; return { p: [mid[0] + Math.cos(a) * r, -10, mid[1] + Math.sin(a) * r], s: [260 + rnd() * 90, h.hills.h[0] + rnd() * (h.hills.h[1] - h.hills.h[0]), 200], r: -a, c: i & 1 ? '#5fa653' : '#72b55c' }; }), root);
+    if (h.city) inst(new T.BoxGeometry(1, 1, 1), std('#fff', { roughness: .8 }), [...Array(h.city.n)].map(() => { const a = rnd() * 6.283, r = h.city.r + rnd() * h.city.w, x = mid[0] + Math.cos(a) * r, z = mid[1] + Math.sin(a) * r, hh = (24 + rnd() * rnd() * h.city.h) * (.45 + .55 * Math.abs(Math.sin(a * 2.3))); return { p: [x, 8 + hh / 2, z], s: [14 + rnd() * 16, hh + 30, 14 + rnd() * 16], r: rnd() * 3, c: ['#e9e4da', '#d8dde3', '#c9d3de', '#f3efe6', '#d9c7b4', '#b9c6d2'][rnd() * 6 | 0] }; }), root);
+    if (h.clouds) inst(leaf, new T.MeshBasicMaterial({ color: '#fff', fog: false }), [...Array(h.clouds)].flatMap((_, i) => { const a = i / h.clouds * 6.283 + .2, r = (h.hills?.r || 1450) * .9, x = mid[0] + Math.cos(a) * r, z = mid[1] + Math.sin(a) * r, y = 380 + rnd() * 200; return [0, 1, 2, 3].map(k => ({ p: [x + (k - 1.5) * 62 * Math.sin(a), y + (k % 2) * 15, z - (k - 1.5) * 62 * Math.cos(a)], s: [52, 24 + (k % 3) * 8, 52] })); }), root);
+  }
+
+  // build in this order: things with footprints first, then trees around them
+  const list = g.scenery || [];
+  for (const o of list) {
+    if (o.type === 'stand') stand(o);
+    else if (o.type === 'pitblock') pitBlock(o.s, o.side, o.off);
+    else if (o.type === 'pitbuilding') { const len = o.len || 300; for (const p of pieces(o.s, len, 75)) { pitBlock(p.s, PIT.q, PIT.bay + 3.9, p.l - .5); foot(p.s, p.l, PIT.q, PIT.bay + 2, PIT.bay + 40); } }
+    else if (o.type === 'banner') banner(o);
+    else if (o.type === 'lights') lights(o);
+    else if (o.type === 'footbridge') footbridge(o);
+    else if (o.type === 'bridge') bridge(o);
+    else if (o.type === 'banking') banking(o);
+  }
+  for (const o of list) { if (o.type === 'woods') woods(o); else if (o.type === 'scatterTrees') scatter(o); }
+  if (g.horizon) horizon(g.horizon);
+  if (trees.length) {
+    const cells = new Map(), CS = 220;
+    for (const t of trees) { const k = Math.floor(t[0] / CS) + ',' + Math.floor(t[2] / CS); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); }
+    const trunkG = new T.CylinderGeometry(.3, .42, 3, 5, 1, true), crownG = new T.DodecahedronGeometry(1, 0), trunkM = std('#7a5230'), crownM = std('#fff', { roughness: 1, flatShading: true });
+    const greens = ['#2f8f3a', '#3ba344', '#4f9a37', '#2a7d45', '#356f2c'];
+    for (const list of cells.values()) {
+      inst(trunkG, trunkM, list.map(([x, y, z, k]) => ({ p: [x, y + 1.5 * k, z], s: [k, k, k] })), root);
+      inst(crownG, crownM, list.map(([x, y, z, k], i) => ({ p: [x, y + 4.6 * k, z], s: [2.7 * k, 3.1 * k, 2.7 * k], r: rnd() * 3, c: greens[rnd() * 5 | 0] })), root);
+    }
+  }
+  root.userData.trees = trees.length;
+  return { root, stands, crowds, beside };
+}

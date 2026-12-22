@@ -1,0 +1,37 @@
+// Game screen: loads the chosen track, builds the world, plugs in the rules (practice for now) and the HUD, runs the loop.
+import { $ } from '../util.js';
+import { makeWorld } from '../engine/world.js';
+import { makeLoop } from '../engine/loop.js';
+import { makePractice } from '../rules/practice.js';
+import { makeHud } from './hud.js';
+
+const cache = new Map();
+const getJSON = url => { if (!cache.has(url)) cache.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }).catch(e => { cache.delete(url); throw e; })); return cache.get(url); };
+
+export async function startGame({ track, settings, store, onExit, test = false }) {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const [trackData, vehData] = await Promise.all([getJSON('data/tracks/' + track.file), getJSON(`data/vehicles/${settings.vehicle}.json`)]);
+  $('game').hidden = false;
+  const world = makeWorld({ canvas: $('c'), trackData, vehData, calm });
+  const key = `${settings.vehicle}.${track.id}.${settings.weather}`;
+  const ghostProxy = { get holo() { return world.ghostMesh()?.holo || { visible: false }; }, show: (...a) => world.ghostMesh()?.show(...a) };
+  const rules = makePractice({ trk: world.trk, S: world.S, key, store, say: m => rules.say?.(m), party: () => world.sound.party(), ghostMesh: ghostProxy, calm });
+  world.rules = { update: rules.update, after: rules.ghostStep, reset: rules.reset };
+  let exiting = false;
+  const hud = makeHud(world, rules, store, { calm, onExit: () => { if (!exiting) { exiting = true; onExit(); } } });
+  const step = dt => { const r = world.step(dt); hud.update(dt, r.now); return r; };
+  world.reset(); world.veh.state.waveT = 3.2;
+  step(0); world.buildGhost(); step(0); world.draw();
+  const sizeUp = () => world.size(); addEventListener('resize', sizeUp);
+  // frames slower than about 22 per second for a few seconds lower the quality step by step
+  const loop = makeLoop(dt => { step(dt); world.draw(); if (dt) world.quality(dt * 1000); });
+  loop.onPause = () => world.sound.suspend(); loop.onResume = () => world.sound.resume();
+  if (!test) loop.start();
+  const game = {
+    world, rules, hud, loop, step,
+    dispose() { loop.dispose(); hud.dispose(); removeEventListener('resize', sizeUp); world.dispose(); $('game').hidden = true; },
+  };
+  // hooks for headless checks: step the game without drawing, draw only the frames to look at
+  Object.assign(window.ff, { game, S: world.S, K: world.K, trk: world.trk, step, draw: world.draw, stop: () => loop.stop(), start: () => loop.start(), info: () => world.renderer.info.render, tBuild: world.tBuild });
+  return game;
+}

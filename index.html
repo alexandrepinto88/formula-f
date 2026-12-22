@@ -1,4 +1,215 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>Fórmula F</title><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>html,body{height:100%;margin:0}body{display:grid;place-items:center;background:#d90d1e;color:#fff;font:600 18px/1.5 system-ui,Arial,sans-serif;text-align:center;padding:24px;box-sizing:border-box}h1{font-size:clamp(44px,12vw,110px);line-height:1;margin:0 0 16px;font-style:italic;font-weight:900}a{color:#fff}</style></head>
-<body><main><h1>Fórmula F</h1><p>Em construção. Enquanto isso, corra em <a href="https://alexandrepinto88.github.io/f1-interlagos/">Interlagos</a>.</p></main></body></html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Fórmula F</title>
+<meta name="description" content="Jogo de corrida 3D no navegador: escolha o carro e a pista, treine e bata seu recorde.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d90d1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d90d1e'/%3E%3Ctext x='16' y='24' font-family='Arial Black,Arial' font-weight='900' font-style='italic' font-size='22' text-anchor='middle' fill='%23fff'%3EF%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Saira;font-style:normal;font-weight:100 900;font-stretch:50% 125%;font-display:swap;src:url(vendor/fonts/saira-normal.woff2) format('woff2')}
+@font-face{font-family:Saira;font-style:italic;font-weight:100 900;font-stretch:50% 125%;font-display:swap;src:url(vendor/fonts/saira-italic.woff2) format('woff2')}
+:root{--red:#d90d1e;--ink:#15171c;--paper:#fff;--sun:#ffe14d;--l:max(16px,env(safe-area-inset-left));--r:max(16px,env(safe-area-inset-right));--b:max(16px,env(safe-area-inset-bottom));--t:max(14px,env(safe-area-inset-top))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--red);color:var(--ink);font:600 16px/1.3 Saira,"Arial Narrow",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:var(--ink);background:var(--paper);border:0;border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer;box-shadow:0 2px 0 #0003;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+.screen{min-height:100%;padding:var(--t) var(--r) var(--b) var(--l)}
+
+/* ---------- menus */
+.menu{max-width:1080px;margin:0 auto;color:#fff}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:6px 0 18px}
+.brand h1,.top h1{margin:0;font-weight:900;font-style:italic;font-stretch:88%;line-height:.95;letter-spacing:-.01em}
+.brand h1{font-size:clamp(48px,11vw,104px)}
+.brand p{margin:0;font-size:clamp(15px,2.2vw,19px);font-weight:500;opacity:.9}
+.row{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:0 0 16px}
+.label{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.85;margin:0 0 6px}
+.seg{display:inline-flex;background:#0000002e;border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{box-shadow:none;background:transparent;color:#fff;font-weight:800;min-height:40px;padding:6px 14px;border-radius:10px;display:flex;align-items:center;gap:8px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.seg button:disabled{color:#ffffff8c}
+.soon{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--sun);color:var(--ink);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.seg button:disabled .soon{background:#ffffff38;color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:14px;margin:4px 0 24px;padding:0;list-style:none}
+.card{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:12px 14px 14px;min-height:0;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 4px 0 #0003;transition:transform .12s}
+.card:not(:disabled):hover{transform:translateY(-3px)}
+.card:not(:disabled):active{transform:translateY(1px);box-shadow:0 2px 0 #0003}
+.card svg{display:block;width:100%;height:116px;margin:2px 0 8px}
+.card svg path{fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.card svg circle{fill:var(--red);stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+.card b{font-size:22px;line-height:1.05;font-weight:900;font-style:italic}
+.card small{display:block;font-size:14px;font-weight:500;color:#4a4f59;margin-top:2px}
+.card .cups{display:flex;gap:6px;align-items:center;margin-top:10px;font-size:12px;font-weight:600;color:#4a4f59}
+.cup{width:20px;height:20px;display:block}
+.card:disabled{background:#ffffffc7;color:#15171ca6}
+.card:disabled svg path{stroke:#15171c66}
+.card:disabled svg circle{display:none}
+.card .soon{position:absolute;top:10px;right:10px}
+.top{display:flex;align-items:center;gap:12px;margin:4px 0 18px;flex-wrap:wrap}
+.top h1{font-size:clamp(36px,8vw,64px)}
+.top svg{width:62px;height:62px;flex:none}
+.top svg path{fill:none;stroke:#fff;stroke-width:4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.back{background:#ffffff26;color:#fff;box-shadow:none;font-weight:800}
+.panel{background:#0000002e;border-radius:18px;padding:14px 16px 16px;margin:0 0 14px}
+.panel.off{opacity:.55}
+.panel h2{margin:0 0 10px;font-size:18px;font-weight:900;font-style:italic;display:flex;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 22px}
+.step{display:inline-flex;align-items:center;background:#fff;border-radius:12px;color:var(--ink)}
+.step button{box-shadow:none;width:44px;font-size:22px;padding:0;background:transparent}
+.step output{min-width:40px;text-align:center;font-weight:900;font-style:italic;font-size:22px;color:var(--red)}
+.note{font-size:14px;font-weight:500;margin:8px 0 0;opacity:.9}
+.go{display:block;width:100%;max-width:420px;margin:20px auto 8px;min-height:64px;font-size:26px;font-weight:900;font-style:italic;background:var(--sun);color:var(--ink);border-radius:18px;box-shadow:0 4px 0 #0004}
+.go:disabled{background:#ffffff8c}
+.foot{text-align:center;font-size:13px;font-weight:500;opacity:.8;margin:8px 0 0}
+.foot a{color:#fff}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#8fcdf2;color:#fff;font-size:24px;text-align:center;padding:24px;z-index:9}
+@media(max-width:520px){.cards{grid-template-columns:1fr 1fr;gap:10px}.card{padding:10px 10px 12px}.card svg{height:88px}.card b{font-size:18px}.card small{font-size:12.5px}.card .cups{font-size:11px;gap:4px}.cup{width:17px;height:17px}.seg button{padding:6px 10px}}
+@media(max-width:340px){.cards{grid-template-columns:1fr}}
+
+/* ---------- game screen: version 1's interface */
+#game{position:fixed;inset:0;background:#8fcdf2;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;padding:0}
+#game button{touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;outline:none}
+#c:active{cursor:grabbing}
+#game header{position:fixed;top:14px;left:16px;right:16px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;pointer-events:none}
+#game header>*{pointer-events:auto}
+#game h1{margin:0;font-size:clamp(22px,2.6vw,32px);line-height:1;font-weight:900;font-style:italic;font-stretch:88%;color:#fff;background:var(--ink);border-radius:12px;padding:7px 16px 8px 13px;pointer-events:none}
+kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20px;margin-left:7px;border-radius:5px;background:#15171c1c;text-align:center}button[aria-pressed=true] kbd{background:#ffffff38}
+@media(pointer:coarse){kbd{display:none}}
+#game nav button{padding:8px 10px}
+#game nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#out{background:var(--red);color:#fff}
+.num{display:flex;align-items:center;background:#fff;border-radius:12px;box-shadow:0 2px 0 #0003}
+.num button{box-shadow:none;width:44px;font-size:22px;padding:0}
+.num output{width:34px;text-align:center;font-weight:900;font-style:italic;font-size:24px;color:var(--red)}
+.pad{position:fixed;bottom:18px;display:flex;gap:10px;align-items:flex-end}
+#L{left:16px}#R{right:16px}
+.pad button{width:76px;height:76px;border-radius:20px;display:grid;place-items:center;font-size:14px;padding:6px}
+.pad svg{width:34px;height:34px;fill:currentColor}
+.pad button.on{transform:translateY(3px);box-shadow:none;background:var(--sun)}
+#go{background:var(--red);color:#fff;height:108px;width:88px}#go.on{background:#ff4a52;color:#fff}
+#hud{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);text-align:center;color:#fff;background:var(--ink);border-radius:18px;padding:8px 22px 10px;pointer-events:none;display:grid;width:max-content;grid-template-columns:auto auto;column-gap:18px;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+#hud b{display:block;font-size:46px;line-height:1;font-weight:900;font-style:italic}
+#hud b small{font-size:16px;font-style:normal;font-weight:600;margin-left:6px}
+#times{display:flex;justify-content:center;gap:18px;margin-top:4px}#times i{display:block;font-style:normal;font-weight:800;font-size:17px}#t4c[hidden]{display:none}#rpm{grid-row:1/3;width:96px;height:96px;display:block}#dot{display:inline-block;width:17px;height:17px;border-radius:50%;margin-left:7px;vertical-align:-3px;box-shadow:0 0 0 2px #15171c40}#hud p{margin:4px 0 0;font-size:14px;font-weight:500}
+#tip{position:fixed;left:50%;bottom:128px;transform:translateX(-50%);background:#fff;border-radius:12px;padding:8px 16px;font-size:16px;text-align:center;transition:opacity .4s;pointer-events:none;max-width:calc(100vw - 32px)}
+#game aside{position:fixed;right:16px;top:74px;width:194px;background:#15171cd9;color:#fff;border-radius:16px;padding:12px;pointer-events:none}
+#map{display:block;width:170px;height:250px;margin:auto}
+#menu{display:none}#mm{display:flex;gap:12px;align-items:center}#game aside.open{width:auto}#map{pointer-events:auto;cursor:pointer;touch-action:manipulation}#turns{list-style:none;margin:0;padding:0;font-size:13px;line-height:19px;font-weight:500;white-space:nowrap}#turns[hidden]{display:none}#turns li{padding:0 7px 0 4px;border-radius:5px}#turns b{display:inline-block;width:38px;font-weight:800;color:var(--sun)}#turns .on{background:var(--sun);color:var(--ink);font-weight:800}#turns .on b{color:var(--ink)}
+#names{pointer-events:auto;display:block;width:100%;min-height:32px;margin-top:10px;padding:4px 8px;font-size:13px;border-radius:9px;background:#ffffff1f;color:#fff;box-shadow:none}#names kbd{background:#ffffff2b}#names[aria-pressed=true]{background:#ffffff1f}
+#next{display:flex;gap:10px;align-items:center;border-top:1px solid #ffffff30;margin-top:8px;padding-top:10px;color:var(--sun)}
+#next svg{width:34px;height:34px;flex:none;fill:currentColor}#next p{margin:0;color:#fff;font-size:14px;font-weight:500}#next b{display:block;font-size:16px;line-height:1.15;font-weight:800}
+#pit{position:fixed;left:50%;top:74px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:16px;padding:8px 20px 8px 9px;pointer-events:none;white-space:nowrap}#pit[hidden]{display:none}#pit.on{background:#1747d1}#pit>b{width:46px;height:46px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-size:28px;font-weight:900}#pit p{margin:0;font-size:15px;font-weight:500}#pit strong{display:block;font-size:20px;line-height:1.1;font-weight:900;font-style:italic}
+/* phones: small chips on top, everything else tucked to the edges */
+@media(max-height:520px),(max-width:760px){
+ #game{--l:max(8px,env(safe-area-inset-left));--r:max(8px,env(safe-area-inset-right));--b:max(8px,env(safe-area-inset-bottom));--t:max(6px,env(safe-area-inset-top))}
+ #game header{top:var(--t);left:var(--l);right:var(--r);gap:6px;flex-wrap:nowrap}
+ #game nav{gap:4px}#game nav button{min-height:32px;padding:4px 7px;font-size:12px;border-radius:9px}
+ .num{border-radius:9px}.num button{width:28px;font-size:16px;padding:0}.num output{width:20px;font-size:15px}
+ #game aside{right:var(--r);width:96px;padding:6px;border-radius:12px}#map{width:68px;height:100px}
+ #names{min-height:26px;margin-top:5px;font-size:10.5px;padding:2px 4px;border-radius:7px}#game aside.open{width:auto}#game aside.open #map{width:102px;height:150px}#mm{gap:7px}#turns{font-size:10.5px;line-height:11.6px}#turns b{width:29px}#turns li{padding:0 4px 0 2px}#next{gap:5px;margin-top:4px;padding-top:4px}#next svg{width:17px;height:17px}#next p{font-size:11px}#next b{font-size:11.5px}
+ #hud{bottom:var(--b);min-width:0;padding:5px 12px;border-radius:12px;background:#15171cd9}#hud b{font-size:24px}#hud b small{font-size:11px;margin-left:3px}#rpm{width:62px;height:62px}#hud{column-gap:10px}#dot{width:14px;height:14px;margin-left:5px;vertical-align:-2px}
+ #times{gap:11px;margin-top:0}#hud p{font-size:10.5px;margin:0}#times i{font-size:13px;line-height:1.15}
+ .pad{bottom:var(--b);gap:8px}#L{left:var(--l)}#R{right:var(--r)}.pad button{width:58px;height:58px;border-radius:16px;font-size:12px;opacity:.88}.pad svg{width:25px;height:25px}#go{width:66px;height:74px}
+ #tip{font-size:12.5px;padding:5px 11px;border-radius:9px;width:max-content}
+ #pit{padding:4px 11px 4px 5px;gap:7px;border-radius:11px}#pit>b{width:28px;height:28px;font-size:16px;flex:none}#pit p{font-size:11.5px}#pit strong{font-size:14px}
+}
+/* car moving: get out of the way */
+@media(max-height:520px),(max-width:760px){
+ .quiet #game header,.quiet #game nav{justify-content:flex-start}.quiet #game nav>*{display:none}.quiet #game nav>#menu{display:block;opacity:.8}
+ .quiet #names,.quiet #game aside #turns{display:none}.quiet #game aside,.quiet #game aside.open{width:auto;padding:5px;background:#15171c99}.quiet #game aside #map,.quiet #game aside.open #map{width:62px;height:91px;margin:auto}
+ .quiet #next,.quiet #game aside.open #next{display:flex;max-width:92px}
+}
+/* held sideways: one line of buttons, one line of numbers */
+@media(max-height:520px){
+ #game h1{display:none}#game header{justify-content:center}#rpm{width:48px;height:48px}#game nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#game nav>*{flex:none}
+ #game aside.open #next{display:none}#hud{display:flex;align-items:center;gap:14px}#tip{bottom:calc(var(--b) + 54px)}
+}
+@media(max-height:520px) and (max-width:620px){#game nav{gap:3px}#game nav button{font-size:10.5px;padding:4px}.num button{width:19px}.num output{width:18px}#rpm{width:42px;height:42px}#game aside{width:84px}#game aside.open{width:auto}#game aside:not(.open) #next{margin-top:2px;padding-top:2px}#map{width:44px;height:64px}#game aside.open #map{width:82px;height:120px}#turns{font-size:9px;line-height:9.4px}#turns b{width:25px}#names{display:none}#pit{left:var(--l);transform:none}.quiet #pit{left:calc(var(--l) + 50px)}.quiet #game aside #map,.quiet #game aside.open #map{width:48px;height:70px}#hud{gap:9px;padding:4px 9px}#times{gap:8px}}
+/* held upright */
+@media(max-width:760px) and (min-height:521px){
+ #game h1{display:none}#game nav{justify-content:center;width:100%}#hud{bottom:calc(var(--b) + 84px)}#tip{bottom:calc(var(--b) + 160px)}
+ #pit{left:var(--l);transform:none;max-width:calc(100vw - 124px);white-space:normal}.quiet #pit{left:calc(var(--l) + 54px);max-width:calc(100vw - 180px)}.pad button{width:66px;height:66px}#go{width:74px;height:82px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head><body>
+
+<!-- 1. home and track select -->
+<section id="home" class="screen" hidden>
+ <div class="menu">
+  <div class="brand"><h1>Fórmula F</h1><p>Corrida 3D. Escolha o carro e a pista.</p></div>
+  <div class="row">
+   <div><p class="label">Carro</p><div class="seg" id="vehicles"></div></div>
+   <div><p class="label">Dificuldade</p><div class="seg" id="levels"></div></div>
+  </div>
+  <p class="label">Pista</p>
+  <ul class="cards" id="cards"></ul>
+  <p class="foot">Projeto pessoal, sem vínculo com a Fórmula 1 ou com os autódromos. <a href="https://github.com/alexandrepinto88/formula-f">Créditos</a></p>
+ </div>
+</section>
+
+<!-- 2. setup -->
+<section id="setup" class="screen" hidden>
+ <div class="menu">
+  <div class="top"><button class="back" id="back">← Pistas</button><svg id="s-outline" viewBox="0 0 100 100" aria-hidden="true"><path/></svg><h1 id="s-name">Monza</h1></div>
+  <div class="panel">
+   <div class="grid2">
+    <div><p class="label">Modo</p><div class="seg" id="modes"></div></div>
+    <div><p class="label">Horário</p><div class="seg" id="lights"></div></div>
+    <div><p class="label">Clima</p><div class="seg" id="weathers"></div></div>
+   </div>
+  </div>
+  <div class="panel off" id="race" aria-disabled="true">
+   <h2>Corrida <span class="soon">em breve</span></h2>
+   <div class="grid2">
+    <div><p class="label">Dificuldade</p><div class="seg" id="levels2"></div></div>
+    <div><p class="label">Tipo</p><div class="seg" id="kinds"></div></div>
+    <div><p class="label">Rivais</p><div class="step"><button id="rv-" aria-label="Menos rivais" disabled>−</button><output id="rv">21</output><button id="rv+" aria-label="Mais rivais" disabled>+</button></div></div>
+    <div><p class="label">Voltas</p><div class="step"><button id="lp-" aria-label="Menos voltas" disabled>−</button><output id="lp">3</output><button id="lp+" aria-label="Mais voltas" disabled>+</button></div></div>
+   </div>
+   <p class="note" id="kindnote">Valendo troféu: 22 carros, você larga em último.</p>
+  </div>
+  <button class="go" id="start">Ir para a pista</button>
+ </div>
+</section>
+
+<!-- 3. game: version 1's interface -->
+<section id="game" class="screen" hidden>
+<canvas id="c" tabindex="0" aria-label="Carro de Fórmula 1 em 3D. Use as setas para dirigir."></canvas>
+<header><h1 id="g-name">Monza</h1>
+<nav>
+ <button id="menu" aria-label="Abrir o menu">Menu</button>
+ <button id="out" title="Voltar para as pistas" aria-keyshortcuts="Escape">Sair<kbd>Esc</kbd></button>
+ <button id="cam" aria-pressed="false" title="Visão do piloto" aria-keyshortcuts="C">Piloto<kbd>C</kbd></button>
+ <button id="auto" aria-pressed="false" title="Anda sozinho" aria-keyshortcuts="F">Automático<kbd>F</kbd></button>
+ <button id="wave" title="Dar tchau" aria-keyshortcuts="E">Tchau<kbd>E</kbd></button>
+ <button id="eng" aria-pressed="false" title="Som do motor" aria-keyshortcuts="Q">Motor<kbd>Q</kbd></button>
+ <button id="fan" aria-pressed="false" title="Som da torcida" aria-keyshortcuts="T">Torcida<kbd>T</kbd></button>
+ <button id="holo" aria-pressed="false" title="Mostra a melhor volta gravada correndo com você" aria-keyshortcuts="H">Holograma<kbd>H</kbd></button>
+ <button id="box" aria-pressed="false" aria-keyshortcuts="B" title="Parar nos boxes e trocar os pneus">Box<kbd>B</kbd></button>
+ <button id="trk" title="Voltar pra pista" aria-keyshortcuts="R">Pista<kbd>R</kbd></button>
+ <button id="rst" title="Voltar pra largada" aria-keyshortcuts="G">Largada<kbd>G</kbd></button>
+ <button id="cor" aria-keyshortcuts="V">Cor<i id="dot"></i><kbd>V</kbd></button>
+ <div class="num" role="group" aria-label="Número do carro"><button id="n-" aria-label="Número menor">−</button><output id="nn">7</output><button id="n+" aria-label="Número maior">+</button></div>
+</nav></header>
+<aside aria-label="Mapa da pista"><div id="mm"><ol id="turns" hidden></ol><canvas id="map" role="img" aria-label="Mapa da pista com a posição do carro" title="Mostrar ou esconder as curvas"></canvas></div>
+<div id="next"><svg id="na" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3 2 10l8 7v-4.500h4a4 4 0 0 1 4 4V21h4v-4.500a8 8 0 0 0-8-8h-4z"/></svg><p><b id="nx"></b><span id="nd"></span></p></div><button id="names" aria-pressed="false" aria-keyshortcuts="N">Ver curvas<kbd>N</kbd></button></aside>
+<div id="pit" hidden role="status"><b id="pa">A</b><p><strong id="pb"></strong><span id="pc"></span></p></div>
+<div class="pad" id="L">
+ <button data-k="left" aria-label="Virar à esquerda"><svg viewBox="0 0 24 24"><path d="M16 3 5 12l11 9z"/></svg></button>
+ <button data-k="right" aria-label="Virar à direita"><svg viewBox="0 0 24 24"><path d="m8 3 11 9-11 9z"/></svg></button></div>
+<div id="hud"><canvas id="rpm" role="img" aria-label="Conta-giros e marcha"></canvas><b><span id="kmh">0</span><small>km/h</small></b><div id="times"><p>Volta<i id="t1">–</i></p><p><span id="t2n">Última</span><i id="t2">–</i></p><p>Melhor<i id="t3">–</i></p><p id="t4c" hidden>Holograma<i id="t4">–</i></p></div></div>
+<div id="tip">Setas dirigem, letras dos botões são atalhos. Arraste pra girar o carro.</div>
+<div class="pad" id="R"><button data-k="down">Freio e ré</button><button data-k="up" id="go">Acelera</button></div>
+</section>
+
+<div id="load" hidden>Aquecendo os pneus…</div>
+<noscript><p style="color:#fff;padding:24px">Este jogo precisa de JavaScript ligado.</p></noscript>
+<script>setTimeout(()=>{if(!window.ff)document.getElementById('load').textContent='O jogo não abriu. Recarregue a página ou tente outro navegador.'},30000)</script>
+<script type="module" src="src/main.js"></script>
+</body></html>

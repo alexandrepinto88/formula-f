@@ -1,0 +1,98 @@
+// Game screen: version 1's buttons, pedals, speed and rev dial, lap times, pit panel and map,
+// wired to a world and its rules. Phones fold the menu while the car moves.
+import { clamp, fmt, fmt2, $ } from '../util.js';
+import { makeMap } from './map.js';
+import { COMP, STOP } from '../engine/pit.js';
+
+export function makeHud(world, rules, store, { calm, onExit }) {
+  const { S, K, trk, veh, sound, PAINTS } = world, { PIT } = trk, on = [];
+  const listen = (el, ev, f, o) => { el.addEventListener(ev, f, o); on.push(() => el.removeEventListener(ev, f, o)); };
+  const click = (id, f) => listen($(id), 'click', f);
+  $('g-name').textContent = trk.name;
+  $('tip').textContent = matchMedia('(pointer:coarse)').matches ? 'Dirija com os botões. Arraste pra girar.' : 'Setas dirigem, letras dos botões são atalhos. Arraste pra girar o carro.';
+  $('tip').style.opacity = 1;
+  const say = m => { const t = $('tip'); t.textContent = m; t.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(() => { t.style.opacity = 0; }, 4200); };
+
+  // colour and number: saved for this game; version 1's choice is only read, as a first default
+  let paint = clamp(+store.setting('paint', +(store.v1('cor') ?? 0) || 0) || 0, 0, PAINTS.length - 1) | 0;
+  let num = clamp(+store.setting('num', +(store.v1('num') ?? 7) || 7) || 7, 1, 99);
+  const setPaint = () => { veh.setPaint(paint); const p = PAINTS[paint]; $('dot').style.background = p.body; $('cor').setAttribute('aria-label', 'Cor do carro: ' + p.name); $('cor').title = 'Cor do carro: ' + p.name; store.set('paint', paint); };
+  const setNum = () => { veh.setNum(num); $('nn').textContent = num; store.set('num', num); };
+  veh.setNum(num); setPaint(); $('nn').textContent = num; document.fonts?.load('italic 900 40px Saira').then(() => veh.drawNum(), () => { });
+  click('n+', () => { num = num % 99 + 1; setNum(); }); click('n-', () => { num = (num + 97) % 99 + 1; setNum(); });
+  click('cor', () => { paint = (paint + 1) % PAINTS.length; setPaint(); });
+
+  // pedals and steering
+  const press = (k, v) => { K[k] = v; document.querySelector(`[data-k=${k}]`).classList.toggle('on', !!v); if (v) { if (S.auto) setAuto(false); $('tip').style.opacity = 0; } };
+  const CUTS = { n: 'names', v: 'cor', b: 'box', q: 'eng', t: 'fan', h: 'holo', e: 'wave', r: 'trk', f: 'auto', c: 'cam', g: 'rst', escape: 'out' };
+  const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down', ' ': 'down' };
+  listen(window, 'keydown', e => { const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
+  listen(window, 'keyup', e => { const k = keys[e.key]; if (k && K[k]) press(k, 0); });
+  listen(window, 'blur', () => Object.keys(K).forEach(k => press(k, 0)));
+  document.querySelectorAll('#game [data-k]').forEach(b => {
+    listen(b, 'pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(b.dataset.k, 1); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(b, ev, () => press(b.dataset.k, 0));
+    listen(b, 'contextmenu', e => e.preventDefault());
+  });
+  const setAuto = v => { world.setAuto(v); $('auto').setAttribute('aria-pressed', S.auto); if (v) $('tip').style.opacity = 0; };
+  click('auto', () => setAuto(!S.auto));
+  click('wave', () => { veh.state.waveT = 3.2; sound.party(); });
+  click('rst', () => { setAuto(false); world.reset(); });
+  click('trk', () => world.toTrack());
+  click('cam', () => { S.onboard = !S.onboard; $('cam').setAttribute('aria-pressed', S.onboard); });
+  for (const k of ['eng', 'fan']) click(k, () => { const v = sound.toggle(k); $(k).setAttribute('aria-pressed', !!v); });
+  click('box', () => { if (S.pit) return; $('tip').style.opacity = 0; world.box(); });
+  click('out', () => onExit());
+  world.ev.onPitChange = () => { $('box').setAttribute('aria-pressed', !!(S.pit || S.call)); };
+  const holoBtn = () => $('holo').setAttribute('aria-pressed', rules.holoOn);
+  holoBtn(); click('holo', () => { const v = rules.toggleHolo(); holoBtn(); if (v) say(rules.ghost ? 'Holograma: verde acelera, branco solta, vermelho freia.' : 'Feche uma volta completa e ela vira o holograma.'); });
+  rules.say = say;
+
+  // rev counter: needle dial with the gear in the middle
+  const dc = $('rpm'), dg = dc.getContext('2d'), DR = Math.min(3, Math.max(2, devicePixelRatio)); dc.width = dc.height = 96 * DR;
+  function dial() {
+    const g = dg, A = v => (.75 + v / 15 * 1.5) * Math.PI, hot = S.rpm > 11.9; g.setTransform(DR, 0, 0, DR, 0, 0); g.clearRect(0, 0, 96, 96); g.lineCap = 'butt';
+    const arc = (a, b, c, w, R = 42) => { g.beginPath(); g.arc(48, 48, R, A(a), A(b)); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+    arc(0, 15, '#ffffff2e', 7); arc(12, 15, '#ff3b4870', 7); arc(0, S.rpm, hot ? '#ff3b48' : '#ffe14d', 7);
+    for (let v = 0; v <= 15; v += 1.5) { const c = Math.cos(A(v)), d = Math.sin(A(v)), big = v % 3 === 0; g.beginPath(); g.moveTo(48 + c * (big ? 31 : 34), 48 + d * (big ? 31 : 34)); g.lineTo(48 + c * 37, 48 + d * 37); g.strokeStyle = v >= 12 ? '#ff8088' : '#fff'; g.lineWidth = big ? 2 : 1.2; g.stroke(); }
+    g.save(); g.translate(48, 48); g.rotate(A(S.rpm)); g.beginPath(); g.moveTo(40, 0); g.lineTo(17, -2.6); g.lineTo(17, 2.6); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.restore();
+    g.fillStyle = hot ? '#ff3b48' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 900 31px Saira,"Arial Black",Arial,sans-serif'; g.fillText(S.gear, 47, 49);
+    g.fillStyle = '#ffffffb8'; g.font = '600 10px Saira,Arial,sans-serif'; g.fillText(S.rpm.toFixed(1).replace('.', ','), 48, 78); g.fillText('mil rpm', 48, 89);
+  }
+  function pitPanel() {
+    const e = $('pit'), p = S.pit, kmh = Math.round(PIT.lim * 3.6); let a = 'A', b = '', c = '';
+    if (p) { b = 'Modo box'; c = p.ph === 'in' ? (p.u < PIT.l1 ? 'Entrando nos boxes' : `Limitador em ${kmh} km/h`) : p.ph === 'stop' ? `Trocando os 4 pneus: ${p.t.toFixed(1).replace('.', ',')} s` : `Troca em ${STOP.toFixed(1).replace('.', ',')} s, pneus ${COMP[world.pit.comp()][0]}`; }
+    else if (S.modeT > 0) { a = 'M'; b = 'Modo corrida'; c = S.auto ? 'O automático segue dirigindo' : 'O carro é seu!'; }
+    else if (S.call) { const d = PIT.in - S.s; b = 'Box chamado'; c = `Entra sozinho em ${Math.round((d < -40 ? d + trk.TL : Math.max(0, d)) / 10) * 10} m`; }
+    e.hidden = !b; if (b) { $('pa').textContent = a; $('pb').textContent = b; $('pc').textContent = c; e.className = p ? 'on' : ''; }
+  }
+
+  // phones: while the car is moving the menu folds into one button and the list of turns goes away
+  const isSmall = () => innerHeight < 521 || innerWidth < 761; let quiet = false, uiT = 0, namesOn = store.setting('names', false);
+  const map = makeMap(trk, world.phys.plan, () => PAINTS[paint].map);
+  function seat() {
+    const a = document.querySelector('#game aside'), small = isSmall(), nr = $('n+').closest('nav').getBoundingClientRect(), top = quiet ? nr.top : nr.bottom + (small ? 6 : 10); a.style.top = top + 'px'; map.setScale(($('map').clientWidth || 170) / 170);
+    $('pit').style.top = (namesOn && !quiet && innerWidth < 761 && innerHeight > 520 ? a.getBoundingClientRect().bottom + 6 : top) + 'px';
+  }
+  function hush(dt) { uiT += dt; const q = isSmall() && uiT > 3 && (Math.abs(S.v) > 3 || !!S.pit); if (q !== quiet) { quiet = q; document.body.classList.toggle('quiet', q); seat(); } }
+  const wake = () => { uiT = 0; hush(0); };
+  let mT = 0;
+  function setNames() { $('names').setAttribute('aria-pressed', namesOn); $('names').firstChild.textContent = namesOn ? 'Esconder curvas' : 'Ver curvas'; $('turns').hidden = !namesOn; document.querySelector('#game aside').classList.toggle('open', namesOn); store.set('names', namesOn); seat(); mT = 0; }
+  listen(document.querySelector('#game header'), 'pointerdown', () => { if (!quiet) uiT = 0; }, true); click('menu', wake);
+  const toggleNames = () => { if (quiet) return wake(); uiT = 0; namesOn = !namesOn; setNames(); };
+  click('names', toggleNames); click('map', toggleNames); setNames(); listen(window, 'resize', seat); document.fonts?.ready.then(seat);
+
+  function update(dt, now) {
+    $('kmh').textContent = Math.round(Math.abs(S.v) * 3.6); dial(); pitPanel();
+    if ((mT -= dt) <= 0 || !dt) { mT = .05; const gm = world.ghostMesh(); map.draw(S, now.k, namesOn, quiet, gm && gm.holo.visible ? { x: gm.holo.position.x, z: gm.holo.position.z, colour: gm.colour() } : null); }
+    hush(dt);
+    const e = $('t4'), d = rules.delta; $('t4c').hidden = !rules.ghost || !rules.holoOn;
+    if (d === null) { e.textContent = '–'; e.style.color = ''; } else { e.textContent = (d < 0 ? '−' : '+') + Math.abs(d).toFixed(2).replace('.', ','); e.style.color = d < 0 ? '#5df08a' : '#ff8088'; }
+    $('t1').textContent = S.lapOn ? fmt(S.lapT) : '–'; $('t2').textContent = S.last ? fmt2(S.last) : '–'; $('t2n').textContent = S.lastBot ? 'Última (auto)' : 'Última'; $('t3').textContent = S.best ? fmt2(S.best) : '–';
+    $('auto').setAttribute('aria-pressed', S.auto);
+  }
+  return {
+    update, say, quiet: () => quiet,
+    dispose() { on.forEach(f => f()); clearTimeout(say.t); document.body.classList.remove('quiet'); Object.keys(K).forEach(k => { K[k] = 0; document.querySelector(`[data-k=${k}]`)?.classList.remove('on'); }); for (const id of ['eng', 'fan', 'cam', 'auto', 'box']) $(id).setAttribute('aria-pressed', false); $('pit').hidden = true; },
+  };
+}
