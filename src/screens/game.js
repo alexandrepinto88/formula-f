@@ -30,9 +30,10 @@ export async function startGame({ track, settings, store, onExit, test = false }
   const game = {
     world, rules, hud, loop, step,
     // a lost 3D context cannot be reused: the next game gets a fresh canvas
-    dispose() { loop.dispose(); hud.dispose(); removeEventListener('resize', sizeUp); world.dispose(); const c = $('c'); c.replaceWith(c.cloneNode(false)); $('game').hidden = true; },
+    dispose() { loop.dispose(); hud.dispose(); removeEventListener('resize', sizeUp); world.dispose(); const c = $('c'); c.replaceWith(c.cloneNode(false)); $('game').hidden = true; for (const k of hooks) delete window.ff[k]; },
   };
   // hooks for headless checks: step the game without drawing, draw only the frames to look at
+  const hooks = ['game', 'S', 'K', 'trk', 'step', 'draw', 'stop', 'start', 'info', 'tBuild'];
   Object.assign(window.ff, { game, S: world.S, K: world.K, trk: world.trk, step, draw: world.draw, stop: () => loop.stop(), start: () => loop.start(), info: () => world.renderer.info.render, tBuild: world.tBuild });
   return game;
 }

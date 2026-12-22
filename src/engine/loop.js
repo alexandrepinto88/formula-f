@@ -1,8 +1,8 @@
-// The frame loop. Steps are capped at 50 ms so a slow frame never throws the car through a wall.
+// The frame loop. Steps are capped at 50 ms, and never negative (a frame's time can be older than the start), so a slow frame never throws the car through a wall.
 // It stops while the tab is hidden.
 export function makeLoop(tick) {
   let last = 0, run = false, id = 0, paused = false;
-  const frame = t => { if (!run) return; const dt = Math.max(0, Math.min(.05, (t - last) / 1000 || 0)); // a frame time can be older than the start last = t; tick(dt, t); id = requestAnimationFrame(frame); };
+  const frame = t => { if (!run) return; const dt = Math.max(0, Math.min(.05, (t - last) / 1000 || 0)); last = t; tick(dt, t); id = requestAnimationFrame(frame); };
   const vis = () => { if (document.hidden) { paused = run; loop.stop(); loop.onPause?.(); } else if (paused) { paused = false; loop.start(); loop.onResume?.(); } };
   document.addEventListener('visibilitychange', vis);
   const loop = {
