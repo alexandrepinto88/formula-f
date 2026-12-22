@@ -24,8 +24,8 @@ export function makeBarriers(trk, rnd) {
   strip([3], () => .5, -.6, 1.3, std('#e9e7e2', { roughness: .9 }));
 
   // tyre stacks in front of the rail where bar is 2
-  const TR = .62, TH = .4, tyreG = new T.LatheGeometry([[.34, -.17], [.6, -.2], [.62, 0], [.6, .2], [.34, .17], [.34, -.17]].map(p => new T.Vector2(...p)), 8), tyreM = std('#fff', { roughness: .85, side: T.FrontSide });
-  const D = new T.Object3D(), C = new T.Color(), stacks = [], cells = new Map(), live = new Set(), ck = (x, z) => Math.floor(x / 4) + ',' + Math.floor(z / 4);
+  const TR = .62, TH = .4, tyreG = new T.LatheGeometry([[.34, -.18], [.61, -.17], [.61, .17], [.34, .18], [.34, -.18]].map(p => new T.Vector2(...p)), 8), tyreM = std('#fff', { roughness: .85, side: T.FrontSide });
+  const chunkList = [], D = new T.Object3D(), C = new T.Color(), stacks = [], cells = new Map(), live = new Set(), ck = (x, z) => Math.floor(x / 4) + ',' + Math.floor(z / 4);
   for (const q of [0, 1]) {
     const b = side[q], chunks = new Map(); let lx = 1e9, lz = 1e9, c = 0;
     for (let u = 0; u < N; u += .05) {
@@ -41,7 +41,7 @@ export function makeBarriers(trk, rnd) {
         for (let k = 0; k < 3; k++) { const h = V(s.x, s.y + TH * (k + .5), s.z); D.position.copy(h); D.rotation.set(0, rnd() * 6, 0); D.scale.setScalar(1); D.updateMatrix(); m.setMatrixAt(n, D.matrix); m.setColorAt(n, C.set(s.paint[k])); s.tyres.push({ m, i: n++, h, hq: D.quaternion.clone(), p: h.clone(), q: D.quaternion.clone(), v: V(0, 0, 0), w: V(0, 0, 0), t: 0 }); }
         s.on = false; stacks.push(s); const c = ck(s.x, s.z); if (!cells.has(c)) cells.set(c, []); cells.get(c).push(s);
       }
-      m.computeBoundingSphere(); m.boundingSphere.radius += 25; root.add(m);
+      m.computeBoundingSphere(); m.boundingSphere.radius += 25; root.add(m); chunkList.push(m);
     }
   }
   const around = (x, z, f) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) cells.get(ck(x + a * 4, z + b * 4))?.forEach(f); };
@@ -49,7 +49,11 @@ export function makeBarriers(trk, rnd) {
   const qa = new T.Quaternion(), one = V(1, 1, 1), mx = new T.Matrix4(), ax = V(0, 0, 0), tq = new T.Quaternion(), done = [];
 
   // S: car state; carY: car height; hit(speed): bump sound; puff: dust
+  // tyre walls far away are tiny on screen: hide whole chunks beyond FAR metres (checked a few times a second)
+  let farT = 0; const FAR = 360;
+  const cull = (x, z) => { for (const m of chunkList) { const c = m.boundingSphere.center; m.visible = (c.x - x) ** 2 + (c.z - z) ** 2 < (FAR + m.boundingSphere.radius) ** 2; } };
   function step(dt, S, carY, hit, puff) {
+    if ((farT -= dt) <= 0) { farT = .25; cull(S.x, S.z); }
     const cf = Math.cos(S.h), sf = -Math.sin(S.h), vx = cf * S.v, vz = sf * S.v, sp = Math.abs(S.v); let hits = 0;
     const local = (x, z) => { const dx = x - S.x, dz = z - S.z; return [dx * cf + dz * sf, -dx * sf + dz * cf]; };
     around(S.x, S.z, s => { if (s.on) return; const [a, b] = local(s.x, s.z); if (Math.abs(a) < 3.2 + sp * .02 && Math.abs(b) < 1.55 + Math.min(2.6, sp * .055) && sp > .6) { const o = Math.sign(b) * Math.min(5, sp * .25); knock(s, vx - sf * o, vz + cf * o, .75); hits++; } });

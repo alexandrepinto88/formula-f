@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clamp, lerp, sstep, wrap } from '../util.js';
 import { std, canvasTex } from './materials.js';
 import { mesh, LB } from './vehicle.js';
+import { mergeStatic } from './batch.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 export const COMP = [['médios', '#ffd21a'], ['macios', '#ff2a36'], ['duros', '#f7f7f7']];
@@ -119,6 +120,7 @@ export function makePit(trk, M, veh, beside) {
     if (p.ph === 'out' && p.u >= PIT.out) { S.pit = null; S.exitRoad = true; S.inLane = true; ev.done(); }
     return dt ? (S.v - v0) / dt : 0;
   }
+  pitG.userData.keep = true; mergeStatic(root); pitG.userData.keep = false;
   const resetColours = () => { matNew.color.set(COMP[(comp + 1) % COMP.length][1]); matOld.color.set(COMP[comp][1]); };
   return { root, pitG, crew, crewStep, enterPit, pitMove, comp: () => comp, resetColours, boxS };
 }

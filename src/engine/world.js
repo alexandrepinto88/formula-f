@@ -39,7 +39,8 @@ export function makeWorld({ canvas, trackData, vehData, calm = false }) {
   const S = { x: 0, z: 0, h: 0, v: 0, steer: 0, auto: false, onboard: false, yaw: .6, pitch: .2, dist: 6.2, drag: -9, t: 0, s: 0, lapT: 0, lapOn: false, half: false, best: 0, pit: null, call: false, inLane: null, exitRoad: false, roll: 0, dive: 0, gear: 1, ped: 0, r: 0, rpm: 4, last: 0, lastBot: false, robot: false, modeT: 0 };
   const K = { left: 0, right: 0, up: 0, down: 0 };
 
-  const M = makeMaterials(), veh = makeF1(M); scene.add(veh.car);
+  // phones get a lighter car body (same shape, coarser curves)
+  const lite = matchMedia('(pointer:coarse)').matches, M = makeMaterials(), veh = makeF1(M, lite); scene.add(veh.car);
   const ground = makeGround(trk, rnd); scene.add(ground.group);
   const scen = makeScenery(trk, M, rnd); scene.add(scen.root);
   const bars = makeBarriers(trk, rnd); scene.add(bars.root);

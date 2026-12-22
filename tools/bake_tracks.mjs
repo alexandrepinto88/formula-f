@@ -180,7 +180,10 @@ function monzaScenery(R) {
     if (/^stand|^main_grandstand/.test(e.id)) out.push({ type: 'stand', s: e.s, side: sd, edge: e.offset_m, len: z.l, depth: z.w, h: z.h, roof: e.id === 'main_grandstand' });
     else if (e.id === 'pit_building') out.push({ type: 'pitbuilding', s: e.s, side: sd, edge: e.offset_m, len: z.l, depth: z.w, h: z.h });
     else if (e.id === 'banking_bridge') out.push({ type: 'bridge', s: e.s, span: z.w, deck: z.l, h: 6.5 });
-    else if (/^banking_/.test(e.id)) out.push({ type: 'banking', s: e.s, side: sd, edge: e.offset_m, len: z.l, depth: z.w, h: z.h });
+    else if (/^banking_/.test(e.id)) { // next to the bridge the oval is drawn by the bridge itself, running away from the road
+      const br = R.scenery.find(x => x.id === 'banking_bridge');
+      if (!br || Math.abs(e.s - br.s) > 150) out.push({ type: 'banking', s: e.s, side: sd, edge: e.offset_m, len: z.l, depth: z.w, h: z.h });
+    }
     else if (e.id === 'start_gantry') out.push({ type: 'lights', s: e.s });
     else if (e.id === 'sponsor_bridge') out.push({ type: 'footbridge', s: e.s, span: z.w });
     else if (/^trees_/.test(e.id)) out.push({ type: 'woods', s: e.s, side: e.side === 'both' ? 'both' : sd, edge: e.offset_m, len: z.l, depth: z.w, h: z.h });

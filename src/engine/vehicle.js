@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { clamp, lerp, sstep } from '../util.js';
 import { std, PAINTS } from './materials.js';
+import { mergeStatic } from './batch.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 export const UP = V(0, 1, 0);
@@ -53,11 +54,12 @@ const tube = (pts, r, m, parent, closed = false) => mesh(new T.TubeGeometry(new 
 
 export const WR = .36, LB = 3.47; // wheel radius, wheelbase
 
-export function makeF1(M) {
+// lite: fewer triangles for phones (same shape, coarser curves)
+export function makeF1(M, lite = false) {
   const car = new T.Group(), body = new T.Group(); car.add(body);
   const hole = (x, z) => Math.abs((x - .1) / .56) ** 3.2 + Math.abs(z / .25) ** 3.2;
   mesh(loft([[2.66, .06, .2, .26, 2.6], [2.52, .115, .185, .325, 3], [2, .155, .22, .46, 3.4], [1.5, .2, .19, .585, 3.6], [1, .275, .15, .69, 3.8], [.5, .36, .12, .755, 4], [0, .4, .11, .77, 4], [-.5, .4, .11, .77, 4], [-.95, .34, .11, .7, 3.4], [-1.6, .21, .13, .5, 3], [-2.25, .1, .2, .38, 2.6]],
-    { R: 180, N: 260, mod: (x, y, z, q) => { if (q <= 0) return [y, 0]; const d = hole(x, z), k = 1 - sstep(d, .8, 1.02); return [lerp(y, .3, k), d < 1.12 ? 1 : 0]; } }), M.paintV, null, body);
+    { R: lite ? 110 : 180, N: lite ? 150 : 260, mod: (x, y, z, q) => { if (q <= 0) return [y, 0]; const d = hole(x, z), k = 1 - sstep(d, .8, 1.02); return [lerp(y, .3, k), d < 1.12 ? 1 : 0]; } }), M.paintV, null, body);
   // cockpit padding
   tube([...Array(40)].map((_, i) => { const a = i / 40 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), e = 2 / 3.2, x = .1 + .56 * Math.sign(c) * Math.abs(c) ** e; return V(x, .772 - Math.max(0, x - .35) * .06, .25 * Math.sign(s) * Math.abs(s) ** e); }), .022, M.black, body, true);
   // engine cover, intake, fin
@@ -119,7 +121,7 @@ export function makeF1(M) {
   function wheel(x, z, w, front) {
     const steer = new T.Group(), spin = new T.Group(), s = Math.sign(z), h = w / 2; steer.position.set(x, WR, z); steer.add(spin); car.add(steer);
     const prof = [[.235, -h * .9], [.27, -h], [.32, -h * .97], [.348, -h * .84], [.36, -h * .6], [.36, h * .6], [.348, h * .84], [.32, h * .97], [.27, h], [.235, h * .9]].map(p => new T.Vector2(...p));
-    const ty = mesh(new T.LatheGeometry(prof, 64), M.tyre, null, spin); ty.rotation.x = Math.PI / 2;
+    const ty = mesh(new T.LatheGeometry(prof, lite ? 36 : 64), M.tyre, null, spin); ty.rotation.x = Math.PI / 2;
     const bar = mesh(new T.CylinderGeometry(.236, .236, w * .86, 48, 1, true), M.rim, null, spin); bar.rotation.x = Math.PI / 2;
     for (const q of [-1, 1]) {
       for (const a of [.35, .35 + Math.PI]) { const r = mesh(new T.RingGeometry(.278, .316, 40, 1, a, 2.3), M.comp, [0, 0, q * (h + .0025)], spin, false); if (q < 0) r.rotation.y = Math.PI; }
@@ -173,5 +175,7 @@ export function makeF1(M) {
       span(a.up, a.sh, e); span(a.lo, e, h); a.el.position.copy(e); a.hand.position.copy(h); a.hand.rotation.set(wv * Math.sin(t * 11) * .35, 0, 0); a.f.forEach(f => f.visible = wv > .25);
     }
   }
+  // fewer draw calls: static parts merged by material; the driver (animated) stays as it is
+  pilot.userData.keep = true; mergeStatic(body); for (const w of wheels) mergeStatic(w.spin);
   return { car, body, wheels, pose, state, setPaint, setNum, drawNum, nm, paint: () => paint };
 }
