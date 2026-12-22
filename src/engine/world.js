@@ -9,7 +9,7 @@ import { makeF1, WR } from './vehicle.js';
 import { makeGround } from './ground.js';
 import { makeScenery } from './scenery.js';
 import { makeBarriers, makePuffs } from './barriers.js';
-import { makePit, COMP } from './pit.js';
+import { makePit, COMP, STOP } from './pit.js';
 import { makePhysics } from './physics.js';
 import { makeCamera } from './camera.js';
 import { makeSound } from './sound.js';
@@ -57,7 +57,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false }) {
   const clearPit = () => { for (const w of veh.wheels) w.spin.visible = true; };
   const ev = { onLapReset: () => { }, onPitChange: () => { } };
   const world = {
-    trk, S, K, scene, cam, renderer, veh, M, sound, pit, phys, scen, bars, PAINTS, COMP, tBuild,
+    trk, S, K, scene, cam, renderer, veh, M, sound, pit, phys, scen, bars, PAINTS, COMP, STOP, tBuild,
     rules: null, // set by the game: { update(dt, now, gas, brk), after() }
     snap() { snap = true; },
     place,
@@ -99,7 +99,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false }) {
     if (r.off && a > 5 && rnd() < dt * 40) puffs.puff(S.x - f.x * 1.9 + rr.x * (rnd() < .5 ? .8 : -.8), S.z - f.z * 1.9 + rr.z * (rnd() < .5 ? .8 : -.8), r.onGravel ? '#d8c09a' : '#9fae78');
     M.rain.emissiveIntensity = r.brk ? 4 : Math.sin(S.t * 14) > 0 ? 1.6 : .2;
     veh.state.waveT = Math.max(0, veh.state.waveT - dt); car.updateMatrixWorld(true); veh.pose(clamp(S.steer * (1 + a * .02), -.42, .42), S.t);
-    if (!calm) for (const c of scen.crowds) { const n = closeTo(c.p); c.g.position.y = n > 0 ? Math.abs(Math.sin(S.t * 7)) * (.06 + .3 * n) : 0; }
+    scen.cheer.uCar.value.set(S.x, S.z); scen.cheer.uT.value = calm ? 0 : S.t;
     bars.step(dt, S, car.position.y, sp => sound.thud(sp), puffs.puff); puffs.step(dt); phys.revs(S, r.gas, dt); sound.engine(S, r.gas);
     const [n, p] = world.nearestStand(); sound.crowd(dt, n, p, cam);
     const bay = S.pit && (S.pit.ph === 'stop' || S.pit.ph === 'in' && PIT.box - S.pit.u < 75);

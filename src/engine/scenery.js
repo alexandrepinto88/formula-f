@@ -15,7 +15,7 @@ export function inst(geo, mat, list, parent) {
 
 export function makeScenery(trk, M, rnd) {
   const { P, Tg, Nr, N, SS, TL, atS, ix, side, WD, gy, at, PIT, g } = trk;
-  const root = new T.Group(), stands = [], crowds = [], footprints = [];
+  const root = new T.Group(), stands = [], footprints = [];
   // frame standing beside the track: local +x along the lap, +z away from the road, on the chosen side
   const beside = (s, q, off) => {
     const i = atS((s + TL) % TL), grp = new T.Group(), n = side[q].nsign, x = P[i].x + Nr[i].x * n * off, z = P[i].z + Nr[i].z * n * off;
@@ -34,6 +34,14 @@ export function makeScenery(trk, M, rnd) {
   });
   crowdTex.wrapS = T.RepeatWrapping;
   const crowdM = new T.MeshStandardMaterial({ map: crowdTex, alphaTest: .5, side: T.DoubleSide, roughness: .9 });
+  // the crowd jumps when the car is near; done on the graphics card so all stands can be one merged mesh
+  const cheer = { uCar: { value: new T.Vector2(0, 0) }, uT: { value: 0 } };
+  crowdM.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, cheer);
+    sh.vertexShader = 'uniform vec2 uCar;uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vec4 cw = modelMatrix * vec4(transformed, 1.); float cn = pow(clamp(1.12 - distance(cw.xz, uCar) / 170., 0., 1.), 1.4);
+      transformed.y += cn > 0. ? abs(sin(uT * 7.)) * (.06 + .3 * cn) : 0.;`);
+  };
   const tierM = [std('#eef1f4', { roughness: .8 }), std('#d6dbe2', { roughness: .8 })], box1 = new T.BoxGeometry(1, 1, 1);
 
   function stand(o) {
@@ -43,12 +51,11 @@ export function makeScenery(trk, M, rnd) {
       const grp = beside(p.s, q, off), L = p.l - (o.auto ? 2 : 1.5);
       stands.push(grp.position); foot(p.s, p.l, q, off - 4, off + rows * 1.5 + 6);
       for (let r = 0; r < rows; r++) { const t = mesh(box1, tierM[r & 1], [0, -2.5 + r * .45, 1 + r * 1.5], grp, false); t.scale.set(L, 7 + r * .9, 1.5); }
-      const crowd = new T.Group(); crowd.userData.keep = true; grp.add(crowd); crowds.push({ g: crowd, p: grp.position });
+      const crowd = new T.Group(); grp.add(crowd);
       for (let r = 0; r < rows; r++) {
         const pl = new T.PlaneGeometry(L - 1, 1.3), uv = pl.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, uv.getX(k) * (L - 1) / 10 + r * .37);
         const m = new T.Mesh(pl, crowdM); m.position.set(0, 1.62 + r * .9, 1 + r * 1.5 - .3); crowd.add(m);
       }
-      crowd.userData.keep = false; mergeStatic(crowd); crowd.userData.keep = true;
       const top = rows * .9 + 4.2;
       if (o.roof || o.auto) { mesh(new T.BoxGeometry(L + 2, .4, rows * 1.5 + 2), o.roof ? M.white : (stands.length % 4 ? M.red : M.white), [0, top, rows * .75 + .5], grp, false); for (let i = 0; i <= L / 12; i++) mesh(new T.CylinderGeometry(.18, .18, top + 4, 8), M.white, [-L / 2 + i * 12, top / 2 - 2, rows * 1.5 + .5], grp, false); }
     }
@@ -171,7 +178,7 @@ export function makeScenery(trk, M, rnd) {
   for (const o of list) { if (o.type === 'woods') woods(o); else if (o.type === 'scatterTrees') scatter(o); }
   if (g.horizon) horizon(g.horizon);
   if (trees.length) {
-    const cells = new Map(), CS = 220;
+    const cells = new Map(), CS = 800;
     for (const t of trees) { const k = Math.floor(t[0] / CS) + ',' + Math.floor(t[2] / CS); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); }
     const trunkG = new T.CylinderGeometry(.3, .42, 3, 5, 1, true), crownG = new T.DodecahedronGeometry(1, 0), trunkM = std('#7a5230'), crownM = std('#fff', { roughness: 1, flatShading: true });
     const greens = ['#2f8f3a', '#3ba344', '#4f9a37', '#2a7d45', '#356f2c'];
@@ -181,6 +188,7 @@ export function makeScenery(trk, M, rnd) {
     }
   }
   root.userData.trees = trees.length;
-  mergeStatic(root, { cell: 300 });
-  return { root, stands, crowds, beside };
+  mergeStatic(root, { cell: 800 }); // big areas: fewer objects to draw beats finer culling on phones
+  for (const o of [...root.children]) if (o.isGroup && !o.children.length) root.remove(o);
+  return { root, stands, cheer, beside };
 }

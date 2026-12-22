@@ -1,9 +1,10 @@
-// Game screen: loads the chosen track, builds the world, plugs in the rules (practice for now) and the HUD, runs the loop.
-import { $ } from '../util.js';
-import { makeWorld } from '../engine/world.js';
-import { makeLoop } from '../engine/loop.js';
-import { makePractice } from '../rules/practice.js';
-import { makeHud } from './hud.js';
+// Puts a game together: loads the chosen track, builds the world (engine), plugs in the rules (practice for now)
+// and the game screen's HUD, and runs the loop. The layers themselves never reach upwards.
+import { $ } from './util.js';
+import { makeWorld } from './engine/world.js';
+import { makeLoop } from './engine/loop.js';
+import { makePractice } from './rules/practice.js';
+import { makeHud } from './screens/hud.js';
 
 const cache = new Map();
 const getJSON = url => { if (!cache.has(url)) cache.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }).catch(e => { cache.delete(url); throw e; })); return cache.get(url); };
@@ -11,6 +12,7 @@ const getJSON = url => { if (!cache.has(url)) cache.set(url, fetch(url).then(r =
 export async function startGame({ track, settings, store, onExit, test = false }) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const [trackData, vehData] = await Promise.all([getJSON('data/tracks/' + track.file), getJSON(`data/vehicles/${settings.vehicle}.json`)]);
+  if (!trackData.game) throw Object.assign(new Error('track not baked'), { notReady: true });
   $('game').hidden = false;
   const world = makeWorld({ canvas: $('c'), trackData, vehData, calm });
   const key = `${settings.vehicle}.${track.id}.${settings.weather}`;

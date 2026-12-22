@@ -31,7 +31,7 @@ export function makeBarriers(trk, rnd) {
     for (let u = 0; u < N; u += .05) {
       const i = u | 0, j = ix(i + 1), t = u - i; if (b.bar[i] !== 2 || b.bar[j] !== 2 || q === PIT.q && garage(i)) continue;
       const o = b.nsign * lerp(b.B[i], b.B[j], t), x = lerp(P[i].x, P[j].x, t) + lerp(Nr[i].x, Nr[j].x, t) * o, z = lerp(P[i].z, P[j].z, t) + lerp(Nr[i].z, Nr[j].z, t) * o;
-      if ((x - lx) ** 2 + (z - lz) ** 2 < 1.29 ** 2) continue; lx = x; lz = z; c++; const key = i / 22 | 0; if (!chunks.has(key)) chunks.set(key, []);
+      if ((x - lx) ** 2 + (z - lz) ** 2 < 1.29 ** 2) continue; lx = x; lz = z; c++; const key = i / 50 | 0; if (!chunks.has(key)) chunks.set(key, []);
       const paint = b.grav[i] > .3 ? (c / 5 & 1 ? ['#d5101f', '#d5101f', '#d5101f'] : ['#f2f2f2', '#f2f2f2', '#f2f2f2']) : ['#26272b', '#26272b', c / 3 & 1 ? '#f2f2f2' : '#26272b'], y = gy(x, z);
       chunks.get(key).push({ x, y, z, paint, tyres: [] });
     }

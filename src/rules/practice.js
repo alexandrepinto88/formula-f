@@ -29,7 +29,7 @@ export function makePractice({ trk, S, key, store, say, party, ghostMesh, calm }
   }
   function keep(t) {
     if (rec.length < 300 || ghost && t >= ghost.t) return; const first = !ghost, rd = [100, 100, 1000, 1000, 10];
-    ghost = { t: +t.toFixed(3), p: rec.flatMap(q => q.slice(0, GS)).map((v, i) => Math.round(v * rd[i % GS]) / rd[i % GS]), c: rec.map(q => Math.round(q[GS] * 100)) };
+    ghost = { v: 1, t: +t.toFixed(3), p: rec.flatMap(q => q.slice(0, GS)).map((v, i) => Math.round(v * rd[i % GS]) / rd[i % GS]), c: rec.map(q => Math.round(q[GS] * 100)) };
     readPedals(); store.setGhost(key, ghost);
     say(first ? 'Volta gravada. O holograma corre com você: verde acelera, vermelho freia.' : 'Nova melhor volta. O holograma foi atualizado.');
   }

@@ -2,12 +2,11 @@
 // wired to a world and its rules. Phones fold the menu while the car moves.
 import { clamp, fmt, fmt2, $ } from '../util.js';
 import { makeMap } from './map.js';
-import { COMP, STOP } from '../engine/pit.js';
 
 export function makeHud(world, rules, store, { calm, onExit }) {
-  const { S, K, trk, veh, sound, PAINTS } = world, { PIT } = trk, on = [];
+  const { S, K, trk, veh, sound, PAINTS, COMP, STOP } = world, { PIT } = trk, on = [];
   const listen = (el, ev, f, o) => { el.addEventListener(ev, f, o); on.push(() => el.removeEventListener(ev, f, o)); };
-  const click = (id, f) => listen($(id), 'click', f);
+  const click = (id, f) => listen($(id), 'click', e => { f(e); if (e.detail || e.pointerType) $('c').focus({ preventScroll: true }); });
   $('g-name').textContent = trk.name;
   $('tip').textContent = matchMedia('(pointer:coarse)').matches ? 'Dirija com os botões. Arraste pra girar.' : 'Setas dirigem, letras dos botões são atalhos. Arraste pra girar o carro.';
   $('tip').style.opacity = 1;

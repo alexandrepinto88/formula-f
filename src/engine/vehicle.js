@@ -154,8 +154,10 @@ export function makeF1(M, lite = false) {
   const vis = mesh(new T.SphereGeometry(.1335, 40, 16, Math.PI - 1.2, 2.4, 1.18, .56), M.visor, null, head); vis.scale.copy(helm.scale);
   const sw = new T.Group(); sw.position.set(.34, .745, 0); sw.rotation.z = .35; pilot.add(sw); const swr = new T.Group(); sw.add(swr);
   mesh(new T.BoxGeometry(.03, .085, .17), M.carbon, null, swr); for (const s of [-1, 1]) mesh(new T.CapsuleGeometry(.018, .09, 6, 12), M.black, [0, 0, .115 * s], swr);
-  [['#ff3040', .05, .02], ['#35d06a', -.05, .02], ['#ffd21a', .05, -.022], ['#3b8bff', -.05, -.022]].forEach(([c, z, y]) => mesh(new T.SphereGeometry(.009, 10, 8), std(c, { emissive: c, emissiveIntensity: .5 }), [-.018, y, z], swr, false));
-  mesh(new T.BoxGeometry(.004, .03, .06), std('#8fe3ff', { emissive: '#4bc4ff', emissiveIntensity: .8 }), [-.017, .012, 0], swr, false);
+  if (!lite) { // buttons and screen on the steering wheel: too small to see on a phone
+    [['#ff3040', .05, .02], ['#35d06a', -.05, .02], ['#ffd21a', .05, -.022], ['#3b8bff', -.05, -.022]].forEach(([c, z, y]) => mesh(new T.SphereGeometry(.009, 10, 8), std(c, { emissive: c, emissiveIntensity: .5 }), [-.018, y, z], swr, false));
+    mesh(new T.BoxGeometry(.004, .03, .06), std('#8fe3ff', { emissive: '#4bc4ff', emissiveIntensity: .8 }), [-.017, .012, 0], swr, false);
+  }
   const arms = [-1, 1].map(s => {
     const a = { s, sh: V(-.11, .67, .17 * s), up: mesh(rodG, M.suit, null, pilot), lo: mesh(rodG, M.suit, null, pilot), el: mesh(new T.SphereGeometry(.05, 18, 12), M.suit, null, pilot), hand: mesh(new T.SphereGeometry(.043, 18, 12), M.glove, null, pilot) };
     mesh(new T.SphereGeometry(.066, 18, 12), M.suit, a.sh.toArray(), pilot); a.up.scale.set(.052, 1, .052); a.lo.scale.set(.042, 1, .042);
@@ -176,6 +178,10 @@ export function makeF1(M, lite = false) {
     }
   }
   // fewer draw calls: static parts merged by material; the driver (animated) stays as it is
+  head.userData.keep = sw.userData.keep = true; for (const a of arms) for (const o of [a.up, a.lo, a.el, a.hand]) o.userData.keep = true;
+  mergeStatic(pilot); mergeStatic(swr);
   pilot.userData.keep = true; mergeStatic(body); for (const w of wheels) mergeStatic(w.spin);
+  // phones: only the big parts cast a shadow (the shadow pass draws every caster again)
+  if (lite) car.traverse(o => { if (o.isMesh) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); o.castShadow = o.castShadow && o.geometry.boundingSphere.radius > .34; } });
   return { car, body, wheels, pose, state, setPaint, setNum, drawNum, nm, paint: () => paint };
 }

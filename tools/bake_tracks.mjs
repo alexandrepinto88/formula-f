@@ -56,6 +56,9 @@ function outline(P, n = 90) { // small outline for the track cards, north up
   return pts.map(([x, z]) => [r3((x - x0) / s), r3((z - z0) / s)]);
 }
 
+// the home screen's list: one line per track
+const writeIndex = idx => fs.writeFileSync(root + 'data/tracks/index.json', ['{', ' "note": ' + JSON.stringify(idx.note) + ',', ' "tracks": [', idx.tracks.map(t => { const { outline, ...rest } = t; return '  ' + JSON.stringify(rest).slice(0, -1) + ', "outline": ' + JSON.stringify(outline) + '}'; }).join(',\n'), ' ]', '}'].join('\n') + '\n');
+
 // ---------- Interlagos, version 1 geometry
 function interlagosV1() {
   const src = fs.readFileSync(root + 'legacy/v1-interlagos/index.html', 'utf8');
@@ -213,7 +216,7 @@ for (const id of want) {
   const idx = rd('data/tracks/index.json');
   const e = idx.tracks.find(t => t.id === r.game.id);
   if (e) { e.outline = outline(r.P); e.length_m = Math.round(r.game.length); }
-  fs.writeFileSync(root + 'data/tracks/index.json', JSON.stringify(idx, null, 1).replace(/\[\n\s+([-\d.]+),\n\s+([-\d.]+)\n\s+\]/g, '[$1,$2]'));
+  writeIndex(idx);
 }
 
 // tracks not baked yet still get an outline and length on the home screen, from their geometry file
@@ -224,5 +227,5 @@ for (const id of want) {
     t.outline = outline(G.points.map(p => ({ x: p[0], z: -p[1] })));
     t.length_m = Math.round(G.length_m);
   }
-  fs.writeFileSync(root + 'data/tracks/index.json', JSON.stringify(idx, null, 1).replace(/\[\n\s+([-\d.]+),\n\s+([-\d.]+)\n\s+\]/g, '[$1,$2]'));
+  writeIndex(idx);
 }

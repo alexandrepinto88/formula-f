@@ -26,7 +26,7 @@ export function makeSound() {
     ears,
     get au() { return au; },
     toggle(k) {
-      if (!au) try { au = makeAudio(new (window.AudioContext || window.webkitAudioContext)()); fetch('audio/torcida.mp3').then(r => r.arrayBuffer()).then(b => au.c.decodeAudioData(b)).then(au.load).catch(() => { }); } catch { return false; }
+      if (!au) try { const a = au = makeAudio(new (window.AudioContext || window.webkitAudioContext)()); fetch('audio/torcida.mp3').then(r => r.arrayBuffer()).then(b => a.c.state === 'closed' ? null : a.c.decodeAudioData(b)).then(buf => { if (buf && a.c.state !== 'closed') a.load(buf); }).catch(() => { }); } catch { return false; }
       ears[k] = !ears[k]; au.c.resume(); return ears[k];
     },
     // n: how close the nearest stand is (0..1); p: its position; cam: the camera

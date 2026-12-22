@@ -5,7 +5,7 @@
 ## Done
 
 ### Stage 0: foundation
-- Version 1 split into modules (SPEC section 6): `src/screens` → `src/rules` → `src/engine` → `data`. Physics, pit stop, hologram, kerbs, barriers and HUD are version 1's code, moved, not rewritten.
+- Version 1 split into modules (SPEC section 6): `src/screens` → `src/rules` → `src/engine` → `data`. `src/game.js` puts one game together (world, rules, HUD, loop) and `src/main.js` runs the screens; the layers never import upwards. Physics, pit stop, hologram, kerbs, barriers and HUD are version 1's code, moved, not rewritten.
 - `tools/bake_tracks.mjs` bakes each track's `game` block offline (Node, same engine code as the browser). Ground heights are precomputed there; the distance field is computed at load (0.07 s at Monza, 0.16 s at Interlagos in headless Chrome), because downloading it would take longer.
 - Interlagos runs from `data/tracks/interlagos-v1.json`: version 1's own geometry and hand-made relief, baked unchanged (positions within 0.07 mm, heights within 0.4 mm of version 1).
 - **Proof:** autopilot flying lap at Interlagos 86.967 s (1:26.97), identical to version 1 stepped the same way (`tests/lap_interlagos.py`).
@@ -17,7 +17,8 @@
 - Game: version 1's interface, plus "Sair" (Esc) back to the menus. The browser's back button moves between screens.
 - Monza from the research file: run-off per side (grass, gravel, paved), guard rails, tyre walls only at run-off zones, concrete at the banking bridge, pit lane on the right with the box at 200 m, limiter lines at 5751 and 523, corner names (turn 11 shown as "Parabolica", the traditional name), grid slots behind the start gantry at 320 m, finish line at 0, stands, pit building, the old banking bridge with the oval running off both sides, park woods.
 - Autopilot at Monza: 1:36.17 flying lap, never off the road (`tests/check_track.py monza`). Pit stop from standstill and called while driving both work.
-- Phone weight: static meshes merged by material (`src/engine/batch.js`), tyre walls far away hidden, lighter car body on touch devices. At the start of Monza, desktop draws about 120 objects and 340k triangles. An automatic quality step lowers resolution, then shadows, when frames stay slow.
+- Phone weight: static meshes merged by material in 800 m areas (`src/engine/batch.js`), the crowd's cheering done in the shader so stands merge too, tyre walls beyond 360 m hidden, and on touch devices a lighter car body with only its big parts casting shadows. Measured in a phone-sized window at Monza: 80 to 150 draw calls and 300k to 415k triangles while driving. An automatic quality step lowers resolution, then shadows, when frames stay slow.
+- Independent review of the finished stage (subagent): no blockers; its three majors (back button during loading, Enter pressed twice on the start button, phone draw calls) and most minors were fixed: short computer windows get a smaller map and pedals, saved settings are checked before use, Space no longer re-presses the last clicked button, times never show 0:60,0, a link with `?pista=` is cleaned after leaving.
 - No overlaps at six screen sizes, upright and sideways, with the phone menu open and folded (`tests/check_layout.py`).
 
 ## Decisions
@@ -26,7 +27,7 @@
 - Hard rivals: 1:17 to 1:22 at Interlagos as a starting point, to be tuned with the owner.
 - Interlagos keeps version 1's geometry so times stay comparable (`interlagos-v1.json`); the measured `interlagos.json` is kept for later. Switching is the owner's decision.
 - Only the nearest rivals are drawn; all are simulated.
-- Storage: one versioned object `ff2.save` (settings, best laps, trophies) plus one key per hologram, `ff2.ghost.<vehicle>.<track>.<weather>`. Version 1's `f1.*` keys are only read (colour and number as first defaults), never written.
+- Storage: one versioned object `ff2.save` (settings, best laps, trophies) plus one key per hologram, `ff2.ghost.<vehicle>.<track>.<weather>` (holograms carry `v: 1`). Version 1's `f1.*` keys are only read (colour and number as first defaults), never written.
 - Monza pit lane uses version 1's lane, wall and garage offsets (15 m, 11.5 m, 19.3 m from the centre line); positions along the lap come from the research file. Pit limit 80 km/h.
 - Distance field at 1 m for Interlagos (as version 1), 2 m for Monza (memory on phones); two floats per cell, the side travels in the sign of the lap position.
 - Run-off defaults by type (metres past the edge): grass 9, gravel 24, paved 26, wall 2.4, tyre wall at the Parabolica 42. Estimates, like the research.
@@ -37,6 +38,10 @@
 - Monza's woods and stands are placed from estimates; the banking near the bridge is a simple tilted strip.
 - Version 1's crowd of individual people was replaced by painted crowd strips on the stands (much lighter); Interlagos looks slightly different from version 1 for that reason.
 - The map box is sized for tall tracks; Suzuka (wide) will need it to turn sideways.
+- In the pit lane, near the box, draw calls reach about 280 on a phone: the crew is many small animated parts (drawn only within 170 m of the box). Merge them if the owner sees stutter there.
+- GitHub Pages also serves `legacy/v1-interlagos/index.html`, a playable copy of version 1 that writes `f1.*` keys like version 1 itself. Nothing links to it.
+- The distance field is built at load. Spa covers about four times Monza's area: at 2 m it is about 6 MB, but check load time and memory there (stage 3).
+- The automatic quality step starts from full quality on every game.
 
 ## Next (stage 2, after the owner's go-ahead)
 Monster Truck in practice at Monza: tall body and huge wheels, about 160 km/h, soft and heavy, leaning body (two damped springs), old cars to crush by the tyre barriers, diesel sound (look for a freely licensed recording first). Its own records and holograms (key prefix `truck.`). Vehicle numbers go in `data/vehicles/truck.json`.

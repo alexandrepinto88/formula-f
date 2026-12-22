@@ -3,7 +3,7 @@ with the phone menu open and folded (it folds while the car moves). Also the two
 import sys, json
 from harness import *
 
-SIZES = [(1280, 800, False), (1024, 700, False), (390, 844, True), (844, 390, True), (360, 640, True), (640, 360, True)]
+SIZES = [(1280, 800, False), (1024, 700, False), (1280, 600, False), (1152, 648, False), (1000, 620, False), (390, 844, True), (844, 390, True), (360, 640, True), (640, 360, True)]
 BOXES = ['#game header h1', '#game aside', '#hud', '#L', '#R', '#tip', '#pit']
 JS = '''(sel) => { const r = {}, vis = e => { const st = getComputedStyle(e); return !(e.hidden || st.display === 'none' || st.visibility === 'hidden' || +st.opacity === 0); };
   // the menu bar counts by its visible buttons (its box can be wider than what shows)

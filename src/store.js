@@ -15,7 +15,8 @@ const fresh = () => ({ v: VERSION, settings: {}, best: {}, trophies: {} });
 let data = fresh();
 try {
   const d = JSON.parse(raw.get(SAVE) || 'null');
-  if (d && d.v === VERSION && typeof d === 'object') data = { ...fresh(), ...d };
+  const obj = x => x && typeof x === 'object' && !Array.isArray(x);
+  if (obj(d) && d.v === VERSION) for (const k of ['settings', 'best', 'trophies']) if (obj(d[k])) data[k] = d[k];
 } catch { /* broken save: start fresh, keep the broken copy untouched */ }
 
 const save = () => raw.set(SAVE, JSON.stringify(data));

@@ -17,9 +17,11 @@ export function makeRnd(seed = 7) {
 }
 
 // Times in Brazilian format: 1:26,9 and 1:26,97
-export const fmt = t => `${t / 60 | 0}:${(t % 60).toFixed(1).padStart(4, '0').replace('.', ',')}`;
-export const fmt2 = t => `${t / 60 | 0}:${(t % 60).toFixed(2).padStart(5, '0').replace('.', ',')}`;
-export const km = m => (m / 1000).toFixed(2).replace('.', ',') + ' km';
+// rounded first, so 59.97 s shows as 1:00,0 and never as 0:60,0
+const clock = (t, d) => { const u = 10 ** d, n = Math.round(t * u), m = Math.floor(n / (60 * u)), s = (n - m * 60 * u) / u; return `${m}:${s.toFixed(d).padStart(d + 3, '0').replace('.', ',')}`; };
+export const fmt = t => clock(t, 1);
+export const fmt2 = t => clock(t, 2);
+export const km = m => (m / 1000).toFixed(2).replace('.', ',') + '\u00a0km';
 
 export const $ = id => document.getElementById(id);
 

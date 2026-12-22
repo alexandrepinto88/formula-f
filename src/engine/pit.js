@@ -76,7 +76,7 @@ export function makePit(trk, M, veh, beside) {
   // t: seconds since the car stopped; null while waiting
   function crewStep(t, joy, S) {
     const T0 = t === null ? -1 : t, e = (a, b) => sstep(T0, a, b), lift = t === null ? 0 : e(.05, .28) * (1 - e(2, 2.18)), buzz = T0 > .2 && T0 < .55 || T0 > 1.45 && T0 < 1.95;
-    const near = pitG.visible = Math.hypot(S.x - pitG.position.x, S.z - pitG.position.z) < 330; lamp[0].emissiveIntensity = T0 >= 0 && T0 < 2.2 ? 3 : t === null ? 1.2 : .05; lamp[1].emissiveIntensity = T0 >= 2.2 ? 4 : .05; if (!near) return lift;
+    const near = pitG.visible = Math.hypot(S.x - pitG.position.x, S.z - pitG.position.z) < 170; // the crew is many small parts: drawn only when close lamp[0].emissiveIntensity = T0 >= 0 && T0 < 2.2 ? 3 : t === null ? 1.2 : .05; lamp[1].emissiveIntensity = T0 >= 2.2 ? 4 : .05; if (!near) return lift;
     const out = e(.5, .92), inn = e(.98, 1.44);
     veh.wheels.forEach((w, i) => {
       const h = tyresNew[i].hub, s = Math.sign(h.z), y = lift * .11, o = tyresOld[i], n = tyresNew[i];

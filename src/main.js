@@ -4,7 +4,7 @@ import { $ } from './util.js';
 import { store } from './store.js';
 import { renderHome } from './screens/home.js';
 import { renderSetup } from './screens/setup.js';
-import { startGame } from './screens/game.js';
+import { startGame } from './game.js';
 
 window.ff = { version: 2 };
 
@@ -13,7 +13,11 @@ const READY = { vehicle: ['f1'], mode: ['treino'], light: ['dia'], weather: ['se
 const DEFAULTS = { vehicle: 'f1', level: 'medio', mode: 'treino', light: 'dia', weather: 'seco', kind: 'valendo', rivals: 21, laps: 3 };
 const settings = {};
 for (const k in DEFAULTS) settings[k] = store.setting(k, DEFAULTS[k]);
+// a bad saved value (or a future backup code) must never break the menus
+const OPTIONS = { level: ['facil', 'medio', 'dificil'], kind: ['valendo', 'personalizada'] };
 for (const k of ['vehicle', 'mode', 'light', 'weather']) if (!READY[k].includes(settings[k])) settings[k] = DEFAULTS[k];
+for (const k in OPTIONS) if (!OPTIONS[k].includes(settings[k])) settings[k] = DEFAULTS[k];
+settings.rivals = Math.min(21, Math.max(1, Math.round(+settings.rivals) || 21)); settings.laps = Math.min(99, Math.max(1, Math.round(+settings.laps) || 3));
 const setSetting = (k, v) => { settings[k] = v; store.set(k, v); };
 
 let tracks = [], game = null, busy = false;
@@ -27,18 +31,20 @@ function home() {
 }
 function setup(t) {
   show('setup');
-  renderSetup({ track: t, settings, ready: READY, onSetting: setSetting, onStart: () => { history.pushState({ s: 'game', t: t.id }, ''); play(t); } });
+  renderSetup({ track: t, settings, ready: READY, onSetting: setSetting, onStart: () => { if (busy || game) return; history.pushState({ s: 'game', t: t.id }, ''); play(t); } });
 }
 async function play(t, test = false) {
   if (busy) return; busy = true;
   const load = $('load'); load.hidden = false; load.textContent = 'Aquecendo os pneus…';
   try {
-    game = await startGame({ track: t, settings: { ...settings }, store, test, onExit: () => { if (history.state?.s === 'game') history.back(); else leave(); } });
-    show('game'); load.hidden = true; $('c').focus({ preventScroll: true });
+    const g = await startGame({ track: t, settings: { ...settings }, store, test, onExit: () => { if (history.state?.s === 'game') history.back(); else { leave(); home(); } } });
+    // the back button was pressed while it loaded: drop it
+    if (history.state?.s !== 'game') { g.dispose(); load.hidden = true; return; }
+    game = g; show('game'); load.hidden = true; $('c').focus({ preventScroll: true });
   } catch (e) {
-    console.error(e); game?.dispose?.(); game = null;
+    console.error(e); leave();
     load.innerHTML = '';
-    const p = document.createElement('p'); p.textContent = 'O 3D não abriu neste navegador. Tente recarregar a página ou usar outro navegador.';
+    const p = document.createElement('p'); p.textContent = e.notReady ? 'Essa pista ainda não está pronta.' : 'O 3D não abriu neste navegador. Tente recarregar a página ou usar outro navegador.';
     const b = document.createElement('button'); b.textContent = 'Voltar'; b.onclick = () => { load.hidden = true; history.back(); };
     load.append(p, b);
   } finally { busy = false; }
@@ -47,7 +53,7 @@ function leave() { if (game) { game.dispose(); game = null; } }
 
 addEventListener('popstate', e => {
   const st = e.state || { s: 'home' };
-  if (st.s !== 'game') leave();
+  leave(); $('load').hidden = true;
   const t = tracks.find(x => x.id === st.t);
   if (st.s === 'setup' && t) setup(t);
   else if (st.s === 'game' && t) { history.replaceState({ s: 'setup', t: t.id }, ''); setup(t); }
@@ -58,6 +64,6 @@ addEventListener('popstate', e => {
   try { tracks = (await (await fetch('data/tracks/index.json')).json()).tracks; }
   catch { $('load').hidden = false; $('load').textContent = 'Não consegui carregar as pistas. Confira a internet e recarregue a página.'; return; }
   const q = new URLSearchParams(location.search), direct = tracks.find(t => t.id === q.get('pista'));
-  if (direct) { history.replaceState({ s: 'home' }, ''); history.pushState({ s: 'game', t: direct.id }, ''); show('game'); play(direct, q.has('teste')); return; }
+  if (direct) { history.replaceState({ s: 'home' }, '', location.pathname); history.pushState({ s: 'game', t: direct.id }, ''); show('game'); play(direct, q.has('teste')); return; }
   history.replaceState({ s: 'home' }, ''); home();
 })();

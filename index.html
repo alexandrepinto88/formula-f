@@ -105,6 +105,8 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
 #next{display:flex;gap:10px;align-items:center;border-top:1px solid #ffffff30;margin-top:8px;padding-top:10px;color:var(--sun)}
 #next svg{width:34px;height:34px;flex:none;fill:currentColor}#next p{margin:0;color:#fff;font-size:14px;font-weight:500}#next b{display:block;font-size:16px;line-height:1.15;font-weight:800}
 #pit{position:fixed;left:50%;top:74px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:16px;padding:8px 20px 8px 9px;pointer-events:none;white-space:nowrap}#pit[hidden]{display:none}#pit.on{background:#1747d1}#pit>b{width:46px;height:46px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-size:28px;font-weight:900}#pit p{margin:0;font-size:15px;font-weight:500}#pit strong{display:block;font-size:20px;line-height:1.1;font-weight:900;font-style:italic}
+/* short computer windows: smaller map and pedals so they never meet */
+@media(min-width:761px) and (max-height:760px){#game aside{width:150px;padding:10px}#map{width:126px;height:185px}#next svg{width:26px;height:26px}#next b{font-size:14.5px}#next p{font-size:13px}.pad button{width:64px;height:64px}#go{width:76px;height:88px}}
 /* phones: small chips on top, everything else tucked to the edges */
 @media(max-height:520px),(max-width:760px){
  #game{--l:max(8px,env(safe-area-inset-left));--r:max(8px,env(safe-area-inset-right));--b:max(8px,env(safe-area-inset-bottom));--t:max(6px,env(safe-area-inset-top))}
@@ -186,7 +188,7 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
 <header><h1 id="g-name">Monza</h1>
 <nav>
  <button id="menu" aria-label="Abrir o menu">Menu</button>
- <button id="out" title="Voltar para as pistas" aria-keyshortcuts="Escape">Sair<kbd>Esc</kbd></button>
+ <button id="out" title="Sair da pista" aria-keyshortcuts="Escape">Sair<kbd>Esc</kbd></button>
  <button id="cam" aria-pressed="false" title="Visão do piloto" aria-keyshortcuts="C">Piloto<kbd>C</kbd></button>
  <button id="auto" aria-pressed="false" title="Anda sozinho" aria-keyshortcuts="F">Automático<kbd>F</kbd></button>
  <button id="wave" title="Dar tchau" aria-keyshortcuts="E">Tchau<kbd>E</kbd></button>
