@@ -5,6 +5,7 @@ import { store } from './store.js';
 import { renderHome } from './screens/home.js';
 import { renderSetup } from './screens/setup.js';
 import { startGame } from './game.js';
+import { makeFlag } from './screens/flag.js';
 
 window.ff = { version: 2 };
 
@@ -22,7 +23,8 @@ const setSetting = (k, v) => { settings[k] = v; store.set(k, v); };
 
 let tracks = [], game = null, busy = false;
 const screens = ['home', 'setup', 'game'];
-const show = id => { for (const s of screens) $(s).hidden = s !== id; window.scrollTo(0, 0); };
+const flag = makeFlag($('home'));
+const show = id => { for (const s of screens) $(s).hidden = s !== id; window.scrollTo(0, 0); if (id === 'home') flag.start(); else flag.stop(); };
 const trophyOf = id => store.data.trophies?.[`${settings.vehicle}.${id}.${settings.level}`] || null;
 
 function home() {
@@ -31,7 +33,7 @@ function home() {
 }
 function setup(t) {
   show('setup');
-  renderSetup({ track: t, settings, ready: READY, onSetting: setSetting, onStart: () => { if (busy || game) return; history.pushState({ s: 'game', t: t.id }, ''); play(t); } });
+  renderSetup({ track: t, settings, ready: READY, onSetting: setSetting, onBack: () => { if (history.state?.s === 'setup') history.back(); else { history.replaceState({ s: 'home' }, ''); home(); } }, onStart: () => { if (busy || game) return; history.pushState({ s: 'game', t: t.id }, ''); play(t); } });
 }
 async function play(t, test = false) {
   if (busy) return; busy = true;

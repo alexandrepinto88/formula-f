@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** stages 0 and 1 done and published, waiting for the owner's opinion on the look of the three screens and of Monza. Next is stage 2 (Monster Truck in practice at Monza), only after his go-ahead.
+**Now:** stages 0 and 1 done and published, with the owner's first round of feedback applied (see below). Waiting for his go-ahead for stage 2 (Monster Truck in practice at Monza).
 
 ## Done
 
@@ -21,6 +21,14 @@
 - Independent review of the finished stage (subagent): no blockers; its three majors (back button during loading, Enter pressed twice on the start button, phone draw calls) and most minors were fixed: short computer windows get a smaller map and pedals, saved settings are checked before use, Space no longer re-presses the last clicked button, times never show 0:60,0, a link with `?pista=` is cleaned after leaving.
 - No overlaps at six screen sizes, upright and sideways, with the phone menu open and folded (`tests/check_layout.py`).
 
+### Owner's feedback on stage 1 (first round), applied
+He played on his Mac and found driving at Monza fun; hologram, box, autopilot and sounds work. Changes asked and made:
+- Home screen: a chequered flag waves in the background (`src/screens/flag.js`, 2D canvas, about 30 frames per second, still with "reduce motion").
+- "← Pistas" on the setup screen did nothing: now goes back to the track list.
+- A stand at the first chicane cut into the road after turn 2. Stand pieces are now shorter where the road bends and every straight piece is checked against all barriers on the track: moved out, or left out if it cannot fit (`fits` in `src/engine/scenery.js`; `scen.root.userData.placed` lists what moved).
+- The far road melted into the grass, so braking points were hard to judge at 300 km/h. The road shader now softens edges by how much the distance across the road changes per pixel (`fwidth(d)`), not by the pixel's size on the ground, so the road stays sharp to the horizon.
+- Braking boards (300, 250, 200, 150, 100, 50 m) before every corner that needs a big stop, on the outside of the first bend, counting down to where the autopilot's planned braking ends (`makeBoards` in `src/engine/scenery.js`). Found from the speed plan, so every track gets them. Monza: Rettifilo, Roggia, both Lesmos, Ascari, Parabolica.
+
 ## Decisions
 - Fifth track: Suzuka.
 - Trophies only in "Valendo": 22 vehicles, player starts last, default laps.
@@ -31,6 +39,7 @@
 - Monza pit lane uses version 1's lane, wall and garage offsets (15 m, 11.5 m, 19.3 m from the centre line); positions along the lap come from the research file. Pit limit 80 km/h.
 - Distance field at 1 m for Interlagos (as version 1), 2 m for Monza (memory on phones); two floats per cell, the side travels in the sign of the lap position.
 - Run-off defaults by type (metres past the edge): grass 9, gravel 24, paved 26, wall 2.4, tyre wall at the Parabolica 42. Estimates, like the research.
+- Braking boards are generic (from the F1 speed plan), not taken from real circuit photos.
 - Hidden test route: `index.html?pista=<id>` opens practice on any baked track (Interlagos too). Not linked anywhere.
 
 ## Known problems and limits

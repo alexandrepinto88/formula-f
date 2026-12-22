@@ -7,7 +7,7 @@ const LIGHTS = [{ id: 'dia', label: 'Dia' }, { id: 'noite', label: 'Noite' }];
 const WEATHERS = [{ id: 'seco', label: 'Seco' }, { id: 'chuva', label: 'Chuva' }];
 const KINDS = [{ id: 'valendo', label: 'Valendo' }, { id: 'personalizada', label: 'Personalizada' }];
 
-export function renderSetup({ track, settings, ready, onSetting, onStart }) {
+export function renderSetup({ track, settings, ready, onSetting, onStart, onBack }) {
   $('s-name').textContent = track.name;
   $('s-outline').querySelector('path').setAttribute('d', outlinePath(track.outline).d);
   seg($('modes'), MODES, settings.mode, ready.mode, v => { onSetting('mode', v); race(); });
@@ -31,4 +31,5 @@ export function renderSetup({ track, settings, ready, onSetting, onStart }) {
   $('lp-').onclick = () => bump('laps', -1, 1, 99); $('lp+').onclick = () => bump('laps', 1, 1, 99);
   race();
   $('start').onclick = onStart;
+  $('back').onclick = onBack;
 }

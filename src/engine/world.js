@@ -7,7 +7,7 @@ import { buildTrack } from './track.js';
 import { makeMaterials, PAINTS } from './materials.js';
 import { makeF1, WR } from './vehicle.js';
 import { makeGround } from './ground.js';
-import { makeScenery } from './scenery.js';
+import { makeScenery, makeBoards } from './scenery.js';
 import { makeBarriers, makePuffs } from './barriers.js';
 import { makePit, COMP, STOP } from './pit.js';
 import { makePhysics } from './physics.js';
@@ -47,6 +47,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false }) {
   const puffs = makePuffs(gy, rnd); scene.add(puffs.mesh);
   const pit = makePit(trk, M, veh, scen.beside); scene.add(pit.root);
   const phys = makePhysics(trk, vehData);
+  const boards = makeBoards(trk, phys.plan); scene.add(boards);
   const camera = makeCamera(canvas, S, calm), cam = camera.cam;
   const sound = makeSound();
   let ghostMesh = null; // built after the car has its colours
@@ -57,7 +58,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false }) {
   const clearPit = () => { for (const w of veh.wheels) w.spin.visible = true; };
   const ev = { onLapReset: () => { }, onPitChange: () => { } };
   const world = {
-    trk, S, K, scene, cam, renderer, veh, M, sound, pit, phys, scen, bars, PAINTS, COMP, STOP, tBuild,
+    trk, S, K, scene, cam, renderer, veh, M, sound, pit, phys, scen, bars, boards, PAINTS, COMP, STOP, tBuild,
     rules: null, // set by the game: { update(dt, now, gas, brk), after() }
     snap() { snap = true; },
     place,

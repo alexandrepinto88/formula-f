@@ -14,7 +14,7 @@ export function inst(geo, mat, list, parent) {
 }
 
 export function makeScenery(trk, M, rnd) {
-  const { P, Tg, Nr, N, SS, TL, atS, ix, side, WD, gy, at, PIT, g } = trk;
+  const { P, Tg, Nr, N, SS, TL, atS, ix, side, WD, gy, at, PIT, g, CAP } = trk;
   const root = new T.Group(), stands = [], footprints = [];
   // frame standing beside the track: local +x along the lap, +z away from the road, on the chosen side
   const beside = (s, q, off) => {
@@ -26,6 +26,18 @@ export function makeScenery(trk, M, rnd) {
   // pieces of at most `piece` metres along [s-len/2, s+len/2]
   const pieces = (s, len, piece) => { const n = Math.max(1, Math.ceil(len / piece)), l = len / n; return Array.from({ length: n }, (_, k) => ({ s: s - len / 2 + l * (k + .5), l })); };
   const foot = (s, len, q, o0, o1) => footprints.push({ s0: s - len / 2, s1: s + len / 2, q, o0, o1 });
+  // a straight box beside a bend can reach the road, or another part of the track: check its whole footprint
+  // (L long, D deep, starting at the road side) against every barrier on the track
+  const fits = (s, q, off, L, D) => {
+    const i = atS((s + TL) % TL), n = side[q].nsign, ax = Tg[i].x * (q ? -1 : 1), az = Tg[i].z * (q ? -1 : 1), ox = Nr[i].x * n, oz = Nr[i].z * n, cx = P[i].x + ox * off, cz = P[i].z + oz * off;
+    for (let u = -1; u <= 1; u += .25) for (const w of [0, .5, 1]) {
+      const x = cx + ax * u * L / 2 + ox * w * D, z = cz + az * u * L / 2 + oz * w * D, a = at(x, z);
+      if (a.d < CAP - 1 && a.d < side[a.side].B[a.k] + 1.5) return false;
+    }
+    return true;
+  };
+  const placed = []; // what had to be moved or left out, for the checks
+  const clearOff = (s, q, off, L, D, what) => { for (let k = 0; k <= 12; k++) if (fits(s, q, off + 3 * k, L, D)) { if (k) placed.push([what, Math.round(s), q, 'moved', 3 * k]); return off + 3 * k; } placed.push([what, Math.round(s), q, 'dropped']); return null; };
 
   // crowd painted on a strip: cheap, and it bobs when the car is near
   const crowdTex = canvasTex(512, 64, c => {
@@ -46,9 +58,12 @@ export function makeScenery(trk, M, rnd) {
 
   function stand(o) {
     const q = o.side, rows = clamp(Math.round((o.depth || 12) / 1.5), 4, 14), len = o.len || 74;
-    for (const p of pieces(o.s, len, o.auto ? 1e9 : 40)) {
-      const off = o.auto ? outB(p.s, q, p.l + 2) : Math.max(maxOver(p.s, p.l, i => WD[q][i]) + (o.edge ?? 15), outB(p.s, q, p.l) - 1);
-      const grp = beside(p.s, q, off), L = p.l - (o.auto ? 2 : 1.5);
+    // shorter pieces where the road bends hard, so the stand follows the bend instead of cutting across it
+    const bend = maxOver(o.s, len + 40, i => Math.abs(trk.curv[i])), piece = clamp(Math.sqrt(8 / Math.max(bend, 1e-4)), 12, 40);
+    for (const p of pieces(o.s, len, o.auto ? 1e9 : piece)) {
+      const L = p.l - (o.auto ? 2 : 1.5), off = clearOff(p.s, q, o.auto ? outB(p.s, q, p.l + 2) : Math.max(maxOver(p.s, p.l, i => WD[q][i]) + (o.edge ?? 15), outB(p.s, q, p.l) - 1), L + 2, rows * 1.5 + 1.5, 'stand');
+      if (off === null) continue;
+      const grp = beside(p.s, q, off);
       stands.push(grp.position); foot(p.s, p.l, q, off - 4, off + rows * 1.5 + 6);
       for (let r = 0; r < rows; r++) { const t = mesh(box1, tierM[r & 1], [0, -2.5 + r * .45, 1 + r * 1.5], grp, false); t.scale.set(L, 7 + r * .9, 1.5); }
       const crowd = new T.Group(); grp.add(crowd);
@@ -116,7 +131,9 @@ export function makeScenery(trk, M, rnd) {
 
   function banking(o) { // stretch of the old oval seen beside the road: a tilted concrete strip on an embankment
     for (const p of pieces(o.s, o.len || 150, 20)) {
-      const off = maxOver(p.s, p.l, i => WD[o.side][i]) + (o.edge || 10) + (o.depth || 14) / 2, grp = beside(p.s, o.side, off), hh = o.h || 6;
+      let off = maxOver(p.s, p.l, i => WD[o.side][i]) + (o.edge || 10) + (o.depth || 14) / 2;
+      off = clearOff(p.s, o.side, off - (o.depth || 14) / 2, p.l, (o.depth || 14) * 1.1, 'banking'); if (off === null) continue; off += (o.depth || 14) / 2;
+      const grp = beside(p.s, o.side, off), hh = o.h || 6;
       const sl = mesh(new T.BoxGeometry(p.l + .5, .8, o.depth || 14), concrete, [0, hh * .55, 0], grp, false); sl.rotation.x = -.5;
       mesh(new T.BoxGeometry(p.l + .5, hh * .5, (o.depth || 14) * 1.1), grassM, [0, hh * .2, 2], grp, false);
       foot(p.s, p.l, o.side, off - 9, off + 9);
@@ -190,5 +207,44 @@ export function makeScenery(trk, M, rnd) {
   root.userData.trees = trees.length;
   mergeStatic(root, { cell: 800 }); // big areas: fewer objects to draw beats finer culling on phones
   for (const o of [...root.children]) if (o.isGroup && !o.children.length) root.remove(o);
+  root.userData.placed = placed;
   return { root, stands, cheer, beside };
+}
+
+// Braking boards: 300, 250, 200, 150, 100 and 50 metres before every corner that needs a big stop,
+// on the outside of the corner, facing the driver. Found from the autopilot's speed plan, so every track gets them.
+export function makeBoards(trk, plan) {
+  const { P, Tg, Nr, N, SS, ix, curv, side, WD, gy } = trk, root = new T.Group(), DIST = [300, 250, 200, 150, 100, 50];
+  const W = 256, H = 176, atlas = canvasTex(W * DIST.length, H, c => {
+    DIST.forEach((d, k) => { const x = k * W; c.fillStyle = '#15171c'; c.fillRect(x, 0, W, H); c.fillStyle = '#ffffff'; c.fillRect(x + 12, 12, W - 24, H - 24); c.fillStyle = '#15171c'; c.font = '900 118px "Arial Black",Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(d, x + W / 2, H / 2 + 6, W - 40); });
+  });
+  const faceM = new T.MeshBasicMaterial({ map: atlas }), backM = std('#2a2d33', { roughness: .8 });
+  // corners: the point where braking ends (the plan reaches its low), after a fast approach
+  const stops = [];
+  for (let i = 0; i < N; i++) {
+    const a = plan[ix(i - 1)], b = plan[i], c = plan[ix(i + 1)];
+    if (!(b < a - .01 && b <= c)) continue;
+    let top = 0; for (let j = 1; j <= 120; j++) top = Math.max(top, plan[ix(i - j)]);
+    if ((top - b) * 3.6 < 70) continue;
+    if (stops.length && (i - stops.at(-1)) * SS < 350) continue;
+    stops.push(i);
+  }
+  if (stops.length > 1 && (stops[0] + N - stops.at(-1)) * SS < 350) stops.shift();
+  for (const k0 of stops) {
+    let k = k0; while (plan[ix(k - 1)] <= plan[k0] + 4 && k0 - k < 60) k--; // boards count down to where braking ends
+    let dir = 0; for (let j = 0; j < 40 && Math.abs(dir) < .004; j++) dir = curv[ix(k + j)]; // the way the first bend turns
+    const q = dir > 0 ? 0 : 1, sd = side[q]; // left turn: boards on the right
+    for (const [n, d] of DIST.entries()) {
+      const i = ix(k - Math.round(d / SS));
+      if (plan[i] < plan[k] + 8 || Math.abs(curv[i]) > .006) continue; // still in the previous corner
+      let off = Math.min(WD[q][i] + 3, sd.B[i] - 1.3); if (off < WD[q][i] + 1.8) off = sd.B[i] + 1.6;
+      const x = P[i].x + Nr[i].x * sd.nsign * off, z = P[i].z + Nr[i].z * sd.nsign * off, y = gy(x, z), r = Math.atan2(-Tg[i].x, -Tg[i].z);
+      const post = new T.Mesh(new T.BoxGeometry(.14, 2, .14), backM); post.position.set(x, y + 1, z); root.add(post);
+      const back = new T.Mesh(new T.BoxGeometry(2.3, 1.6, .06), backM); back.position.set(x, y + 2.1, z); back.rotation.y = r; root.add(back);
+      const face = new T.PlaneGeometry(2.3, 1.6), uv = face.attributes.uv; for (let v = 0; v < uv.count; v++) uv.setX(v, (n + uv.getX(v)) / DIST.length);
+      const f = new T.Mesh(face, faceM); f.position.set(x + Math.sin(r) * .04, y + 2.1, z + Math.cos(r) * .04); f.rotation.y = r; root.add(f);
+    }
+  }
+  root.userData.stops = stops.map(k => Math.round(k * SS)); // lowest planned speed of each corner
+  return mergeStatic(root);
 }
