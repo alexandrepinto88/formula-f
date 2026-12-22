@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** stages 0 and 1 done and published, with the owner's first round of feedback applied (see below). Waiting for his go-ahead for stage 2 (Monster Truck in practice at Monza).
+**Now:** stages 0, 1 and 2 done and published. Stage 2 (Monster Truck in practice at Monza) waits for the owner's opinion and his go-ahead for stage 3 (Interlagos, Spa, Suzuka, Monaco, one at a time).
 
 ## Done
 
@@ -29,6 +29,19 @@ He played on his Mac and found driving at Monza fun; hologram, box, autopilot an
 - The far road melted into the grass, so braking points were hard to judge at 300 km/h. The road shader now softens edges by how much the distance across the road changes per pixel (`fwidth(d)`), not by the pixel's size on the ground, so the road stays sharp to the horizon.
 - Braking boards (300, 250, 200, 150, 100, 50 m) before every corner that needs a big stop, on the outside of the first bend, counting down to where the autopilot's planned braking ends (`makeBoards` in `src/engine/scenery.js`). Found from the speed plan, so every track gets them. Monza: Rettifilo, Roggia, both Lesmos, Ascari, Parabolica.
 
+### Stage 2: Monster Truck in practice at Monza
+- Chosen on the home screen ("Monster Truck" next to "F1"); own best laps, holograms (`ff2.ghost.truck.<track>.<weather>`) and trophy slots, all keyed by vehicle.
+- Model (`src/engine/truck.js`, about 15k triangles): pickup body with wheel arches and a white band on a tube frame, open cab with the driver visible (window net on the driver's side, glass elsewhere), roof light bar, chrome bumpers and exhaust stacks, axles with coil-over shocks, 1.72 m chevron tyres on beadlock rims, number badges on both doors and the roof, the driver waving out of the left window ("Tchau").
+- Handling (`data/vehicles/truck.json`, same physics code as the F1 with other numbers): top speed 160 km/h, soft steering and brakes, keeps 88% of its grip on grass and 78% on gravel, with little drag there (the F1 slows hard off the road). Autopilot at Monza: 2:46.8 first lap, 2:44.07 flying lap (SPEC reference about 2:40), never off the road.
+- Body movement is visual only, two damped springs (frequency 6.2 rad/s, damping 0.3): it leans to the outside in corners (up to 8.8° at Monza), squats on throttle (up to 4.9°), dives on braking (up to 6.8°), bounces on grass and gravel and over each old car.
+- Vehicle sizes no longer hard-coded: wheel radius, axle positions, track width, body height, camera distances, driver's view, rev dial, guard-rail and pit-wall margins, pit crew spacing, jacks and lift height all come from the vehicle (`dims` in the model, `dial` in the JSON). F1 numbers are unchanged: Interlagos flying lap still 86.967 s.
+- Old cars (`src/engine/junk.js`): up to 12, placed in front of tyre walls with at least 12 m of run-off; Monza gets 10. Driving over one flattens it in 0.16 s (it squashes, the truck jolts and loses 3% speed, a crunch plays); it comes back 25 s later once the truck is 20 m away. One instanced mesh, one draw call.
+- Sound: engine synthesised (low V8 diesel rumble with an uneven lope, turbo whistle rising with boost). Air hiss when the throttle is released at speed and the crunch are recordings (CC0), with a synthesised low thump under the crunch. A research subagent looked for free recordings: the only steady diesel engines reachable were small two-cylinder tractors (CC BY 4.0, Work With Sounds), no turbo recording. Because a tractor will likely not sound like a monster truck, the synthesised engine is the default and the tractor loop plays only with `?motor=gravado`, for the owner to compare by ear. Credits in README. See the licence note below.
+- Fixes found on the way: in the automatic pit stop the camera went into the garages when the pit is on the right (Monza); it now looks from the track side on either side, for the F1 too. Braking-board posts now end below the board (owner's request).
+- Independent review of the finished stage (subagent): no blockers. Fixed: the hologram had lost its wheels (F1 too; a comment swallowed the wheel loop); the air hiss repeated many times a second under the autopilot (now only after the throttle was held 0.5 s, at most one every 1.5 s); the truck reached 242 km/h on the scripted run into the Monza pit lane (now capped by `vmax` in the vehicle file; the F1 keeps version 1's behaviour) and was steered there with the F1's wheelbase; the pit-box lights never changed since stage 1 (a comment swallowed that code); the truck's hologram now fades from further away; the F1's rev dial turns red at 11.9 again, as in version 1. Every source file is now also parsed as a module and scanned for comments that hide code.
+- Licences: CC0 for the hiss and crunch files (the crash pack's page read directly; the others from a CC0 mirror and the pack's own waiver text). The tractor recording's CC BY 4.0 comes from the GitHub copy's manifest and matches the other Work With Sounds files on Commons by the same recordist; Commons itself did not open from the workspace.
+- Checks: `tests/check_track.py monza truck` (laps, off-road, lean limits, every old car crushed), plus all stage 0 and 1 checks rerun. Truck at Monza: 85 draw calls and 222k triangles at the start; 72 to 265 draw calls around the lap in a phone-sized window (265 in the pit lane, next to the crew).
+
 ## Decisions
 - Fifth track: Suzuka.
 - Trophies only in "Valendo": 22 vehicles, player starts last, default laps.
@@ -40,10 +53,14 @@ He played on his Mac and found driving at Monza fun; hologram, box, autopilot an
 - Distance field at 1 m for Interlagos (as version 1), 2 m for Monza (memory on phones); two floats per cell, the side travels in the sign of the lap position.
 - Run-off defaults by type (metres past the edge): grass 9, gravel 24, paved 26, wall 2.4, tyre wall at the Parabolica 42. Estimates, like the research.
 - Braking boards are generic (from the F1 speed plan), not taken from real circuit photos.
-- Hidden test route: `index.html?pista=<id>` opens practice on any baked track (Interlagos too). Not linked anywhere.
+- Hidden test route: `index.html?pista=<id>` opens practice on any baked track (Interlagos too); `&veiculo=truck` picks the truck. Not linked anywhere.
+- Monster Truck engine sound: synthesised by default; the recorded tractor only with `?motor=gravado` (owner to decide after listening).
+- Truck records are separate from the F1's (key prefix `truck.`), as are its holograms and trophies.
 
 ## Known problems and limits
-- Not tested by Claude: sound, feel on a real phone, frame rate on a real phone (the workspace has no graphics card), fun.
+- Not tested by Claude: sound (any of it, the truck's included), feel on a real phone, frame rate on a real phone (the workspace has no graphics card), fun.
+- The truck's old cars are placed only where there is a tyre wall with room in front; tracks without tyre walls would get none (check at each track in stage 3).
+- The truck is the same bicycle model as the F1: no body roll in the physics, no jumps (out of scope).
 - Monza's woods and stands are placed from estimates; the banking near the bridge is a simple tilted strip.
 - Version 1's crowd of individual people was replaced by painted crowd strips on the stands (much lighter); Interlagos looks slightly different from version 1 for that reason.
 - The map box is sized for tall tracks; Suzuka (wide) will need it to turn sideways.
@@ -52,8 +69,8 @@ He played on his Mac and found driving at Monza fun; hologram, box, autopilot an
 - The distance field is built at load. Spa covers about four times Monza's area: at 2 m it is about 6 MB, but check load time and memory there (stage 3).
 - The automatic quality step starts from full quality on every game.
 
-## Next (stage 2, after the owner's go-ahead)
-Monster Truck in practice at Monza: tall body and huge wheels, about 160 km/h, soft and heavy, leaning body (two damped springs), old cars to crush by the tyre barriers, diesel sound (look for a freely licensed recording first). Its own records and holograms (key prefix `truck.`). Vehicle numbers go in `data/vehicles/truck.json`.
+## Next (stage 3, after the owner's go-ahead)
+Interlagos, Spa, Suzuka, Monaco, in that order, one at a time, each published for the owner to approve. Both vehicles on each. Interlagos keeps version 1's geometry (decision above). Watch: distance-field memory and load time at Spa, the map box for Suzuka (wide), Monaco widths and walls, old cars where each track has tyre walls.
 
 ## Open questions
 - Monaco with 22 Monster Trucks: does it jam?
@@ -61,4 +78,4 @@ Monster Truck in practice at Monza: tall body and huge wheels, about 160 km/h, s
 - Interlagos measured data shows a 14% descent at the S do Senna: not cross-checked. It does not matter while version 1's geometry is used.
 
 ## How to check
-Serve the folder (`python3 -m http.server 8765 --bind 127.0.0.1`), then in `tests/`: `python3 lap_interlagos.py`, `python3 check_track.py monza`, `python3 check_layout.py`. See `tests/README.md`.
+Serve the folder (`python3 -m http.server 8765 --bind 127.0.0.1`), then in `tests/`: `python3 lap_interlagos.py`, `python3 check_track.py monza`, `python3 check_track.py monza truck`, `python3 check_layout.py`. See `tests/README.md`. Before pushing, also parse every source file as a module (`node --input-type=module --check < file`): plain `node --check` misses errors the browser reports.

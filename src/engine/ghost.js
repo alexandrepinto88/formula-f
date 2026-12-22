@@ -7,7 +7,7 @@ import { clamp, lerp, sstep } from '../util.js';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
 export function makeGhostMesh(veh, gy) {
-  const { WR, front: F, rear: R, halfTrack: H } = veh.dims;
+  const { WR, front: F, rear: R, halfTrack: H } = veh.dims, FADE = Math.max(1, veh.dims.halfWidth); // bigger vehicles fade from further away
   const holo = new T.Group(), holoW = [];
   const holoM = new T.ShaderMaterial({
     transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { t: { value: 0 }, a: { value: 1 }, k: { value: new T.Color('#fff') } },
@@ -21,7 +21,8 @@ export function makeGhostMesh(veh, gy) {
     const add = (g, to) => { const a = new T.Mesh(g, holoZ), b = new T.Mesh(g, holoM); a.renderOrder = 5; b.renderOrder = 6; to.add(a, b); };
     { const b = new T.Group(); b.position.copy(veh.body.position); add(pack(veh.body), b); holo.add(b); }
     const wheelGroups = new Set(veh.wheels.map(w => w.steer));
-    for (const o of veh.car.children) if (o !== veh.body && !wheelGroups.has(o)) { const b = new T.Group(); b.position.copy(o.position); add(pack(o), b); holo.add(b); } // axles and shocks of the truck for (const w of veh.wheels) { const st = new T.Group(), sp = new T.Group(); st.position.copy(w.steer.position); st.add(sp); add(pack(w.spin), sp); holo.add(st); holoW.push({ st, sp, front: w.front }); }
+    for (const o of veh.car.children) if (o !== veh.body && !wheelGroups.has(o)) { const b = new T.Group(); b.position.copy(o.position); add(pack(o), b); holo.add(b); } // axles and shocks of the truck
+    for (const w of veh.wheels) { const st = new T.Group(), sp = new T.Group(); st.position.copy(w.steer.position); st.add(sp); add(pack(w.spin), sp); holo.add(st); holoW.push({ st, sp, front: w.front }); }
     holo.visible = false;
   }
   const gm = new T.Matrix4(), hGo = new T.Color('#00d84a'), hOff = new T.Color('#ffffff'), hStop = new T.Color('#ff1426'), hNow = holoM.uniforms.k.value;
@@ -34,7 +35,7 @@ export function makeGhostMesh(veh, gy) {
     holo.position.set(x, (y1 + y2 + y3 + y4) / 4 + .02, z); holo.quaternion.setFromRotationMatrix(gm.makeBasis(fx, uy, rz));
     for (const w of holoW) { w.sp.rotation.z = -run / WR; if (w.front) w.st.rotation.y = st; }
     // fade while it overlaps the car, so it never hides the road
-    holoM.uniforms.a.value = lerp(.12, 1, sstep(d, 1.5, 7)); holoM.uniforms.t.value = calm ? 0 : t; holo.visible = true;
+    holoM.uniforms.a.value = lerp(.12, 1, sstep(d, 1.5 * FADE, 7 * FADE)); holoM.uniforms.t.value = calm ? 0 : t; holo.visible = true;
   }
   return { holo, show, colour: () => '#' + hNow.getHexString() };
 }

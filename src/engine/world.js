@@ -48,7 +48,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   const scen = makeScenery(trk, M, rnd); scene.add(scen.root);
   const bars = makeBarriers(trk, rnd); scene.add(bars.root);
   const puffs = makePuffs(gy, rnd); scene.add(puffs.mesh);
-  const pit = makePit(trk, M, veh, scen.beside); scene.add(pit.root);
+  const pit = makePit(trk, M, veh, scen.beside, { wheelbase: vehData.wheelbase, steerMax: vehData.steerMax, vmax: vehData.vmax ?? Infinity }); scene.add(pit.root);
   const phys = makePhysics(trk, vehData, DM);
   const boards = makeBoards(trk, phys.plan); scene.add(boards);
   const camera = makeCamera(canvas, S, calm, DM.cam), cam = camera.cam;
@@ -113,7 +113,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
       body.rotation.x = S.roll; body.rotation.z = S.dive; body.position.y = DM.bodyY + S.heave;
     }
     for (const w of veh.wheels) { w.spin.rotation.z -= S.v * dt / DM.WR; if (w.front) w.steer.rotation.y = S.steer; }
-    if (r.off && a > 5 && rnd() < dt * 40) puffs.puff(S.x + f.x * (DM.rear - .2) + rr.x * (rnd() < .5 ? DM.halfTrack : -DM.halfTrack), S.z + f.z * (DM.rear - .2) + rr.z * (rnd() < .5 ? DM.halfTrack : -DM.halfTrack), r.onGravel ? '#d8c09a' : '#9fae78');
+    if (r.off && a > 5 && rnd() < dt * 40) puffs.puff(S.x + f.x * (DM.rear - .18) + rr.x * (rnd() < .5 ? DM.halfTrack : -DM.halfTrack), S.z + f.z * (DM.rear - .18) + rr.z * (rnd() < .5 ? DM.halfTrack : -DM.halfTrack), r.onGravel ? '#d8c09a' : '#9fae78');
     if (junk) junk.step(dt, S, DM.halfWidth + .8, sp => { S.v *= .97; S.heaveV += 1.1; S.diveV += .7; S.rollV += (rnd() - .5) * .8; sound.crunch(sp); });
     M.rain.emissiveIntensity = r.brk ? 4 : Math.sin(S.t * 14) > 0 ? 1.6 : .2;
     veh.state.waveT = Math.max(0, veh.state.waveT - dt); car.updateMatrixWorld(true); veh.pose(clamp(S.steer * (1 + a * .02), -vehData.steerMax, vehData.steerMax), S.t);

@@ -42,7 +42,7 @@ function makeDiesel(c, out, recorded) {
   const eg = G(0, out), elp = c.createBiquadFilter(); elp.type = 'lowpass'; elp.frequency.value = 1400; elp.connect(eg);
   if (recorded) load(c, 'audio/truck-engine-tractor.wav').then(b => { if (!b || c.state === 'closed') return; const n = c.createBufferSource(); n.buffer = b; n.loop = true; n.connect(elp); n.start(); rec.engine = n; });
   const shot = (buf, v, rate = 1, at = c.currentTime) => { const n = c.createBufferSource(); n.buffer = buf; n.playbackRate.value = rate; n.connect(G(v, out)); n.start(at); };
-  let boost = 0, gasWas = 0;
+  let boost = 0, gasWas = 0, held = 0, lastHiss = -9;
   return {
     rec, // for the checks: which recordings arrived
     set(S, gas, dt, on) {
@@ -54,7 +54,9 @@ function makeDiesel(c, out, recorded) {
       boost += ((gas ? .25 + .75 * S.r : 0) - boost) * (1 - Math.exp(-(gas ? 1.6 : 3.5) * dt));
       turbo.frequency.setTargetAtTime(1400 + 3600 * boost, t, .05); turbo2.frequency.setTargetAtTime((1400 + 3600 * boost) * 1.505, t, .05); tw.frequency.setTargetAtTime(1400 + 3600 * boost, t, .05);
       tg.gain.setTargetAtTime(on ? .045 * boost * boost : 0, t, .05);
-      if (on && gasWas && !gas && boost > .35 && Math.abs(S.v) > 6) this.hiss(boost); gasWas = gas;
+      // a hiss when the throttle is let go after being held a while, at most one every 1.5 s (the autopilot flicks the pedal)
+      if (on && gasWas && !gas && held > .5 && t - lastHiss > 1.5 && boost > .35 && Math.abs(S.v) > 6) { this.hiss(boost); lastHiss = t; }
+      held = gas ? held + dt : 0; gasWas = gas;
     },
     hiss(v = 1) {
       if (rec.hiss.length) return shot(rec.hiss[Math.floor(Math.random() * rec.hiss.length)], 2 * v, .9 + Math.random() * .2);

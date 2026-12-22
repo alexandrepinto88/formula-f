@@ -5,6 +5,7 @@
  "sound": "diesel",
  "note": "Tall, soft and heavy: about 160 km/h, little grip without downforce, loses little speed on grass and gravel. Same physics code as the F1, other numbers.",
  "wheelbase": 3.72,
+ "vmax": 44.5,
  "grip": [
   9.5,
   0.0004

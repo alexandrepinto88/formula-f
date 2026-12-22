@@ -16,7 +16,8 @@ const sm = new T.Matrix4();
 // dm: where the vehicle touches the ground (axles and half track); version 1's F1 numbers by default
 export function sit(o, gy, x, z, h, dm = { front: 1.75, rear: -1.72, halfTrack: .8 }) { const f = V(Math.cos(h), 0, -Math.sin(h)), r = V(-f.z, 0, f.x), g = (q, w) => gy(x + f.x * q + r.x * w, z + f.z * q + r.z * w), a = g(dm.front, 0), b = g(dm.rear, 0), c = g(0, dm.halfTrack), d = g(0, -dm.halfTrack), fx = V(f.x, (a - b) / (dm.front - dm.rear), f.z).normalize(), rz = V(r.x, (c - d) / (2 * dm.halfTrack), r.z).normalize(), uy = rz.clone().cross(fx).normalize(); rz.crossVectors(fx, uy); o.position.set(x, (a + b + c + d) / 4, z); o.quaternion.setFromRotationMatrix(sm.makeBasis(fx, uy, rz)); }
 
-export function makePit(trk, M, veh, beside) {
+// drive: the vehicle's wheelbase, steering limit and top speed (vmax caps the scripted run into the lane)
+export function makePit(trk, M, veh, beside, drive = { wheelbase: LB, steerMax: .42, vmax: Infinity }) {
   const { P, Nr, Tg, N, SS, TL, ix, gy, PIT, pu, laneD, pathD, walled, ctr, g } = trk, root = new T.Group(), ps = PIT.sign;
   // pit wall: white with a red top, solid from both sides
   {
@@ -79,7 +80,9 @@ export function makePit(trk, M, veh, beside) {
   // t: seconds since the car stopped; null while waiting
   function crewStep(t, joy, S) {
     const T0 = t === null ? -1 : t, e = (a, b) => sstep(T0, a, b), lift = t === null ? 0 : e(.05, .28) * (1 - e(2, 2.18)), buzz = T0 > .2 && T0 < .55 || T0 > 1.45 && T0 < 1.95;
-    const near = pitG.visible = Math.hypot(S.x - pitG.position.x, S.z - pitG.position.z) < 170; // the crew is many small parts: drawn only when close lamp[0].emissiveIntensity = T0 >= 0 && T0 < 2.2 ? 3 : t === null ? 1.2 : .05; lamp[1].emissiveIntensity = T0 >= 2.2 ? 4 : .05; if (!near) return lift;
+    // the crew is many small parts: drawn only when close
+    const near = pitG.visible = Math.hypot(S.x - pitG.position.x, S.z - pitG.position.z) < 170;
+    lamp[0].emissiveIntensity = T0 >= 0 && T0 < 2.2 ? 3 : t === null ? 1.2 : .05; lamp[1].emissiveIntensity = T0 >= 2.2 ? 4 : .05; if (!near) return lift;
     const out = e(.5, .92), inn = e(.98, 1.44);
     veh.wheels.forEach((w, i) => {
       const h = tyresNew[i].hub, s = Math.sign(h.z), y = lift * veh.dims.lift, o = tyresOld[i], n = tyresNew[i];
@@ -110,7 +113,7 @@ export function makePit(trk, M, veh, beside) {
   function pitMove(S, dt, ev) {
     const p = S.pit, v0 = S.v, ss = sstep;
     if (p.ph === 'in') {
-      const lim = p.u < PIT.l1 ? Math.sqrt(PIT.lim ** 2 + 2 * 30 * (PIT.l1 - p.u)) : PIT.lim; S.v = S.v > lim ? Math.max(lim, S.v - 40 * dt) : Math.min(lim, Math.max(6, S.v) + 9 * dt); S.v = Math.min(S.v, Math.sqrt(2 * 11 * Math.max(0, PIT.box - p.u)) + .05);
+      const lim = p.u < PIT.l1 ? Math.min(drive.vmax, Math.sqrt(PIT.lim ** 2 + 2 * 30 * (PIT.l1 - p.u))) : PIT.lim; S.v = S.v > lim ? Math.max(lim, S.v - 40 * dt) : Math.min(lim, Math.max(6, S.v) + 9 * dt); S.v = Math.min(S.v, Math.sqrt(2 * 11 * Math.max(0, PIT.box - p.u)) + .05);
       if (PIT.box - p.u < .03) { p.u = PIT.box; S.v = 0; p.ph = 'stop'; p.t = 0; ev.party(); }
     } else if (p.ph === 'stop') {
       S.v = 0; const t = p.t; p.t += dt; if (t < .2 && p.t >= .2 || t < 1.45 && p.t >= 1.45) ev.gun(); if (t < 1.45 && p.t >= 1.45) { comp = (comp + 1) % COMP.length; M.comp.color.set(COMP[comp][1]); } if (p.t >= STOP) { p.ph = 'out'; ev.joy(3.5); }
@@ -118,7 +121,7 @@ export function makePit(trk, M, veh, beside) {
     if (S.v > 0) {
       const Dd = u => pathD(u) + p.lat * (1 - ss(u, p.u0, p.u0 + 60)), pt = u => { const c = ctr(PIT.in + u), d = Dd(u) * ps; return [c.x + c.nx * d, c.z + c.nz * d]; }, [ax, az] = pt(p.u - .4), [bx, bz] = pt(p.u + .4);
       let du = S.v * dt / Math.max(.3, Math.hypot(bx - ax, bz - az) / .8); if (p.ph === 'in') du = Math.min(du, PIT.box - p.u); p.u += du; [S.x, S.z] = pt(p.u);
-      const h = Math.atan2(-(bz - az), bx - ax), dh = clamp(wrap(h - S.h), -2.6 * dt, 2.6 * dt); S.h += dh; S.steer = lerp(S.steer, clamp(Math.atan(LB * dh / Math.max(.05, S.v * dt)), -.42, .42), 1 - Math.exp(-10 * dt));
+      const h = Math.atan2(-(bz - az), bx - ax), dh = clamp(wrap(h - S.h), -2.6 * dt, 2.6 * dt); S.h += dh; S.steer = lerp(S.steer, clamp(Math.atan(drive.wheelbase * dh / Math.max(.05, S.v * dt)), -drive.steerMax, drive.steerMax), 1 - Math.exp(-10 * dt));
     } else S.steer = lerp(S.steer, 0, 1 - Math.exp(-6 * dt));
     if (p.ph === 'out' && p.u >= PIT.out) { S.pit = null; S.exitRoad = true; S.inLane = true; ev.done(); }
     return dt ? (S.v - v0) / dt : 0;

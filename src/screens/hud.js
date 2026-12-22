@@ -51,7 +51,7 @@ export function makeHud(world, rules, store, { calm, onExit }) {
   const dc = $('rpm'), dg = dc.getContext('2d'), DR = Math.min(3, Math.max(2, devicePixelRatio)); dc.width = dc.height = 96 * DR;
   const DL = world.vehData.dial, MX = DL.max, TK = MX / 10; // F1: 0 to 15 thousand rpm; truck: 0 to 4
   function dial() {
-    const g = dg, A = v => (.75 + v / MX * 1.5) * Math.PI, hot = S.rpm > DL.red - .1 * TK; g.setTransform(DR, 0, 0, DR, 0, 0); g.clearRect(0, 0, 96, 96); g.lineCap = 'butt';
+    const g = dg, A = v => (.75 + v / MX * 1.5) * Math.PI, hot = S.rpm > DL.red - .1 * MX / 15 /* F1: 11.9, as version 1 */; g.setTransform(DR, 0, 0, DR, 0, 0); g.clearRect(0, 0, 96, 96); g.lineCap = 'butt';
     const arc = (a, b, c, w, R = 42) => { g.beginPath(); g.arc(48, 48, R, A(a), A(b)); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
     arc(0, MX, '#ffffff2e', 7); arc(DL.red, MX, '#ff3b4870', 7); arc(0, Math.min(S.rpm, MX), hot ? '#ff3b48' : '#ffe14d', 7);
     for (let n = 0; n <= 10; n++) { const v = n * TK, c = Math.cos(A(v)), d = Math.sin(A(v)), big = n % 2 === 0; g.beginPath(); g.moveTo(48 + c * (big ? 31 : 34), 48 + d * (big ? 31 : 34)); g.lineTo(48 + c * 37, 48 + d * 37); g.strokeStyle = v >= DL.red ? '#ff8088' : '#fff'; g.lineWidth = big ? 2 : 1.2; g.stroke(); }
