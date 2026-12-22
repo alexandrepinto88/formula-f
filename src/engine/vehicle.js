@@ -183,5 +183,8 @@ export function makeF1(M, lite = false) {
   pilot.userData.keep = true; mergeStatic(body); for (const w of wheels) mergeStatic(w.spin);
   // phones: only the big parts cast a shadow (the shadow pass draws every caster again)
   if (lite) car.traverse(o => { if (o.isMesh) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); o.castShadow = o.castShadow && o.geometry.boundingSphere.radius > .34; } });
-  return { car, body, wheels, pose, state, setPaint, setNum, drawNum, nm, paint: () => paint };
+  // sizes the rest of the game needs (version 1's numbers)
+  const dims = { WR, front: 1.75, rear: -1.72, halfTrack: .8, halfWidth: 1.0, halfLength: 3.2, height: 1.1, bodyY: 0, lift: .11, jack: [4.45, -3.9],
+    cam: { dist: 6.2, look: .7, base: .5, min: 2.6, idle: [6.6, 12], bay: 8.8, onboard: [-.72, 1.45], target: [2, .5] } };
+  return { kind: 'f1', car, body, wheels, pose, state, setPaint, setNum, drawNum, nm, dims, paint: () => paint };
 }

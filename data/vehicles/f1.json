@@ -3,15 +3,64 @@
  "name": "F1",
  "note": "Version 1's car. These numbers set lap times: change them and times stop being comparable with version 1.",
  "wheelbase": 3.47,
- "grip": [20, 0.0045],
+ "grip": [
+  20,
+  0.0045
+ ],
  "steerMax": 0.42,
- "engine": {"maxAcc": 13, "power": 700, "reverse": 20, "offroad": 0.6},
- "brake": [24, 0.003],
+ "engine": {
+  "maxAcc": 13,
+  "power": 700,
+  "reverse": 20,
+  "offroad": 0.6
+ },
+ "brake": [
+  24,
+  0.003
+ ],
  "drag": 0.00103,
  "coast": 3,
- "grassDrag": [1.5, 0.14],
- "gravelDrag": [4, 0.42],
- "mu": {"grass": 0.55, "gravel": 0.4},
- "gears": [0, 16, 27, 38, 49, 60, 71, 82, 999],
- "autopilot": {"gripUse": 0.78, "top": 86, "brake": 22, "exitGripUse": 0.72, "exitTop": 62, "exitBrake": 18}
+ "grassDrag": [
+  1.5,
+  0.14
+ ],
+ "gravelDrag": [
+  4,
+  0.42
+ ],
+ "mu": {
+  "grass": 0.55,
+  "gravel": 0.4
+ },
+ "gears": [
+  0,
+  16,
+  27,
+  38,
+  49,
+  60,
+  71,
+  82,
+  999
+ ],
+ "autopilot": {
+  "gripUse": 0.78,
+  "top": 86,
+  "brake": 22,
+  "exitGripUse": 0.72,
+  "exitTop": 62,
+  "exitBrake": 18
+ },
+ "model": "f1",
+ "sound": "f1",
+ "dial": {
+  "max": 15,
+  "red": 12,
+  "top": 90,
+  "idle": 4,
+  "span": 8.6,
+  "gas": 0.35,
+  "neutral": 4.6,
+  "wobble": 0.25
+ }
 }

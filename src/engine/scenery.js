@@ -239,7 +239,8 @@ export function makeBoards(trk, plan) {
       if (plan[i] < plan[k] + 8 || Math.abs(curv[i]) > .006) continue; // still in the previous corner
       let off = Math.min(WD[q][i] + 3, sd.B[i] - 1.3); if (off < WD[q][i] + 1.8) off = sd.B[i] + 1.6;
       const x = P[i].x + Nr[i].x * sd.nsign * off, z = P[i].z + Nr[i].z * sd.nsign * off, y = gy(x, z), r = Math.atan2(-Tg[i].x, -Tg[i].z);
-      const post = new T.Mesh(new T.BoxGeometry(.14, 2, .14), backM); post.position.set(x, y + 1, z); root.add(post);
+      // the post stops at the board's lower edge and stands behind it, so nothing crosses the number
+      const post = new T.Mesh(new T.BoxGeometry(.14, 1.32, .14), backM); post.position.set(x - Math.sin(r) * .12, y + .66, z - Math.cos(r) * .12); root.add(post);
       const back = new T.Mesh(new T.BoxGeometry(2.3, 1.6, .06), backM); back.position.set(x, y + 2.1, z); back.rotation.y = r; root.add(back);
       const face = new T.PlaneGeometry(2.3, 1.6), uv = face.attributes.uv; for (let v = 0; v < uv.count; v++) uv.setX(v, (n + uv.getX(v)) / DIST.length);
       const f = new T.Mesh(face, faceM); f.position.set(x + Math.sin(r) * .04, y + 2.1, z + Math.cos(r) * .04); f.rotation.y = r; root.add(f);

@@ -10,7 +10,7 @@ import { makeFlag } from './screens/flag.js';
 window.ff = { version: 2 };
 
 // what can be chosen in this stage of the build; the rest shows "em breve"
-const READY = { vehicle: ['f1'], mode: ['treino'], light: ['dia'], weather: ['seco'] };
+const READY = { vehicle: ['f1', 'truck'], mode: ['treino'], light: ['dia'], weather: ['seco'] };
 const DEFAULTS = { vehicle: 'f1', level: 'medio', mode: 'treino', light: 'dia', weather: 'seco', kind: 'valendo', rivals: 21, laps: 3 };
 const settings = {};
 for (const k in DEFAULTS) settings[k] = store.setting(k, DEFAULTS[k]);
@@ -66,6 +66,7 @@ addEventListener('popstate', e => {
   try { tracks = (await (await fetch('data/tracks/index.json')).json()).tracks; }
   catch { $('load').hidden = false; $('load').textContent = 'Não consegui carregar as pistas. Confira a internet e recarregue a página.'; return; }
   const q = new URLSearchParams(location.search), direct = tracks.find(t => t.id === q.get('pista'));
+  if (direct && READY.vehicle.includes(q.get('veiculo'))) settings.vehicle = q.get('veiculo'); // for the checks, not saved
   if (direct) { history.replaceState({ s: 'home' }, '', location.pathname); history.pushState({ s: 'game', t: direct.id }, ''); show('game'); play(direct, q.has('teste')); return; }
   history.replaceState({ s: 'home' }, ''); home();
 })();

@@ -49,12 +49,13 @@ export function makeHud(world, rules, store, { calm, onExit }) {
 
   // rev counter: needle dial with the gear in the middle
   const dc = $('rpm'), dg = dc.getContext('2d'), DR = Math.min(3, Math.max(2, devicePixelRatio)); dc.width = dc.height = 96 * DR;
+  const DL = world.vehData.dial, MX = DL.max, TK = MX / 10; // F1: 0 to 15 thousand rpm; truck: 0 to 4
   function dial() {
-    const g = dg, A = v => (.75 + v / 15 * 1.5) * Math.PI, hot = S.rpm > 11.9; g.setTransform(DR, 0, 0, DR, 0, 0); g.clearRect(0, 0, 96, 96); g.lineCap = 'butt';
+    const g = dg, A = v => (.75 + v / MX * 1.5) * Math.PI, hot = S.rpm > DL.red - .1 * TK; g.setTransform(DR, 0, 0, DR, 0, 0); g.clearRect(0, 0, 96, 96); g.lineCap = 'butt';
     const arc = (a, b, c, w, R = 42) => { g.beginPath(); g.arc(48, 48, R, A(a), A(b)); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
-    arc(0, 15, '#ffffff2e', 7); arc(12, 15, '#ff3b4870', 7); arc(0, S.rpm, hot ? '#ff3b48' : '#ffe14d', 7);
-    for (let v = 0; v <= 15; v += 1.5) { const c = Math.cos(A(v)), d = Math.sin(A(v)), big = v % 3 === 0; g.beginPath(); g.moveTo(48 + c * (big ? 31 : 34), 48 + d * (big ? 31 : 34)); g.lineTo(48 + c * 37, 48 + d * 37); g.strokeStyle = v >= 12 ? '#ff8088' : '#fff'; g.lineWidth = big ? 2 : 1.2; g.stroke(); }
-    g.save(); g.translate(48, 48); g.rotate(A(S.rpm)); g.beginPath(); g.moveTo(40, 0); g.lineTo(17, -2.6); g.lineTo(17, 2.6); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.restore();
+    arc(0, MX, '#ffffff2e', 7); arc(DL.red, MX, '#ff3b4870', 7); arc(0, Math.min(S.rpm, MX), hot ? '#ff3b48' : '#ffe14d', 7);
+    for (let n = 0; n <= 10; n++) { const v = n * TK, c = Math.cos(A(v)), d = Math.sin(A(v)), big = n % 2 === 0; g.beginPath(); g.moveTo(48 + c * (big ? 31 : 34), 48 + d * (big ? 31 : 34)); g.lineTo(48 + c * 37, 48 + d * 37); g.strokeStyle = v >= DL.red ? '#ff8088' : '#fff'; g.lineWidth = big ? 2 : 1.2; g.stroke(); }
+    g.save(); g.translate(48, 48); g.rotate(A(Math.min(S.rpm, MX))); g.beginPath(); g.moveTo(40, 0); g.lineTo(17, -2.6); g.lineTo(17, 2.6); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.restore();
     g.fillStyle = hot ? '#ff3b48' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 900 31px Saira,"Arial Black",Arial,sans-serif'; g.fillText(S.gear, 47, 49);
     g.fillStyle = '#ffffffb8'; g.font = '600 10px Saira,Arial,sans-serif'; g.fillText(S.rpm.toFixed(1).replace('.', ','), 48, 78); g.fillText('mil rpm', 48, 89);
   }

@@ -2,10 +2,12 @@
 // Also the autopilot (the "Médio" line: centre of the road) and the walls and rails.
 import { clamp, lerp, wrap } from '../util.js';
 
-export function makePhysics(trk, veh) {
+export function makePhysics(trk, veh, dims) {
   const { P, Nr, N, SS, ix, curv, at, side, WD, kerb, PIT, pu, laneD, inPit, walled, headOf, latP, CAP } = trk, ps = PIT.sign;
   const LB = veh.wheelbase, [g0, g1] = veh.grip, SM = veh.steerMax, E = veh.engine, [b0, b1] = veh.brake, AP = veh.autopilot;
   const grip = v => g0 + g1 * v * v;
+  // how far the car's centre may go: its side touches the rail or the pit wall (version 1: 0.4 and 1.25 for the F1)
+  const railIn = dims.halfWidth - .6, wallGap = dims.halfWidth + .25, AXL = dims.front;
   // speed the autopilot may carry at each point, braking planned backwards
   const plan = curv.map(c => { const k = Math.max(Math.abs(c), .0005) * 1.04, a = AP.gripUse; return k <= a * g1 + .0022 ? AP.top : Math.min(AP.top, Math.sqrt(a * g0 / (k - a * g1))); });
   for (let i = 2 * N; i > 0; i--) plan[ix(i - 1)] = Math.min(plan[ix(i - 1)], Math.sqrt(plan[ix(i)] ** 2 + 2 * AP.brake * SS));
@@ -30,7 +32,7 @@ export function makePhysics(trk, veh) {
       const pl = S.exitRoad ? planX : plan, vt = Math.min(pl[k], pl[ix(k + 1)]); gas = S.v < vt ? 1 : 0; brk = S.v > vt + 1 ? 1 : 0;
       S.steer += clamp(clamp(Math.atan(2 * LB * Math.sin(er) / D2), -lim, lim) - S.steer, -2.5 * dt, 2.5 * dt);
     } else { const want = turn * lim, r = Math.max(lim, .02) * (turn && Math.sign(turn) !== -Math.sign(S.steer) ? 3.6 : 7) * dt; S.steer += clamp(want - S.steer, -r, r); }
-    const gy = trk.gy, f0x = Math.cos(S.h), f0z = -Math.sin(S.h), yF = gy(S.x + f0x * 1.75, S.z + f0z * 1.75), yB = gy(S.x - f0x * 1.75, S.z - f0z * 1.75), slope = (yF - yB) / 3.5, av = Math.abs(S.v);
+    const gy = trk.gy, f0x = Math.cos(S.h), f0z = -Math.sin(S.h), yF = gy(S.x + f0x * AXL, S.z + f0z * AXL), yB = gy(S.x - f0x * AXL, S.z - f0z * AXL), slope = (yF - yB) / (2 * AXL), av = Math.abs(S.v);
     let acc = 0;
     if (S.pit) { acc = hooks.pitMove(dt); gas = acc > 1 ? 1 : 0; brk = acc < -3 ? 1 : 0; }
     else {
@@ -45,13 +47,13 @@ export function makePhysics(trk, veh) {
     if (!S.pit) {
       const a = at(S.x, S.z), w = walled(a.k) && a.side === PIT.q; if (!walled(a.k)) S.inLane = null; else if (S.inLane === null) S.inLane = a.side === PIT.q && a.d > PIT.wall;
       if (w || walled(a.k) && S.inLane) {
-        const lat = latP(a), over = S.inLane ? PIT.wall + 1.25 - lat : lat - (PIT.wall - 1.25);
+        const lat = latP(a), over = S.inLane ? PIT.wall + wallGap - lat : lat - (PIT.wall - wallGap);
         if (over > 0) { const sg = S.inLane ? 1 : -1, nx = Nr[a.k].x * ps * sg, nz = Nr[a.k].z * ps * sg, m = Math.min(over, (Math.abs(S.v) + 12) * dt); S.x += nx * m; S.z += nz * m; const inc = -(Math.cos(S.h) * nx - Math.sin(S.h) * nz) * Math.sign(S.v); bounce(a, nx, nz, inc, .2); }
       }
     }
     // guard rail
     {
-      const a = at(S.x, S.z), b = side[a.side], over = a.d - (b.B[a.k] - .4);
+      const a = at(S.x, S.z), b = side[a.side], over = a.d - (b.B[a.k] - railIn);
       if (!S.pit && b.has[a.k] && over > 0 && a.d < CAP - 1) {
         const nx = Nr[a.k].x * b.nsign, nz = Nr[a.k].z * b.nsign, inc = (Math.cos(S.h) * nx - Math.sin(S.h) * nz) * Math.sign(S.v);
         const m = Math.min(over, (Math.abs(S.v) + 12) * dt); S.x -= nx * m; S.z -= nz * m;
@@ -62,10 +64,10 @@ export function makePhysics(trk, veh) {
   }
 
   // engine speed and gear for the dial and the sound
-  const GEARS = veh.gears;
+  const GEARS = veh.gears, DL = veh.dial;
   function revs(S, gas, dt) {
-    const a = Math.abs(S.v), i = GEARS.findIndex((g, j) => a < GEARS[j + 1]), lo = i ? GEARS[i] * .72 : 0, hi = i > 6 ? 90 : GEARS[i + 1], r = clamp((a - lo) / (hi - lo), 0, 1);
-    S.gear = S.pit?.ph === 'stop' ? 'N' : S.v < -.1 ? 'R' : i + 1; S.r = r; const want = S.gear === 'N' ? 4.6 + Math.sin(S.t * 9) * .25 : 4 + r * 8.6 + (gas ? .35 : 0); S.rpm = dt ? lerp(S.rpm, want, 1 - Math.exp(-(want < S.rpm ? 16 : 9) * dt)) : want;
+    const a = Math.abs(S.v), i = GEARS.findIndex((g, j) => a < GEARS[j + 1]), lo = i ? GEARS[i] * .72 : 0, hi = i >= GEARS.length - 2 ? DL.top : GEARS[i + 1], r = clamp((a - lo) / (hi - lo), 0, 1);
+    S.gear = S.pit?.ph === 'stop' ? 'N' : S.v < -.1 ? 'R' : i + 1; S.r = r; const want = S.gear === 'N' ? DL.neutral + Math.sin(S.t * 9) * DL.wobble : DL.idle + r * DL.span + (gas ? DL.gas : 0); S.rpm = dt ? lerp(S.rpm, want, 1 - Math.exp(-(want < S.rpm ? 16 : 9) * dt)) : want;
   }
   return { step, revs, plan, planX, grip, LB };
 }

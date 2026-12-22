@@ -19,14 +19,50 @@ function makeAudio(c) {
   return A;
 }
 
-export function makeSound() {
+// Monster Truck engine, synthesised: a low V8 diesel rumble (firing pulses with an uneven lope), a turbo that
+// spools up with the throttle and whistles, a hiss of air when the throttle is released, and a crunch for old cars.
+function makeDiesel(c, out) {
+  const G = (v, to) => { const n = c.createGain(); n.gain.value = v; n.connect(to); return n; }, O = (t, f, to) => { const n = c.createOscillator(); n.type = t; n.frequency.value = f; n.connect(to); n.start(); return n; };
+  const noise = (len, shape) => { const b = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * shape(i / d.length); return b; };
+  const g = G(0, out), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; lp.Q.value = .8; lp.connect(g);
+  const sh = c.createWaveShaper(), k = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; k[i] = Math.tanh(2.4 * x); } sh.curve = k; sh.connect(lp);
+  const lope = G(1, sh); const lfo = O('sine', 12, G(.28, lope.gain));
+  const osc = [[ 'sawtooth', 1, .5], ['square', .5, .32], ['sawtooth', 2.01, .16], ['triangle', .25, .3]].map(([t, m, v]) => [O(t, 50, G(v, lope)), m]);
+  const rumble = c.createBufferSource(); rumble.buffer = noise(2, () => 1); rumble.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 160; bp.Q.value = 1.2; const rg = G(.18, lp); rumble.connect(bp).connect(rg); rumble.start();
+  const tw = c.createBiquadFilter(); tw.type = 'bandpass'; tw.Q.value = 9; tw.frequency.value = 2400; const tg = G(0, out); tw.connect(tg); const turbo = O('sine', 2400, tw), turbo2 = O('sine', 3610, tw);
+  const hissBuf = noise(.9, u => (1 - u) ** 2.2), crunchBuf = noise(.5, u => (1 - u) ** 3);
+  let boost = 0, gasWas = 0;
+  return {
+    set(S, gas, dt, on) {
+      const t = c.currentTime, hz = Math.max(.5, S.rpm) * 66.7; // V8: four firings a turn
+      osc.forEach(([n, m]) => n.frequency.setTargetAtTime(hz * m, t, .05)); lfo.frequency.setTargetAtTime(hz / 4, t, .05);
+      lp.frequency.setTargetAtTime(gas ? 300 + 900 * S.r : 260, t, .08); g.gain.setTargetAtTime(on ? (gas ? .3 : .19) : 0, t, .06);
+      boost += ((gas ? .25 + .75 * S.r : 0) - boost) * (1 - Math.exp(-(gas ? 1.6 : 3.5) * dt));
+      turbo.frequency.setTargetAtTime(1400 + 3600 * boost, t, .05); turbo2.frequency.setTargetAtTime((1400 + 3600 * boost) * 1.505, t, .05); tw.frequency.setTargetAtTime(1400 + 3600 * boost, t, .05);
+      tg.gain.setTargetAtTime(on ? .045 * boost * boost : 0, t, .05);
+      if (on && gasWas && !gas && boost > .35 && Math.abs(S.v) > 6) this.hiss(boost); gasWas = gas;
+    },
+    hiss(v = 1) { const n = c.createBufferSource(), f = c.createBiquadFilter(), q = G(.28 * v, out); n.buffer = hissBuf; f.type = 'bandpass'; f.frequency.value = 3800; f.Q.value = .7; n.connect(f).connect(q); n.start(); },
+    crunch(sp) { // a dull thump, bent metal ringing, glass and plastic cracking
+      const t = c.currentTime, v = Math.min(1, .45 + sp * .03);
+      const env = (at, peak, len) => { const e = c.createGain(); e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(peak, at + .005); e.gain.exponentialRampToValueAtTime(.0008, at + len); e.connect(out); return e; };
+      const n = c.createBufferSource(), f = c.createBiquadFilter(); n.buffer = crunchBuf; f.type = 'lowpass'; f.frequency.value = 1700; n.connect(f).connect(env(t, .55 * v, .45)); n.start(t);
+      const th = c.createOscillator(); th.frequency.setValueAtTime(85, t); th.frequency.exponentialRampToValueAtTime(36, t + .3); th.connect(env(t, .6 * v, .35)); th.start(t); th.stop(t + .4);
+      for (const [fr, d] of [[310, .3], [523, .22], [790, .16], [1180, .12]]) { const o = c.createOscillator(), at = t + Math.random() * .05; o.type = 'triangle'; o.frequency.value = fr * (.95 + Math.random() * .1); o.connect(env(at, .08 * v, d)); o.start(at); o.stop(at + d + .05); }
+      for (let i = 0; i < 6; i++) { const b = c.createBufferSource(), hp = c.createBiquadFilter(), at = t + .03 + Math.random() * .3; hp.type = 'highpass'; hp.frequency.value = 2200; b.buffer = crunchBuf; b.connect(hp).connect(env(at, .22 * v, .05)); b.start(at, Math.random() * .3, .05); }
+    },
+  };
+}
+
+// kind: 'f1' (version 1's engine) or 'diesel' (Monster Truck)
+export function makeSound(kind = 'f1') {
   let au = null;
   const ears = { eng: false, fan: false };
   const api = {
     ears,
     get au() { return au; },
     toggle(k) {
-      if (!au) try { const a = au = makeAudio(new (window.AudioContext || window.webkitAudioContext)()); fetch('audio/torcida.mp3').then(r => r.arrayBuffer()).then(b => a.c.state === 'closed' ? null : a.c.decodeAudioData(b)).then(buf => { if (buf && a.c.state !== 'closed') a.load(buf); }).catch(() => { }); } catch { return false; }
+      if (!au) try { const a = au = makeAudio(new (window.AudioContext || window.webkitAudioContext)()); if (kind === 'diesel') a.diesel = makeDiesel(a.c, a.out); fetch('audio/torcida.mp3').then(r => r.arrayBuffer()).then(b => a.c.state === 'closed' ? null : a.c.decodeAudioData(b)).then(buf => { if (buf && a.c.state !== 'closed') a.load(buf); }).catch(() => { }); } catch { return false; }
       ears[k] = !ears[k]; au.c.resume(); return ears[k];
     },
     // n: how close the nearest stand is (0..1); p: its position; cam: the camera
@@ -38,7 +74,12 @@ export function makeSound() {
     },
     party() { if (ears.fan && au && au.near > .1) { au.joy = 1; au.burst(1.3); } },
     thud(sp) { if (!au || !ears.eng) return; const n = au.c.createBufferSource(), g = au.c.createGain(), f = au.c.createBiquadFilter(); n.buffer = au.nb; f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = Math.min(.7, .15 + sp * .02); n.connect(f).connect(g).connect(au.out); n.start(); },
-    engine(S, gas) { if (!au) return; const hz = 90 + S.r * 330, t = au.c.currentTime; au.o.forEach(([n, m]) => n.frequency.setTargetAtTime(hz * m, t, .035)); au.f.frequency.setTargetAtTime(gas ? 2600 : 1000, t, .08); au.g.gain.setTargetAtTime(ears.eng ? (gas ? .21 : .12) : 0, t, .05); },
+    engine(S, gas, dt = 0) {
+      if (!au) return; const t = au.c.currentTime;
+      if (au.diesel) { au.g.gain.setTargetAtTime(0, t, .05); au.diesel.set(S, gas, dt, ears.eng); return; }
+      const hz = 90 + S.r * 330; au.o.forEach(([n, m]) => n.frequency.setTargetAtTime(hz * m, t, .035)); au.f.frequency.setTargetAtTime(gas ? 2600 : 1000, t, .08); au.g.gain.setTargetAtTime(ears.eng ? (gas ? .21 : .12) : 0, t, .05);
+    },
+    crunch(sp) { if (au?.diesel && ears.eng) au.diesel.crunch(sp); },
     gun() {
       if (!au || !ears.eng) return;
       for (let i = 0; i < 2; i++) { const c = au.c, t = c.currentTime + i * .05, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(150 + i * 30, t); o.frequency.linearRampToValueAtTime(520 + i * 60, t + .12); o.frequency.setValueAtTime(500 + i * 60, t + .3); o.frequency.linearRampToValueAtTime(190, t + .42); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .8; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + .03); g.gain.setValueAtTime(.3, t + .32); g.gain.linearRampToValueAtTime(0, t + .44); o.connect(f).connect(g).connect(au.out); o.start(t); o.stop(t + .5); }

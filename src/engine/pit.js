@@ -13,7 +13,8 @@ export const STOP = 2.4;
 
 // place something on the ground: axes from the slope under it
 const sm = new T.Matrix4();
-export function sit(o, gy, x, z, h) { const f = V(Math.cos(h), 0, -Math.sin(h)), r = V(-f.z, 0, f.x), g = (q, w) => gy(x + f.x * q + r.x * w, z + f.z * q + r.z * w), a = g(1.75, 0), b = g(-1.72, 0), c = g(0, .8), d = g(0, -.8), fx = V(f.x, (a - b) / 3.47, f.z).normalize(), rz = V(r.x, (c - d) / 1.6, r.z).normalize(), uy = rz.clone().cross(fx).normalize(); rz.crossVectors(fx, uy); o.position.set(x, (a + b + c + d) / 4, z); o.quaternion.setFromRotationMatrix(sm.makeBasis(fx, uy, rz)); }
+// dm: where the vehicle touches the ground (axles and half track); version 1's F1 numbers by default
+export function sit(o, gy, x, z, h, dm = { front: 1.75, rear: -1.72, halfTrack: .8 }) { const f = V(Math.cos(h), 0, -Math.sin(h)), r = V(-f.z, 0, f.x), g = (q, w) => gy(x + f.x * q + r.x * w, z + f.z * q + r.z * w), a = g(dm.front, 0), b = g(dm.rear, 0), c = g(0, dm.halfTrack), d = g(0, -dm.halfTrack), fx = V(f.x, (a - b) / (dm.front - dm.rear), f.z).normalize(), rz = V(r.x, (c - d) / (2 * dm.halfTrack), r.z).normalize(), uy = rz.clone().cross(fx).normalize(); rz.crossVectors(fx, uy); o.position.set(x, (a + b + c + d) / 4, z); o.quaternion.setFromRotationMatrix(sm.makeBasis(fx, uy, rz)); }
 
 export function makePit(trk, M, veh, beside) {
   const { P, Nr, Tg, N, SS, TL, ix, gy, PIT, pu, laneD, pathD, walled, ctr, g } = trk, root = new T.Group(), ps = PIT.sign;
@@ -62,8 +63,10 @@ export function makePit(trk, M, veh, beside) {
       if (tool === 'jack') { cap(.03, 1.15, M.metal, [.78, -.5, 0], a, 0, .95); mesh(new T.BoxGeometry(.5, .1, .42), M.red, [1.3, -.98, 0], a); for (const s of [-1, 1]) { const w = mesh(new T.CylinderGeometry(.1, .1, .06, 16), M.tyre, [1.12, -1.08, .24 * s], a); w.rotation.x = Math.PI / 2; } }
       gg.add(bake(b), a.arms = bake(a)); a.arms.position.copy(a.position); gg.position.set(x, 0, z); gg.rotation.y = face; pitG.add(gg); const c = { job, g: gg, arms: a.arms, x, z, face, low }; crew.push(c); return c;
     };
-    veh.wheels.forEach((w, i) => { const { x, z } = w.steer.position, s = Math.sign(z), f = s > 0 ? Math.PI / 2 : -Math.PI / 2; Object.assign(man('gun', x, s * 2.02, f, 'gun'), { i, s }); Object.assign(man('off', x + .78, s * 2.55, f), { i, s }); Object.assign(man('on', x - .78, s * 2.55, f), { i, s }); });
-    man('front', 4.45, 0, Math.PI, 'jack'); man('rear', -3.9, 2.5 * gz, 0, 'jack'); man('look', 1.2, 3.3 * gz, Math.PI / 2 * gz); man('look', -1.1, 3.3 * gz, Math.PI / 2 * gz);
+    // crew stand clear of the tyres: version 1's spacing for the F1, wider for big tyres
+    const half = veh.dims.tyreHalf || .2;
+    veh.wheels.forEach((w, i) => { const { x, z } = w.steer.position, s = Math.sign(z), f = s > 0 ? Math.PI / 2 : -Math.PI / 2, gz2 = Math.max(2.02, Math.abs(z) + half + .55); Object.assign(man('gun', x, s * gz2, f, 'gun'), { i, s }); Object.assign(man('off', x + .78, s * Math.max(2.55, gz2 + .53), f), { i, s }); Object.assign(man('on', x - .78, s * Math.max(2.55, gz2 + .53), f), { i, s }); });
+    man('front', veh.dims.jack[0], 0, Math.PI, 'jack'); man('rear', veh.dims.jack[1], 2.5 * gz, 0, 'jack'); man('look', 1.2, 3.3 * gz, Math.PI / 2 * gz); man('look', -1.1, 3.3 * gz, Math.PI / 2 * gz);
     // number board, light arm
     const bd = mesh(new T.PlaneGeometry(1.5, 1.5), veh.nm, [0, 4.55, 3.62 * gz], pitG, false); if (gz > 0) bd.rotation.y = Math.PI;
     mesh(new T.BoxGeometry(6.4, 1.7, .12), M.paint, [0, 4.55, 3.7 * gz], pitG);
@@ -72,17 +75,17 @@ export function makePit(trk, M, veh, beside) {
   }
   const lamp = [['#ff1626', 2.9], ['#19ff5a', 2.5]].map(([c, y]) => { const m = std(c, { emissive: c, emissiveIntensity: 0 }); mesh(new T.SphereGeometry(.12, 16, 12), m, [4.81, y, 0], pitG, false); return m; });
 
-  let comp = 0;
+  let comp = 0; const OUT = Math.max(1.2, (veh.dims.tyreHalf || 0) * 2 + .7); // how far a tyre is pulled out
   // t: seconds since the car stopped; null while waiting
   function crewStep(t, joy, S) {
     const T0 = t === null ? -1 : t, e = (a, b) => sstep(T0, a, b), lift = t === null ? 0 : e(.05, .28) * (1 - e(2, 2.18)), buzz = T0 > .2 && T0 < .55 || T0 > 1.45 && T0 < 1.95;
     const near = pitG.visible = Math.hypot(S.x - pitG.position.x, S.z - pitG.position.z) < 170; // the crew is many small parts: drawn only when close lamp[0].emissiveIntensity = T0 >= 0 && T0 < 2.2 ? 3 : t === null ? 1.2 : .05; lamp[1].emissiveIntensity = T0 >= 2.2 ? 4 : .05; if (!near) return lift;
     const out = e(.5, .92), inn = e(.98, 1.44);
     veh.wheels.forEach((w, i) => {
-      const h = tyresNew[i].hub, s = Math.sign(h.z), y = lift * .11, o = tyresOld[i], n = tyresNew[i];
+      const h = tyresNew[i].hub, s = Math.sign(h.z), y = lift * veh.dims.lift, o = tyresOld[i], n = tyresNew[i];
       o.visible = T0 >= .5; n.visible = T0 < 1.45; w.spin.visible = !(t !== null && T0 >= .5 && T0 < 1.45);
-      o.position.set(h.x + .78 * out, h.y + y * (1 - out) + Math.sin(out * Math.PI) * .12 + .2 * out, h.z + s * (1.2 * sstep(out, 0, .7)));
-      n.position.set(h.x - .78 * (1 - inn), h.y + y * inn + .2 * (1 - inn), h.z + s * 1.2 * (1 - sstep(inn, .3, 1)));
+      o.position.set(h.x + .78 * out, h.y + y * (1 - out) + Math.sin(out * Math.PI) * .12 + .2 * out, h.z + s * (OUT * sstep(out, 0, .7)));
+      n.position.set(h.x - .78 * (1 - inn), h.y + y * inn + .2 * (1 - inn), h.z + s * OUT * (1 - sstep(inn, .3, 1)));
     });
     for (const c of crew) {
       let x = c.x, z = c.z, arm = -.12, y = 0;

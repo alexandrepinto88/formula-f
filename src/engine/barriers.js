@@ -52,11 +52,13 @@ export function makeBarriers(trk, rnd) {
   // tyre walls far away are tiny on screen: hide whole chunks beyond FAR metres (checked a few times a second)
   let farT = 0; const FAR = 360;
   const cull = (x, z) => { for (const m of chunkList) { const c = m.boundingSphere.center; m.visible = (c.x - x) ** 2 + (c.z - z) ** 2 < (FAR + m.boundingSphere.radius) ** 2; } };
-  function step(dt, S, carY, hit, puff) {
+  // S: car state; carY: car height; hit(speed): bump sound; puff: dust; dm: the vehicle's size (version 1's F1 by default)
+  function step(dt, S, carY, hit, puff, dm = { halfLength: 3.2, halfWidth: 1, height: 1.1 }) {
+    const KL = dm.halfLength, KW = dm.halfWidth + .55, BL = dm.halfLength - .1, BW = dm.halfWidth + .5, BH = dm.height;
     if ((farT -= dt) <= 0) { farT = .25; cull(S.x, S.z); }
     const cf = Math.cos(S.h), sf = -Math.sin(S.h), vx = cf * S.v, vz = sf * S.v, sp = Math.abs(S.v); let hits = 0;
     const local = (x, z) => { const dx = x - S.x, dz = z - S.z; return [dx * cf + dz * sf, -dx * sf + dz * cf]; };
-    around(S.x, S.z, s => { if (s.on) return; const [a, b] = local(s.x, s.z); if (Math.abs(a) < 3.2 + sp * .02 && Math.abs(b) < 1.55 + Math.min(2.6, sp * .055) && sp > .6) { const o = Math.sign(b) * Math.min(5, sp * .25); knock(s, vx - sf * o, vz + cf * o, .75); hits++; } });
+    around(S.x, S.z, s => { if (s.on) return; const [a, b] = local(s.x, s.z); if (Math.abs(a) < KL + sp * .02 && Math.abs(b) < KW + Math.min(2.6, sp * .055) && sp > .6) { const o = Math.sign(b) * Math.min(5, sp * .25); knock(s, vx - sf * o, vz + cf * o, .75); hits++; } });
     if (hits) { S.v *= Math.max(.5, 1 - .08 * hits); hit(sp); for (let i = 0; i < 6; i++) puff(S.x + cf * 2.4 + (rnd() - .5) * 2, S.z + sf * 2.4 + (rnd() - .5) * 2, '#b9b4aa'); }
     if (!live.size && !done.length) return;
     const all = []; for (const s of live) if (s.t < 12) all.push(...s.tyres);
@@ -68,8 +70,8 @@ export function makeBarriers(trk, rnd) {
         const w = t.w.length(); if (w > .01) { qa.setFromAxisAngle(ax.copy(t.w).multiplyScalar(1 / w), w * dt); t.q.premultiply(qa).normalize(); }
         ax.set(0, 1, 0).applyQuaternion(t.q); const lift = Math.abs(ax.y) * TH / 2 + Math.sqrt(Math.max(0, 1 - ax.y * ax.y)) * TR, g = gy(t.p.x, t.p.z) + lift;
         if (t.p.y < g) { t.p.y = g; if (t.v.y < 0) t.v.y *= -.35; const f = Math.exp(-1.8 * dt); t.v.x *= f; t.v.z *= f; t.w.multiplyScalar(Math.exp(-3 * dt)); tq.setFromUnitVectors(ax, V(0, Math.sign(ax.y) || 1, 0)).multiply(t.q); t.q.slerp(tq, 1 - Math.exp(-4 * dt)); }
-        const [a, b] = local(t.p.x, t.p.z); if (Math.abs(a) < 3.1 && Math.abs(b) < 1.5 && t.p.y < carY + 1.1) {
-          if (3.1 - Math.abs(a) < 1.5 - Math.abs(b)) { const e = (3.1 - Math.abs(a)) * Math.sign(a); t.p.x += cf * e; t.p.z += sf * e; } else { const e = (1.5 - Math.abs(b)) * Math.sign(b); t.p.x -= sf * e; t.p.z += cf * e; }
+        const [a, b] = local(t.p.x, t.p.z); if (Math.abs(a) < BL && Math.abs(b) < BW && t.p.y < carY + BH) {
+          if (BL - Math.abs(a) < BW - Math.abs(b)) { const e = (BL - Math.abs(a)) * Math.sign(a); t.p.x += cf * e; t.p.z += sf * e; } else { const e = (BW - Math.abs(b)) * Math.sign(b); t.p.x -= sf * e; t.p.z += cf * e; }
           if (sp > 1.5 && (t.v.x * cf + t.v.z * sf) * Math.sign(S.v) < sp * .8) { t.v.x = vx * .95 + (rnd() - .5) * 3; t.v.z = vz * .95 + (rnd() - .5) * 3; t.v.y = Math.max(t.v.y, sp * .06); }
         }
         const ts = Math.hypot(t.v.x, t.v.z); if (ts > 5) around(t.p.x, t.p.z, o => { if (!o.on && (o.x - t.p.x) ** 2 + (o.z - t.p.z) ** 2 < 1.2 && t.p.y < o.y + 1.3) { knock(o, t.v.x, t.v.z, .45); t.v.x *= .45; t.v.z *= .45; } });
