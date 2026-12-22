@@ -19,9 +19,12 @@ function makeAudio(c) {
   return A;
 }
 
-// Monster Truck engine, synthesised: a low V8 diesel rumble (firing pulses with an uneven lope), a turbo that
-// spools up with the throttle and whistles, a hiss of air when the throttle is released, and a crunch for old cars.
-function makeDiesel(c, out) {
+// Monster Truck sound. The engine is synthesised: a low V8 diesel rumble (firing pulses with an uneven lope) and a
+// turbo that spools up with the throttle and whistles. The only free engine recordings found were small two-cylinder
+// tractors, so the recorded engine (a tractor loop, CC BY 4.0, see README) is only used with ?motor=gravado, for the
+// owner to compare. Air hiss on lift-off and the crunch of old cars are recordings (CC0), with a synthesised thump.
+const load = (c, url) => fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && c.state !== 'closed' ? c.decodeAudioData(b) : null).catch(() => null);
+function makeDiesel(c, out, recorded) {
   const G = (v, to) => { const n = c.createGain(); n.gain.value = v; n.connect(to); return n; }, O = (t, f, to) => { const n = c.createOscillator(); n.type = t; n.frequency.value = f; n.connect(to); n.start(); return n; };
   const noise = (len, shape) => { const b = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * shape(i / d.length); return b; };
   const g = G(0, out), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; lp.Q.value = .8; lp.connect(g);
@@ -31,23 +34,42 @@ function makeDiesel(c, out) {
   const rumble = c.createBufferSource(); rumble.buffer = noise(2, () => 1); rumble.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 160; bp.Q.value = 1.2; const rg = G(.18, lp); rumble.connect(bp).connect(rg); rumble.start();
   const tw = c.createBiquadFilter(); tw.type = 'bandpass'; tw.Q.value = 9; tw.frequency.value = 2400; const tg = G(0, out); tw.connect(tg); const turbo = O('sine', 2400, tw), turbo2 = O('sine', 3610, tw);
   const hissBuf = noise(.9, u => (1 - u) ** 2.2), crunchBuf = noise(.5, u => (1 - u) ** 3);
+  // recordings: loaded in the background; until they arrive (or if they fail) the synthesised versions play
+  const rec = { hiss: [], crash: null, metal: null, glass: null, engine: null };
+  Promise.all(['truck-hiss-1', 'truck-hiss-2'].map(n => load(c, `audio/${n}.mp3`))).then(b => { rec.hiss = b.filter(Boolean); });
+  for (const n of ['crash', 'metal', 'glass']) load(c, `audio/truck-${n}.mp3`).then(b => { rec[n] = b; });
+  // recorded engine: one seamless 3.3 s loop, sped up with the revs, opening up with the throttle
+  const eg = G(0, out), elp = c.createBiquadFilter(); elp.type = 'lowpass'; elp.frequency.value = 1400; elp.connect(eg);
+  if (recorded) load(c, 'audio/truck-engine-tractor.wav').then(b => { if (!b || c.state === 'closed') return; const n = c.createBufferSource(); n.buffer = b; n.loop = true; n.connect(elp); n.start(); rec.engine = n; });
+  const shot = (buf, v, rate = 1, at = c.currentTime) => { const n = c.createBufferSource(); n.buffer = buf; n.playbackRate.value = rate; n.connect(G(v, out)); n.start(at); };
   let boost = 0, gasWas = 0;
   return {
+    rec, // for the checks: which recordings arrived
     set(S, gas, dt, on) {
       const t = c.currentTime, hz = Math.max(.5, S.rpm) * 66.7; // V8: four firings a turn
       osc.forEach(([n, m]) => n.frequency.setTargetAtTime(hz * m, t, .05)); lfo.frequency.setTargetAtTime(hz / 4, t, .05);
-      lp.frequency.setTargetAtTime(gas ? 300 + 900 * S.r : 260, t, .08); g.gain.setTargetAtTime(on ? (gas ? .3 : .19) : 0, t, .06);
+      lp.frequency.setTargetAtTime(gas ? 300 + 900 * S.r : 260, t, .08);
+      const mix = rec.engine ? .45 : 1; g.gain.setTargetAtTime(on ? (gas ? .3 : .19) * mix : 0, t, .06); // with the recording, the synth only adds the low end
+      if (rec.engine) { const u = clamp(S.r, 0, 1) /* how far up the revs are in this gear */; rec.engine.playbackRate.setTargetAtTime(.78 + .95 * u, t, .05); elp.frequency.setTargetAtTime(gas ? 1400 + 3200 * u : 1100, t, .08); eg.gain.setTargetAtTime(on ? (gas ? .55 : .38) : 0, t, .06); }
       boost += ((gas ? .25 + .75 * S.r : 0) - boost) * (1 - Math.exp(-(gas ? 1.6 : 3.5) * dt));
       turbo.frequency.setTargetAtTime(1400 + 3600 * boost, t, .05); turbo2.frequency.setTargetAtTime((1400 + 3600 * boost) * 1.505, t, .05); tw.frequency.setTargetAtTime(1400 + 3600 * boost, t, .05);
       tg.gain.setTargetAtTime(on ? .045 * boost * boost : 0, t, .05);
       if (on && gasWas && !gas && boost > .35 && Math.abs(S.v) > 6) this.hiss(boost); gasWas = gas;
     },
-    hiss(v = 1) { const n = c.createBufferSource(), f = c.createBiquadFilter(), q = G(.28 * v, out); n.buffer = hissBuf; f.type = 'bandpass'; f.frequency.value = 3800; f.Q.value = .7; n.connect(f).connect(q); n.start(); },
+    hiss(v = 1) {
+      if (rec.hiss.length) return shot(rec.hiss[Math.floor(Math.random() * rec.hiss.length)], 2 * v, .9 + Math.random() * .2);
+      const n = c.createBufferSource(), f = c.createBiquadFilter(), q = G(.28 * v, out); n.buffer = hissBuf; f.type = 'bandpass'; f.frequency.value = 3800; f.Q.value = .7; n.connect(f).connect(q); n.start();
+    },
     crunch(sp) { // a dull thump, bent metal ringing, glass and plastic cracking
       const t = c.currentTime, v = Math.min(1, .45 + sp * .03);
       const env = (at, peak, len) => { const e = c.createGain(); e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(peak, at + .005); e.gain.exponentialRampToValueAtTime(.0008, at + len); e.connect(out); return e; };
       const n = c.createBufferSource(), f = c.createBiquadFilter(); n.buffer = crunchBuf; f.type = 'lowpass'; f.frequency.value = 1700; n.connect(f).connect(env(t, .55 * v, .45)); n.start(t);
       const th = c.createOscillator(); th.frequency.setValueAtTime(85, t); th.frequency.exponentialRampToValueAtTime(36, t + .3); th.connect(env(t, .6 * v, .35)); th.start(t); th.stop(t + .4);
+      if (rec.crash && rec.metal) { // recorded: a crash, bent metal, a little glass; a slightly different pitch each time
+        const r = () => .85 + Math.random() * .25;
+        shot(rec.crash, 1.2 * v, r()); shot(rec.metal, .8 * v, r() * .8, t + .02); if (rec.glass) shot(rec.glass, .5 * v, r(), t + .06 + Math.random() * .08);
+        return;
+      }
       for (const [fr, d] of [[310, .3], [523, .22], [790, .16], [1180, .12]]) { const o = c.createOscillator(), at = t + Math.random() * .05; o.type = 'triangle'; o.frequency.value = fr * (.95 + Math.random() * .1); o.connect(env(at, .08 * v, d)); o.start(at); o.stop(at + d + .05); }
       for (let i = 0; i < 6; i++) { const b = c.createBufferSource(), hp = c.createBiquadFilter(), at = t + .03 + Math.random() * .3; hp.type = 'highpass'; hp.frequency.value = 2200; b.buffer = crunchBuf; b.connect(hp).connect(env(at, .22 * v, .05)); b.start(at, Math.random() * .3, .05); }
     },
@@ -55,14 +77,15 @@ function makeDiesel(c, out) {
 }
 
 // kind: 'f1' (version 1's engine) or 'diesel' (Monster Truck)
-export function makeSound(kind = 'f1') {
+// opts.recorded: Monster Truck with the recorded (tractor) engine, for comparison
+export function makeSound(kind = 'f1', opts = {}) {
   let au = null;
   const ears = { eng: false, fan: false };
   const api = {
     ears,
     get au() { return au; },
     toggle(k) {
-      if (!au) try { const a = au = makeAudio(new (window.AudioContext || window.webkitAudioContext)()); if (kind === 'diesel') a.diesel = makeDiesel(a.c, a.out); fetch('audio/torcida.mp3').then(r => r.arrayBuffer()).then(b => a.c.state === 'closed' ? null : a.c.decodeAudioData(b)).then(buf => { if (buf && a.c.state !== 'closed') a.load(buf); }).catch(() => { }); } catch { return false; }
+      if (!au) try { const a = au = makeAudio(new (window.AudioContext || window.webkitAudioContext)()); if (kind === 'diesel') a.diesel = makeDiesel(a.c, a.out, !!opts.recorded); fetch('audio/torcida.mp3').then(r => r.arrayBuffer()).then(b => a.c.state === 'closed' ? null : a.c.decodeAudioData(b)).then(buf => { if (buf && a.c.state !== 'closed') a.load(buf); }).catch(() => { }); } catch { return false; }
       ears[k] = !ears[k]; au.c.resume(); return ears[k];
     },
     // n: how close the nearest stand is (0..1); p: its position; cam: the camera

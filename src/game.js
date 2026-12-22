@@ -9,12 +9,12 @@ import { makeHud } from './screens/hud.js';
 const cache = new Map();
 const getJSON = url => { if (!cache.has(url)) cache.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }).catch(e => { cache.delete(url); throw e; })); return cache.get(url); };
 
-export async function startGame({ track, settings, store, onExit, test = false }) {
+export async function startGame({ track, settings, store, onExit, test = false, soundOpts = {} }) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const [trackData, vehData] = await Promise.all([getJSON('data/tracks/' + track.file), getJSON(`data/vehicles/${settings.vehicle}.json`)]);
   if (!trackData.game) throw Object.assign(new Error('track not baked'), { notReady: true });
   $('game').hidden = false;
-  const world = makeWorld({ canvas: $('c'), trackData, vehData, calm });
+  const world = makeWorld({ canvas: $('c'), trackData, vehData, calm, soundOpts });
   const key = `${settings.vehicle}.${track.id}.${settings.weather}`;
   const ghostProxy = { get holo() { return world.ghostMesh()?.holo || { visible: false }; }, show: (...a) => world.ghostMesh()?.show(...a) };
   const rules = makePractice({ trk: world.trk, S: world.S, key, store, say: m => rules.say?.(m), party: () => world.sound.party(), ghostMesh: ghostProxy, calm });

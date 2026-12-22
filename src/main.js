@@ -11,6 +11,8 @@ window.ff = { version: 2 };
 
 // what can be chosen in this stage of the build; the rest shows "em breve"
 const READY = { vehicle: ['f1', 'truck'], mode: ['treino'], light: ['dia'], weather: ['seco'] };
+// ?motor=gravado: the Monster Truck plays the recorded (tractor) engine, so the owner can compare it; not saved
+const SOUND = { recorded: new URLSearchParams(location.search).get('motor') === 'gravado' };
 const DEFAULTS = { vehicle: 'f1', level: 'medio', mode: 'treino', light: 'dia', weather: 'seco', kind: 'valendo', rivals: 21, laps: 3 };
 const settings = {};
 for (const k in DEFAULTS) settings[k] = store.setting(k, DEFAULTS[k]);
@@ -39,7 +41,7 @@ async function play(t, test = false) {
   if (busy) return; busy = true;
   const load = $('load'); load.hidden = false; load.textContent = 'Aquecendo os pneus…';
   try {
-    const g = await startGame({ track: t, settings: { ...settings }, store, test, onExit: () => { if (history.state?.s === 'game') history.back(); else { leave(); home(); } } });
+    const g = await startGame({ track: t, settings: { ...settings }, store, test, soundOpts: SOUND, onExit: () => { if (history.state?.s === 'game') history.back(); else { leave(); home(); } } });
     // the back button was pressed while it loaded: drop it
     if (history.state?.s !== 'game') { g.dispose(); load.hidden = true; return; }
     game = g; show('game'); load.hidden = true; $('c').focus({ preventScroll: true });

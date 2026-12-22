@@ -11,6 +11,10 @@ A primeira versão, só com Interlagos, continua em https://alexandrepinto88.git
 - Traçado e largura das pistas: [TUMFTM/racetrack-database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). Mônaco: [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT)
 - Relevo, linha de corrida e numeração das curvas: [TracingInsights/2025](https://github.com/TracingInsights/2025) (Apache-2.0)
 - Som da torcida: ["Crowd Cheer", de FoolBoyMedia](https://freesound.org/s/397434) (CC0)
+- Sons do Monster Truck (convertidos para MP3 e com o silêncio cortado):
+  - ar soltando: ["Steam release sounds", de bart](https://opengameart.org/content/steam-release-sounds) (CC0)
+  - carro velho amassado: ["Crash Collision", de qubodup](https://opengameart.org/content/crash-collision), ["27 Metal Audio Samples", de Black Lodge Games](https://opengameart.org/content/27-metal-audio-samples-sfx) e ["75 CC0 breaking / falling / hit sfx", de rubberduck](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) (CC0)
+  - motor gravado, só para comparar (`?motor=gravado`): [trator a diesel gravado por Monika Widzicka, projeto Work With Sounds / Museu de Engenharia Municipal de Cracóvia](https://commons.wikimedia.org/wiki/File:WWS_TractorUrsusC342engine.ogg), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); recortado em um trecho de 3,3 s que se repete sem emenda
 - 3D: [three.js](https://threejs.org) (MIT), cópia em `vendor/three`
 - Fonte: [Saira](https://github.com/Omnibus-Type/Saira) (SIL Open Font License 1.1), cópia em `vendor/fonts`
 

@@ -22,18 +22,31 @@ export function makeTruck(M, lite = false) {
   const arch = (cx, from, to, pts) => { for (let k = 0; k <= 14; k++) { const a = lerp(from, to, k / 14); pts.push([cx + Math.cos(a) * 1.07, .86 + Math.sin(a) * 1.07]); } };
   const yb = 1.62, a0 = Math.asin((yb - .86) / 1.07), side = [[-2.95, yb]];
   arch(-AX, Math.PI - a0, a0, side); arch(AX, Math.PI - a0, a0, side);
-  side.push([2.96, yb], [3.02, 2.3], [2.85, 2.5], [1.15, 2.6], [.5, 3.42], [-.95, 3.42], [-1.02, 2.55], [-2.95, 2.5]);
+  // the shell stops at the belt line under the cab; the cab above is built open, so the driver can be seen
+  side.push([2.96, yb], [3.02, 2.3], [2.85, 2.5], [1.15, 2.6], [-1.02, 2.62], [-1.02, 2.55], [-2.95, 2.5]);
   const sh = new T.Shape(side.map(p => new T.Vector2(...p)));
   const shellG = new T.ExtrudeGeometry(sh, { depth: 2.3, bevelEnabled: true, bevelSize: .07, bevelThickness: .07, bevelSegments: 2, curveSegments: 4 }); shellG.translate(0, 0, -1.15);
   add(shellG, M.paint, [0, 0, 0]);
   // a white band along each side, and the bed's tailgate edge
   for (const s of [-1, 1]) { const b = add(new T.BoxGeometry(5.4, .16, .02), M.accent, [0, 2.12, s * 1.235]); b.castShadow = false; }
   add(new T.BoxGeometry(.06, .12, 2.36), M.accent, [-2.99, 2.42, 0], body, false);
-  // windows: windscreen, rear window and the side windows (dark glass just outside the shell)
-  const wsc = add(new T.PlaneGeometry(2.05, .98), glass, [.86, 3.03, 0], body, false); wsc.rotation.set(0, Math.PI / 2, 0); wsc.rotateX(-.67);
-  const rw = add(new T.PlaneGeometry(1.9, .55), glass, [-1.1, 3.02, 0], body, false); rw.rotation.y = -Math.PI / 2;
-  const sideWin = new T.ShapeGeometry(new T.Shape([[-.82, 2.72], [1.0, 2.72], [.56, 3.3], [-.82, 3.3]].map(p => new T.Vector2(...p))));
-  for (const s of [-1, 1]) add(sideWin, glass, [0, 0, s * 1.23], body, false);
+  // cab: roof, pillars, back wall, dashboard, a dark floor; glass in front, at the back and on the right
+  const W2 = 1.13, A = [1.12, 2.66], R = [.5, 3.38]; // windscreen bottom and top (x, y)
+  add(new T.BoxGeometry(1.55, .1, 2.3), M.paint, [-.22, 3.42, 0]);
+  for (const s of [-1, 1]) {
+    rod(V(A[0], A[1], s * W2), V(R[0], R[1], s * W2), .07, M.paint);
+    add(new T.BoxGeometry(.16, .78, .12), M.paint, [-.92, 3.02, s * W2]);
+    add(new T.BoxGeometry(1.42, .08, .1), M.paint, [-.2, 2.68, s * W2]);
+  }
+  add(new T.BoxGeometry(.1, .3, 2.3), M.paint, [-.97, 2.77, 0]);
+  add(new T.BoxGeometry(.5, .12, 2.1), M.black, [.82, 2.72, 0], body, false);
+  add(new T.BoxGeometry(1.9, .04, 2.16), M.black, [.05, 2.63, 0], body, false);
+  const wsc = add(new T.PlaneGeometry(2.2, .98), glass, [.82, 3.03, 0], body, false); wsc.rotation.set(0, Math.PI / 2, 0); wsc.rotateX(-.67);
+  const rw = add(new T.PlaneGeometry(2.2, .5), glass, [-.97, 3.15, 0], body, false); rw.rotation.y = -Math.PI / 2;
+  const sideWin = new T.ShapeGeometry(new T.Shape([[-.86, 2.72], [1.05, 2.72], [.54, 3.36], [-.86, 3.36]].map(p => new T.Vector2(...p))));
+  add(sideWin, glass, [0, 0, W2 + .02], body, false); // the driver's window (left) stays open
+  // a window net on the driver's side
+  { const net = add(new T.PlaneGeometry(.9, .45), new T.MeshStandardMaterial({ color: '#111', transparent: true, opacity: .35, side: T.DoubleSide }), [.15, 2.95, -W2 - .02], body, false); }
   // grille, bumpers, roof light bar, mirrors
   add(new T.BoxGeometry(.06, .42, 1.5), M.black, [3.01, 2.05, 0], body, false);
   for (const s of [-1, 1]) add(new T.BoxGeometry(.08, .2, .34), std('#fff8d8', { emissive: '#ffe9a8', emissiveIntensity: .6 }), [3.02, 2.12, s * .9], body, false);

@@ -19,7 +19,7 @@ import { makeGhostMesh } from './ghost.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
-export function makeWorld({ canvas, trackData, vehData, calm = false }) {
+export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts = {} }) {
   const t0 = performance.now();
   const trk = buildTrack(trackData.game), tBuild = performance.now() - t0;
   const { P, Nr, SS, TL, atS, at, gy, headOf, PIT } = trk;
@@ -52,7 +52,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false }) {
   const phys = makePhysics(trk, vehData, DM);
   const boards = makeBoards(trk, phys.plan); scene.add(boards);
   const camera = makeCamera(canvas, S, calm, DM.cam), cam = camera.cam;
-  const sound = makeSound(vehData.sound || 'f1');
+  const sound = makeSound(vehData.sound || 'f1', soundOpts);
   // old cars to crush, for the Monster Truck only
   const junk = veh.kind === 'truck' ? makeJunk(trk, rnd) : null; if (junk) scene.add(junk.mesh);
   let ghostMesh = null; // built after the car has its colours
