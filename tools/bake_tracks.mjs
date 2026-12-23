@@ -129,7 +129,9 @@ function measured(id, opts) {
   field.gw = Math.ceil((bb[1] + CAP + 4 - field.ox) / FC); field.gh = Math.ceil((bb[3] + CAP + 4 - field.oz) / FC);
   const { at } = buildField(c, field);
   // pit lane from the research file. Lane and garage offsets follow version 1, which fit a real pit lane well.
-  const rp = R.pit, q0 = rp.side === 'right' ? 0 : 1, rel = s => (s - rp.entry_s + TL) % TL;
+  const rp = { ...R.pit }; rp.entry_s ??= rp.entry?.s; rp.exit_s ??= rp.exit?.s; // newer research files nest these
+  if (opts.pitLimits) [rp.speed_limit_start_s, rp.speed_limit_end_s] = opts.pitLimits; // when the research gives no limit lines
+  const q0 = rp.side === 'right' ? 0 : 1, rel = s => (s - rp.entry_s + TL) % TL;
   const boxS = opts.boxS;
   const pit = { q: q0, in: rp.entry_s, l1: rel(rp.speed_limit_start_s), box: rel(boxS), out: rel(rp.speed_limit_end_s), end: rel(rp.exit_s), off: 15, half: 2.9, wall: 11.5, bay: 19.3, limKmh: opts.pitKmh ?? rp.speed_limit_kmh, garages: [rp.garages.from, rp.garages.to] };
   const { pu, laneD, inPit, walled, garage, within, PIT } = pitLane(c, pit);
@@ -137,19 +139,26 @@ function measured(id, opts) {
   // run-off per side from the research ranges (later ranges win)
   const kind = [0, 1].map(() => new Array(N).fill('grass'));
   const extra = [0, 1].map(() => new Array(N).fill(null));
+  // newer research files give the run-off width and the barrier for each range; older ones only the type
+  const wide = [0, 1].map(() => new Array(N).fill(null)), bk = [0, 1].map(() => new Array(N).fill(null));
+  const BK = b => !b ? null : /tyre/.test(b) ? 2 : /wall/.test(b) ? 3 : /rail/.test(b) ? 1 : /none/.test(b) ? 0 : null;
   for (const e of R.edges) {
     const qs = e.side === 'both' ? [0, 1] : e.side === 'right' ? [0] : [1];
-    for (let i = 0; i < N; i++) if (within(i * SS, e.from, e.to)) for (const q of qs) { if (e.type === 'tyre_barrier') extra[q][i] = 'tyre_barrier'; else kind[q][i] = e.type; }
+    for (let i = 0; i < N; i++) if (within(i * SS, e.from, e.to)) for (const q of qs) {
+      if (e.type === 'tyre_barrier') extra[q][i] = 'tyre_barrier'; else kind[q][i] = e.type;
+      if (e.width_m != null) wide[q][i] = e.width_m; if (e.barrier) bk[q][i] = BK(e.barrier);
+    }
   }
   const sides = [0, 1].map(q => {
     const code = kind[q].map((k, i) => q === PIT.q && walled(i) ? -1 : (TYPE[k] || TYPE.grass)[0]);
-    const want = kind[q].map((k, i) => WD[q][i] + (extra[q][i] ? TYPE.tyre_barrier[1] : (TYPE[k] || TYPE.grass)[1]));
+    const want = kind[q].map((k, i) => WD[q][i] + (wide[q][i] ?? (extra[q][i] ? TYPE.tyre_barrier[1] : (TYPE[k] || TYPE.grass)[1])));
     let B = limitBarrier(c, at, q, want);
     if (q === PIT.q) B = B.map((b, i) => inPit(i) ? Math.max(b, laneD(pu(i * SS)) + PIT.half + 3.6) : b);
     B = smoothB(c, B);
     const bar = kind[q].map((k, i) => {
       if (q === PIT.q && garage(i)) return 0;
       if (B[i] < WD[q][i] + 1.8) return 0; // another part of the track is right there
+      if (bk[q][i] != null) return bk[q][i];
       if (extra[q][i]) return 2;
       return (TYPE[k] || TYPE.grass)[2];
     });
@@ -195,6 +204,28 @@ function monzaScenery(R) {
   return out;
 }
 
+// Spa: research items mapped to the scenery kit (sizes there are length, depth, height)
+function spaScenery(R) {
+  const out = [{ type: 'banner', s: 1.2, text: 'SPA-FRANCORCHAMPS' }];
+  for (const e of R.scenery) {
+    const sd = e.side === 'right' ? 0 : e.side === 'left' ? 1 : e.side, z = e.size_m || {}, look = e.look || '', id = e.id;
+    const at = { s: e.s, side: sd, edge: e.offset_m, len: z.length, depth: z.depth, h: z.height };
+    if (id === 'pit_building') out.push({ type: 'pitbuilding', ...at });
+    else if (id === 'start_gantry') out.push({ type: 'lights', s: e.s });
+    else if (id === 'old_pits') out.push({ type: 'pitblock', ...at });
+    else if (id === 'eau_rouge_stream') out.push({ type: 'stream', s: e.s, len: z.length, width: z.depth });
+    else if (/^giant_screen/.test(id)) out.push({ type: 'screen', ...at });
+    else if (/_ga_/.test(id)) out.push({ type: 'stand', ...at, depth: Math.min(z.depth, 12), grass: true }); // grass banks full of fans
+    else if (/^gs_|^fan/.test(id) || id === 'area_17_27') out.push({ type: 'stand', ...at, roof: /^covered|large, tall, covered|covered stand|modern covered/i.test(look) });
+    else if (id === 'hotel_de_la_source') out.push({ type: 'block', ...at, look: 'hotel' });
+    else if (id === 'champions_club_tower') out.push({ type: 'block', ...at, look: 'glass' });
+    else if (id === 'speaker_tower' || id === 'campus_automobile') out.push({ type: 'block', ...at, look: 'low' });
+    else if (/^forest_/.test(id)) out.push({ type: 'woods', ...at, kind: 'spruce', dense: /dense/.test(look) });
+  }
+  out.push({ type: 'scatterTrees', n: 500, clearRoad: 35, style: 'park' });
+  return out;
+}
+
 const RECIPES = {
   'interlagos-v1': interlagosV1,
   monza: () => measured('monza', {
@@ -202,6 +233,14 @@ const RECIPES = {
     names: { 11: 'Parabolica' }, grid: { finish: 0, start: 320, slots: 22 }, mapInside: [],
     scenery: monzaScenery,
     horizon: { hills: { n: 20, r: 2400, h: [40, 90] }, city: { n: 160, r: 1700, w: 500, h: 40 }, clouds: 14 },
+  }),
+  // grid: pole about 100 m after the timing line (the geometry's pole_s, and 271 m from the grid to La Source in the
+  // published circuit facts); pit limit lines are estimates: after the split at the Bus Stop, before La Source
+  spa: () => measured('spa', {
+    name: 'Spa', banner: 'SPA-FRANCORCHAMPS', fieldCell: 2, heightCell: 8, shift: 3500, boxS: 60, pitLimits: [6830, 330],
+    names: {}, grid: { finish: 0, start: 100, slots: 22 }, mapInside: [],
+    scenery: spaScenery,
+    horizon: { hills: { n: 26, r: 2300, h: [90, 190] }, city: { n: 50, r: 1500, w: 500, h: 18 }, clouds: 16 },
   }),
 };
 

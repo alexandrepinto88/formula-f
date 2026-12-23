@@ -56,6 +56,7 @@ export function makeScenery(trk, M, rnd) {
       transformed.y += cn > 0. ? abs(sin(uT * 7.)) * (.06 + .3 * cn) : 0.;`);
   };
   const tierM = [std('#eef1f4', { roughness: .8 }), std('#d6dbe2', { roughness: .8 })], box1 = new T.BoxGeometry(1, 1, 1);
+  const bankM = [std('#5f9440', { roughness: 1 }), std('#568a3a', { roughness: 1 })];
 
   function stand(o) {
     const q = o.side, rows = clamp(Math.round((o.depth || 12) / 1.5), 4, 14), len = o.len || 74;
@@ -66,7 +67,7 @@ export function makeScenery(trk, M, rnd) {
       if (off === null) continue;
       const grp = beside(p.s, q, off);
       stands.push(grp.position); foot(p.s, p.l, q, off - 4, off + rows * 1.5 + 6);
-      for (let r = 0; r < rows; r++) { const t = mesh(box1, tierM[r & 1], [0, -2.5 + r * .45, 1 + r * 1.5], grp, false); t.scale.set(L, 7 + r * .9, 1.5); }
+      for (let r = 0; r < rows; r++) { const t = mesh(box1, (o.grass ? bankM : tierM)[r & 1], [0, -2.5 + r * .45, 1 + r * 1.5], grp, false); t.scale.set(L, 7 + r * .9, 1.5); } // grass: a bank of fans on a slope
       const crowd = new T.Group(); grp.add(crowd);
       for (let r = 0; r < rows; r++) {
         const pl = new T.PlaneGeometry(L - 1, 1.3), uv = pl.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, uv.getX(k) * (L - 1) / 10 + r * .37);
@@ -110,6 +111,7 @@ export function makeScenery(trk, M, rnd) {
   }
 
   const concrete = std('#b9b4aa', { roughness: .95 }), grassM = std('#5e8f3c', { roughness: 1 });
+  const glassM = std('#7fa8c4', { roughness: .1, metalness: .6 }), windowM = std('#3d4f60', { roughness: .2, metalness: .4 });
   // A green embankment that fills the space under a tilted slab without ever showing above it: its top follows the
   // slab's underside 8 cm lower and stops just short of the slab's edges (a box under the slab poked out in front of
   // it, and the line where the two met shimmered). len: along local x; cy, th, dp: the slab's centre height, thickness
@@ -161,7 +163,7 @@ export function makeScenery(trk, M, rnd) {
   }
 
   // ---------- trees: chunks of instanced trunks and crowns, so whole chunks drop out of view
-  const trees = [];
+  const trees = [], spruces = [];
   const within = (s, a, b) => { a = (a % TL + TL) % TL; b = (b % TL + TL) % TL; return a <= b ? s >= a && s <= b : s >= a || s <= b; };
   const okTree = (x, z, clear) => {
     const a = at(x, z); if (a.d < side[a.side].B[a.k] + clear) return false;
@@ -170,11 +172,11 @@ export function makeScenery(trk, M, rnd) {
     return true;
   };
   function woods(o) {
-    const qs = o.side === 'both' ? [0, 1] : [o.side], len = o.len || 300, depth = o.depth || 40, n = Math.round(len * depth / 170);
+    const qs = o.side === 'both' ? [0, 1] : [o.side], len = o.len || 300, depth = o.depth || 40, n = Math.round(len * depth / (o.dense ? 120 : 170));
     for (const q of qs) for (let k = 0; k < n; k++) {
       const s = o.s + (rnd() - .5) * len, i = atS((s + TL) % TL), off = WD[q][i] + (o.edge || 15) + rnd() * depth;
       const x = P[i].x + Nr[i].x * side[q].nsign * off + (rnd() - .5) * 4, z = P[i].z + Nr[i].z * side[q].nsign * off + (rnd() - .5) * 4;
-      if (okTree(x, z, 6)) trees.push([x, gy(x, z) - .2, z, (o.h || 18) / 14 * (.75 + rnd() * .5)]);
+      if (okTree(x, z, 6)) (o.kind === 'spruce' && rnd() < .8 ? spruces : trees).push([x, gy(x, z) - .2, z, (o.h || 18) / 14 * (.75 + rnd() * .5)]);
     }
   }
   function scatter(o) {
@@ -200,11 +202,50 @@ export function makeScenery(trk, M, rnd) {
     if (h.clouds) inst(leaf, new T.MeshBasicMaterial({ color: '#fff', fog: false }), [...Array(h.clouds)].flatMap((_, i) => { const a = i / h.clouds * 6.283 + .2, r = (h.hills?.r || 1450) * .9, x = mid[0] + Math.cos(a) * r, z = mid[1] + Math.sin(a) * r, y = 380 + rnd() * 200; return [0, 1, 2, 3].map(k => ({ p: [x + (k - 1.5) * 62 * Math.sin(a), y + (k % 2) * 15, z - (k - 1.5) * 62 * Math.cos(a)], s: [52, 24 + (k % 3) * 8, 52] })); }), root);
   }
 
+  // a plain building beside the track: look 'hotel' (dark pitched roof), 'glass' (glazed all round) or 'low' (flat roof)
+  function block(o) {
+    const q = o.side, L = o.len || 30, D = o.depth || 15, H = o.h || 10;
+    const off = clearOff(o.s, q, maxOver(o.s, L, i => WD[q][i]) + (o.edge ?? 20), L, D, 'block'); if (off === null) return;
+    const grp = beside(o.s, q, off); foot(o.s, L, q, off - 2, off + D + 2);
+    const body = o.look === 'glass' ? glassM : o.look === 'hotel' ? std('#e8e1d3', { roughness: .9 }) : M.white;
+    mesh(new T.BoxGeometry(L, H, D), body, [0, H / 2 - .5, D / 2], grp, false);
+    if (o.look === 'glass') for (let y = 3; y < H - 1; y += 3.5) mesh(new T.BoxGeometry(L + .2, .35, D + .2), M.white, [0, y, D / 2], grp, false); // floor lines
+    else for (let y = 2.5; y < H - 1.5; y += 3.2) mesh(new T.BoxGeometry(L + .1, 1.1, D + .1), windowM, [0, y, D / 2], grp, false); // window bands
+    if (o.look === 'hotel') { // pitched roof: a triangle across the depth, run along the length
+      const rg = new T.ExtrudeGeometry(new T.Shape([[-D / 2 - .4, 0], [D / 2 + .4, 0], [0, D * .32]].map(q => new T.Vector2(...q))), { depth: L + .4, bevelEnabled: false });
+      rg.translate(0, 0, -(L + .4) / 2); rg.rotateY(-Math.PI / 2); mesh(rg, std('#4a4e57', { roughness: .8 }), [0, H - .5, D / 2], grp, false);
+    }
+  }
+  // giant screen on two posts, turned to the stand across the track
+  const screenT = canvasTex(256, 144, c => {
+    const gr = c.createLinearGradient(0, 0, 0, 144); gr.addColorStop(0, '#7cc4f0'); gr.addColorStop(.55, '#cfe8f7'); gr.addColorStop(.56, '#4e8f3a'); gr.addColorStop(1, '#3b7a2c'); c.fillStyle = gr; c.fillRect(0, 0, 256, 144);
+    c.fillStyle = '#5b5e66'; c.beginPath(); c.moveTo(0, 144); c.lineTo(110, 82); c.lineTo(150, 82); c.lineTo(256, 144); c.fill();
+    c.fillStyle = '#d90d1e'; c.fillRect(112, 104, 34, 12); c.fillStyle = '#111'; for (const x of [114, 140]) c.fillRect(x, 112, 8, 7);
+  });
+  function screen(o) {
+    const q = o.side, off = maxOver(o.s, 12, i => WD[q][i]) + (o.edge ?? 14), grp = beside(o.s, q, off), W = o.len || 10, H = W * .56;
+    for (const z of [-W / 2 + .6, W / 2 - .6]) mesh(new T.BoxGeometry(.5, 7, .5), M.carbon, [z, 3.5, .4], grp); // posts (local x runs along the track)
+    mesh(new T.BoxGeometry(W + .6, H + .6, .5), M.carbon, [0, 7 + H / 2, .4], grp);
+    const f = mesh(new T.PlaneGeometry(W, H), new T.MeshBasicMaterial({ map: screenT }), [0, 7 + H / 2, .1], grp, false); f.rotation.y = Math.PI; // faces the road
+  }
+  // the Eau Rouge: a narrow rusty stream crossing under the road at the bottom of the dip, seen on both sides
+  function stream(o) {
+    const i = atS(o.s), wM = std('#5a3a2a', { roughness: .06, metalness: .55 }); // dark, shiny, a rusty tint
+    for (const q of [0, 1]) {
+      const a = WD[q][i] + 1.5, b = a + (o.len || 60) / 2, grp = beside(o.s, q, a);
+      const w = mesh(new T.PlaneGeometry(b - a, Math.min(o.width || 3, 3)), wM, [0, .06, (b - a) / 2], grp, false); w.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+    }
+  }
+
   // build in this order: things with footprints first, then trees around them
   const list = g.scenery || [];
   for (const o of list) {
     if (o.type === 'stand') stand(o);
-    else if (o.type === 'pitblock') pitBlock(o.s, o.side, o.off);
+    else if (o.type === 'pitblock' && o.edge == null) pitBlock(o.s, o.side, o.off);
+    else if (o.type === 'pitblock') for (const p of pieces(o.s, o.len || 73, 75)) { const off = clearOff(p.s, o.side, maxOver(p.s, p.l, i => WD[o.side][i]) + o.edge, p.l, 15, 'pitblock'); if (off !== null) { pitBlock(p.s, o.side, off, p.l - .5); foot(p.s, p.l, o.side, off - 2, off + 16); } }
+    else if (o.type === 'block') block(o);
+    else if (o.type === 'screen') screen(o);
+    else if (o.type === 'stream') stream(o);
     else if (o.type === 'pitbuilding') { const len = o.len || 300; for (const p of pieces(o.s, len, 75)) { pitBlock(p.s, PIT.q, PIT.bay + 3.9, p.l - .5); foot(p.s, p.l, PIT.q, PIT.bay + 2, PIT.bay + 40); } }
     else if (o.type === 'banner') banner(o);
     else if (o.type === 'lights') lights(o);
@@ -224,7 +265,17 @@ export function makeScenery(trk, M, rnd) {
       inst(crownG, crownM, list.map(([x, y, z, k], i) => ({ p: [x, y + 4.6 * k, z], s: [2.7 * k, 3.1 * k, 2.7 * k], r: rnd() * 3, c: greens[rnd() * 5 | 0] })), root);
     }
   }
-  root.userData.trees = trees.length;
+  if (spruces.length) { // spruce: a dark cone on a short trunk (Ardennes forest)
+    const cells = new Map(), CS = 800;
+    for (const t of spruces) { const k = Math.floor(t[0] / CS) + ',' + Math.floor(t[2] / CS); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); }
+    const trunkG = new T.CylinderGeometry(.25, .35, 2.4, 5, 1, true), coneG = new T.ConeGeometry(1, 1, 7, 1, true), trunkM = std('#5a3d24'), coneM = std('#fff', { roughness: 1, flatShading: true });
+    const darks = ['#1f4d2b', '#24563a', '#1b452c', '#2b5e33', '#1d5236'];
+    for (const list of cells.values()) {
+      inst(trunkG, trunkM, list.map(([x, y, z, k]) => ({ p: [x, y + 1.2 * k, z], s: [k, k, k] })), root);
+      inst(coneG, coneM, list.map(([x, y, z, k]) => ({ p: [x, y + 7.2 * k, z], s: [2.6 * k, 11 * k, 2.6 * k], r: rnd() * 3, c: darks[rnd() * 5 | 0] })), root);
+    }
+  }
+  root.userData.trees = trees.length + spruces.length;
   mergeStatic(root, { cell: 800 }); // big areas: fewer objects to draw beats finer culling on phones
   for (const o of [...root.children]) if (o.isGroup && !o.children.length) root.remove(o);
   root.userData.placed = placed;

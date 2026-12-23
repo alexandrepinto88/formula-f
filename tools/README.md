@@ -5,7 +5,7 @@ Not part of the game. The game only reads what these produce.
 ## Baking tracks for the game (Node 18 or newer)
 
     node --import ./tools/three-loader.mjs tools/bake_tracks.mjs            # all
-    node --import ./tools/three-loader.mjs tools/bake_tracks.mjs monza      # one
+    node --import ./tools/three-loader.mjs tools/bake_tracks.mjs monza      # one (monza, spa, interlagos-v1)
 
 Reads `data/tracks/<id>.json` (geometry) and `docs/research/<id>.json` (corners, run-off, pit, scenery) and writes the `game` block into the track file: centre line, widths, run-off codes and barrier distances per side, ground heights on a grid (the slow part, so it is done here and not on the phone), pit lane, corner list and scenery list. It also refreshes outlines and lengths in `data/tracks/index.json`.
 Interlagos is baked from version 1's own geometry and relief (`legacy/v1-interlagos/index.html`) into `interlagos-v1.json`, so lap times stay comparable. `three-loader.mjs` lets Node find the vendored three.js.

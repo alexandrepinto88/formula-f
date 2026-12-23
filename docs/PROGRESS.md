@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** stages 0, 1 and 2 done; stage 3 under way, one track at a time. Interlagos is done and published, waiting for the owner's opinion and his go-ahead for Spa.
+**Now:** stages 0, 1 and 2 done; stage 3 under way, one track at a time. Interlagos approved by the owner; Spa done and published, waiting for his opinion and his go-ahead for Suzuka.
 
 ## Done
 
@@ -48,6 +48,13 @@ He finds it fun. He notes the truck is very big (it fills much of Monza's width)
 - More old cars, mostly where a truck that goes straight on at a corner ends up: for each corner where the autopilot brakes by 25 km/h or more, up to 6 cars in the run-off on the outside, the spots closest to the straight-on line first (at least 4.5 m off the road, 3 m short of the barrier, beside that part of the lap only), plus up to 10 in front of tyre walls; at most 52, at least 4.6 m apart. Monza now has 46 (6 at the Variante del Rettifilo), Interlagos 52.
 - The truck now rides over the cars and hops: each tyre climbs onto a car (a 0.8 m ramp up to 0.85 m, 0.5 m once flattened), which tilts and lifts the truck, and each crush throws it up 2.6 to 5 m/s (about 0.25 to 0.9 m high, gravity 14 m/s²); on landing the body squashes down and a thump plays. Crushing now starts when a tyre (or the truck's middle) reaches the car's outline. Visual only; the hologram does not hop.
 
+### Stage 3, track 2: Spa-Francorchamps
+- Baked with `node --import ./tools/three-loader.mjs tools/bake_tracks.mjs spa` (recipe `spa` and `spaScenery` in `tools/bake_tracks.mjs`). The bake now also reads the newer research layout: pit entry and exit nested (`entry.s`, `exit.s`), and per range a run-off width and a barrier kind (tyre barrier, wall, guardrail, none); Monza bakes byte for byte as before.
+- Grid: pole about 100 m after the timing line (the geometry file's `pole_s` 100.6, and RaceFans' "distance from grid to turn one 271 m" with La Source at 373). Pit on the right: entry at the Bus Stop braking zone (6678), garages 6869 to 236 across the timing line, box at 60, exit road round the inside of La Source joining on the descent (658). The research gives no limit lines: 6830 and 330 are estimates (after the split, before La Source). The car stays in the lane through La Source after the limit ends and merges by about 620 m.
+- Scenery from the research file: pit building, banner "SPA-FRANCORCHAMPS", start lights, 23 stands (the Raidillon one among them; one at the Bus Stop that stands at right angles to the track was dropped because it would cut the road), grass banks full of fans at Kemmel and Pouhon, the old pits on the descent, the hotel at La Source, the glass hospitality tower, five giant screens, the Eau Rouge stream on both sides of the dip, and 21 belts of spruce forest (about 4,200 trees). New scenery kinds: `block` (hotel, glass, low), `screen`, `stream`, `pitblock` placed from the road edge, stands with `grass`, woods of `spruce` (a cone on a trunk, 14 + 10 triangles).
+- Autopilot: F1 2:06.77 flying lap (about 1.25 times the real qualifying lap, the same ratio as at Interlagos); Monster Truck 3:33.6 (SPEC estimate 3:25). Never off the road, car within 5 mm of the ground all lap (Eau Rouge and Raidillon included). Pit stop works with both vehicles. 52 old cars, all crushable.
+- Phone-sized window: 270k to 375k triangles and 71 to 136 draw calls around the lap. Field 700 by 1,085 cells at 2 m; the track builds in about 0.1 s.
+
 ### Stage 3, track 1: Interlagos
 - Open on the home screen (`ready: true` in `data/tracks/index.json`), with version 1's geometry, relief and scenery (`interlagos-v1.json`), both vehicles. Everything from stages 1 and 2 works there: corner names and map, braking boards (28), pit on the left with its signs, pit stop with both vehicles, 52 old cars for the truck (the cap), knockable boards and signs.
 - Autopilot: F1 1:26.97 flying lap (the stage 0 proof, unchanged); Monster Truck 2:24.33 (SPEC estimate 2:15).
@@ -92,7 +99,7 @@ He likes the hop and the extra cars. He notes that the truck loses so little spe
 - The automatic quality step starts from full quality on every game.
 
 ## Next (stage 3 continues, after the owner's go-ahead)
-Spa, then Suzuka, then Monaco, one at a time, each published for the owner to approve. Both vehicles on each. Interlagos keeps version 1's geometry (decision above). Watch: distance-field memory and load time at Spa, the map box for Suzuka (wide), Monaco widths and walls, where the old cars land on each track, pit signs on either side.
+Suzuka, then Monaco, one at a time, each published for the owner to approve. Both vehicles on each. Interlagos keeps version 1's geometry (decision above). Watch: distance-field memory and load time at Spa, the map box for Suzuka (wide), Monaco widths and walls, where the old cars land on each track, pit signs on either side.
 
 ## Backlog from the owner (for later stages)
 - Races (stage 5): the start with five red lights (SPEC 2): they come on one by one, then all go out together and the race starts (owner's wording).
