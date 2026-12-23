@@ -81,13 +81,17 @@ function makeDiesel(c, out, recorded) {
 export function makeSound(kind = 'f1', opts = {}) {
   let au = null;
   const ears = { eng: false, fan: false };
+  const build = () => { try { const a = au = makeAudio(new (window.AudioContext || window.webkitAudioContext)()); if (kind === 'diesel') a.diesel = makeDiesel(a.c, a.out, !!opts.recorded); fetch('audio/torcida.mp3').then(r => r.arrayBuffer()).then(b => a.c.state === 'closed' ? null : a.c.decodeAudioData(b)).then(buf => { if (buf && a.c.state !== 'closed') a.load(buf); }).catch(() => { }); return true; } catch { au = null; return false; } };
   const api = {
     ears,
     get au() { return au; },
     toggle(k) {
-      if (!au) try { const a = au = makeAudio(new (window.AudioContext || window.webkitAudioContext)()); if (kind === 'diesel') a.diesel = makeDiesel(a.c, a.out, !!opts.recorded); fetch('audio/torcida.mp3').then(r => r.arrayBuffer()).then(b => a.c.state === 'closed' ? null : a.c.decodeAudioData(b)).then(buf => { if (buf && a.c.state !== 'closed') a.load(buf); }).catch(() => { }); } catch { return false; }
+      if (!au && !build()) return false;
       ears[k] = !ears[k]; au.c.resume(); return ears[k];
     },
+    // After the page comes back from the background, a phone (iOS above all) can leave the old audio silent for good,
+    // even when it says it is running. Called on the first touch or key after coming back: start again from scratch.
+    revive() { if (!au) return; try { au.c.close(); } catch { } au = null; if ((ears.eng || ears.fan) && build()) au.c.resume(); },
     // n: how close the nearest stand is (0..1); p: its position; cam: the camera
     crowd(dt, n, p, cam) {
       if (!au) return;

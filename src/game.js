@@ -28,12 +28,15 @@ export async function startGame({ track, settings, store, onExit, test = false, 
   const sizeUp = () => world.size(); addEventListener('resize', sizeUp);
   // frames slower than about 22 per second for a few seconds lower the quality step by step
   const loop = makeLoop(dt => { step(paused ? 0 : dt); world.draw(); if (dt && !paused) world.quality(dt * 1000); });
-  loop.onPause = () => world.sound.suspend(); loop.onResume = () => { if (!paused) world.sound.resume(); };
+  // back from the background: resume, and on the first touch or key rebuild the sound (phones can leave it silent)
+  let stale = false; const revive = () => { if (!stale || paused) return; stale = false; world.sound.revive(); };
+  loop.onPause = () => world.sound.suspend(); loop.onResume = () => { stale = true; if (!paused) world.sound.resume(); };
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, revive, true);
   if (!test) loop.start();
   const game = {
     world, rules, hud, loop, step,
     // a lost 3D context cannot be reused: the next game gets a fresh canvas
-    dispose() { loop.dispose(); hud.dispose(); removeEventListener('resize', sizeUp); world.dispose(); const c = $('c'); c.replaceWith(c.cloneNode(false)); $('game').hidden = true; for (const k of hooks) delete window.ff[k]; },
+    dispose() { for (const ev of ['pointerdown', 'keydown']) removeEventListener(ev, revive, true); loop.dispose(); hud.dispose(); removeEventListener('resize', sizeUp); world.dispose(); const c = $('c'); c.replaceWith(c.cloneNode(false)); $('game').hidden = true; for (const k of hooks) delete window.ff[k]; },
   };
   // hooks for headless checks: step the game without drawing, draw only the frames to look at
   const hooks = ['game', 'S', 'K', 'trk', 'step', 'draw', 'stop', 'start', 'info', 'tBuild'];

@@ -23,7 +23,9 @@ export function makePit(trk, M, veh, beside, drive = { wheelbase: LB, steerMax: 
   {
     const pos = [], col = [], idx = [], w = new T.Color('#eef0f2'), rd = new T.Color('#d90d1e');
     for (let i = 0; i < N; i++) {
-      const j = ix(i + 1); if (!walled(i) || !walled(j)) continue; const o = pos.length / 3;
+      const j = ix(i + 1); if (!walled(i) || !walled(j)) continue; const o = pos.length / 3, e0 = PIT.wall * ps;
+      // never draw the wall where its line would run backwards (the inside of a bend tighter than its distance)
+      if ((P[j].x + Nr[j].x * e0 - P[i].x - Nr[i].x * e0) * (P[j].x - P[i].x) + (P[j].z + Nr[j].z * e0 - P[i].z - Nr[i].z * e0) * (P[j].z - P[i].z) <= 0) continue;
       for (const k of [i, j]) for (const [d, h, c] of [[-.16, -.4, w], [-.16, .75, w], [-.16, .75, rd], [-.16, .95, rd], [.16, .95, rd], [.16, .75, rd], [.16, .75, w], [.16, -.4, w]]) { const e = (PIT.wall + d) * ps, x = P[k].x + Nr[k].x * e, z = P[k].z + Nr[k].z * e; pos.push(x, gy(x, z) + h, z); col.push(c.r, c.g, c.b); }
       for (const a of [0, 2, 3, 4, 6]) idx.push(o + a, o + a + 1, o + a + 8, o + a + 8, o + a + 1, o + a + 9);
     }

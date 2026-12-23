@@ -13,8 +13,10 @@ export function makeBarriers(trk, rnd) {
     const pos = [], idx = [];
     for (const q of [0, 1]) for (let i = 0; i < N; i++) {
       const j = ix(i + 1), b = side[q]; if (!kinds.includes(b.bar[i]) || !kinds.includes(b.bar[j]) || q === PIT.q && garage(i)) continue;
-      const o = pos.length / 3;
-      for (const k of [i, j]) { const r = b.nsign * (b.B[k] + off(b.bar[k])), x = P[k].x + Nr[k].x * r, z = P[k].z + Nr[k].z * r, y = gy(x, z); pos.push(x, y + lo, z, x, y + hi, z); }
+      const o = pos.length / 3, ri = b.nsign * (b.B[i] + off(b.bar[i])), rj = b.nsign * (b.B[j] + off(b.bar[j]));
+      // on the inside of a bend tighter than the barrier's distance the offset line runs backwards: leave that bit out
+      if ((P[j].x + Nr[j].x * rj - P[i].x - Nr[i].x * ri) * (P[j].x - P[i].x) + (P[j].z + Nr[j].z * rj - P[i].z - Nr[i].z * ri) * (P[j].z - P[i].z) <= 0) continue;
+      for (const k of [i, j]) { const r = k === i ? ri : rj, x = P[k].x + Nr[k].x * r, z = P[k].z + Nr[k].z * r, y = gy(x, z); pos.push(x, y + lo, z, x, y + hi, z); }
       idx.push(o, o + 1, o + 2, o + 2, o + 1, o + 3);
     }
     if (!pos.length) return;

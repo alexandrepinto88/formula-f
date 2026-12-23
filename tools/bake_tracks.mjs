@@ -131,6 +131,7 @@ function measured(id, opts) {
   // pit lane from the research file. Lane and garage offsets follow version 1, which fit a real pit lane well.
   const rp = { ...R.pit }; rp.entry_s ??= rp.entry?.s; rp.exit_s ??= rp.exit?.s; // newer research files nest these
   if (opts.pitLimits) [rp.speed_limit_start_s, rp.speed_limit_end_s] = opts.pitLimits; // when the research gives no limit lines
+  if (opts.pitExit != null) rp.exit_s = opts.pitExit; // where the game's lane must rejoin earlier than the real road
   const q0 = rp.side === 'right' ? 0 : 1, rel = s => (s - rp.entry_s + TL) % TL;
   const boxS = opts.boxS;
   const pit = { q: q0, in: rp.entry_s, l1: rel(rp.speed_limit_start_s), box: rel(boxS), out: rel(rp.speed_limit_end_s), end: rel(rp.exit_s), off: 15, half: 2.9, wall: 11.5, bay: 19.3, limKmh: opts.pitKmh ?? rp.speed_limit_kmh, garages: [rp.garages.from, rp.garages.to] };
@@ -235,9 +236,11 @@ const RECIPES = {
     horizon: { hills: { n: 20, r: 2400, h: [40, 90] }, city: { n: 160, r: 1700, w: 500, h: 40 }, clouds: 14 },
   }),
   // grid: pole about 100 m after the timing line (the geometry's pole_s, and 271 m from the grid to La Source in the
-  // published circuit facts); pit limit lines are estimates: after the split at the Bus Stop, before La Source
+  // published circuit facts); pit limit lines are estimates: after the split at the Bus Stop, before La Source.
+  // The real exit road goes round the inside of La Source, but the hairpin is tighter (8 to 17 m) than the game's lane
+  // offset (15 m), so the lane rejoins on the way into La Source instead.
   spa: () => measured('spa', {
-    name: 'Spa', banner: 'SPA-FRANCORCHAMPS', fieldCell: 2, heightCell: 8, shift: 3500, boxS: 60, pitLimits: [6830, 330],
+    name: 'Spa', banner: 'SPA-FRANCORCHAMPS', fieldCell: 2, heightCell: 8, shift: 3500, boxS: 60, pitLimits: [6830, 260], pitExit: 400,
     names: {}, grid: { finish: 0, start: 100, slots: 22 }, mapInside: [],
     scenery: spaScenery,
     horizon: { hills: { n: 26, r: 2300, h: [90, 190] }, city: { n: 50, r: 1500, w: 500, h: 18 }, clouds: 16 },

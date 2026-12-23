@@ -22,6 +22,16 @@ export function makeHud(world, rules, store, { calm, onExit, pause = () => { } }
   click('n+', () => { num = num % 99 + 1; setNum(); }); click('n-', () => { num = (num + 97) % 99 + 1; setNum(); });
   click('cor', () => { paint = (paint + 1) % PAINTS.length; setPaint(); });
 
+  // Phones: two quick taps (on the steering arrows, say) must not zoom the page, and two fingers must not pinch it:
+  // a zoomed page pushes the pedals off the screen. touch-action alone is not enough on iPhone browsers.
+  let lastTap = 0;
+  listen($('game'), 'touchend', e => {
+    const quick = e.timeStamp - lastTap < 350; lastTap = e.timeStamp; if (!quick) return;
+    e.preventDefault(); // this also drops the second tap's click, so give it back to ordinary buttons (not the pedals)
+    const b = e.target.closest?.('button'); if (b && !b.dataset.k && !b.disabled) b.click();
+  }, { passive: false });
+  for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) listen(document, ev, e => e.preventDefault(), { passive: false });
+
   // pedals and steering
   const press = (k, v) => { K[k] = v; document.querySelector(`[data-k=${k}]`).classList.toggle('on', !!v); if (v) { if (S.auto) setAuto(false); $('tip').style.opacity = 0; } };
   const CUTS = { n: 'names', v: 'cor', b: 'box', q: 'eng', t: 'fan', h: 'holo', e: 'wave', r: 'trk', f: 'auto', c: 'cam', g: 'rst', escape: 'out' };
