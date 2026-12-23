@@ -81,10 +81,31 @@ export function makeScenery(trk, M, rnd) {
   }
 
   // version 1's pit building block: 73 m, garage doors, glass band, roof cones
+  // The player's own garage (behind the box) has its doors open and an inside, so the camera can go in and still see
+  // the car: the building's faces only show from outside, the inside walls only from inside.
+  const boxS = (PIT.in + PIT.box) % TL, bi = atS(boxS), boxW = new T.Vector3(P[bi].x + Nr[bi].x * PIT.sign * (PIT.bay + 3.9), 0, P[bi].z + Nr[bi].z * PIT.sign * (PIT.bay + 3.9));
+  // one-sided on purpose (the kit's materials are two-sided by default): from inside the garage the building's walls
+  // and the dark doorways disappear, and the inside walls only show from inside
+  const one = { side: T.FrontSide }, darkM = std('#1c1d21', { roughness: 1, ...one }), roomM = std('#d9dce1', { roughness: .9, ...one }), floorM = std('#8d9198', { roughness: .8, ...one });
+  const blockM = std('#f4f4f2', { roughness: .35, ...one }), glassBandM = std('#5d8fb5', { roughness: .15, metalness: .5, ...one });
+  let opened = false;
   function pitBlock(s, q, off, len = 73) {
-    const grp = beside(s, q, off); mesh(new T.BoxGeometry(len, 12, 14), M.white, [0, 2, 7], grp, false);
-    const n = Math.round(len / 8); for (let i = 0; i < n; i++) mesh(new T.BoxGeometry(6.4, 3.6, .3), M.rim, [-len / 2 + 4 + i * 8, 2, -.1], grp, false);
-    mesh(new T.BoxGeometry(len, 2, .3), std('#5d8fb5', { roughness: .15, metalness: .5 }), [0, 6, -.1], grp, false);
+    const grp = beside(s, q, off), body = mesh(new T.BoxGeometry(len, 12, 14), M.white, [0, 2, 7], grp, false);
+    grp.updateMatrixWorld(true); const open = [];
+    const n = Math.round(len / 8); for (let i = 0; i < n; i++) {
+      const x = -len / 2 + 4 + i * 8, w = grp.localToWorld(new T.Vector3(x, 0, 0)).setY(0);
+      if (q === PIT.q && !opened && w.distanceTo(boxW) < 12.5) { open.push(x); continue; }
+      mesh(new T.BoxGeometry(6.4, 3.6, .3), M.rim, [x, 2, -.1], grp, false);
+    }
+    const glass = mesh(new T.PlaneGeometry(len, 2), glassBandM, [0, 6, -.26], grp, false); glass.rotation.y = Math.PI; // faces the lane
+    if (open.length) {
+      opened = true; body.material = blockM; const a = Math.min(...open) - 3.6, b = Math.max(...open) + 3.6, W = b - a, c = (a + b) / 2, face = (g, m, p, ry, rx = 0) => { const o = mesh(g, m, p, grp, false); o.rotation.set(rx, ry, 0); };
+      for (const x of open) { face(new T.PlaneGeometry(6.4, 3.6), darkM, [x, 2, -.05], Math.PI); mesh(new T.BoxGeometry(6.4, .45, .35), M.rim, [x, 4.05, -.12], grp, false); } // the dark way in, the door rolled up
+      face(new T.PlaneGeometry(W, 13.6), roomM, [c, 4, 13.8], Math.PI); // back wall
+      for (const [x, ry] of [[a + .2, Math.PI / 2], [b - .2, -Math.PI / 2]]) face(new T.PlaneGeometry(13.6, 5.6), roomM, [x, 2.6, 7], ry); // side walls
+      face(new T.PlaneGeometry(W, 13.6), roomM, [c, 5.3, 7], 0, Math.PI / 2); // ceiling
+      face(new T.PlaneGeometry(W, 13.6), floorM, [c, .03, 7], 0, -Math.PI / 2); // floor
+    }
     return grp;
   }
 

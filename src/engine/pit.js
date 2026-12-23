@@ -82,7 +82,7 @@ export function makePit(trk, M, veh, beside, drive = { wheelbase: LB, steerMax: 
     // number board, light arm
     const bd = mesh(new T.PlaneGeometry(1.5, 1.5), veh.nm, [0, 4.55, 3.62 * gz], pitG, false); if (gz > 0) bd.rotation.y = Math.PI;
     mesh(new T.BoxGeometry(6.4, 1.7, .12), M.paint, [0, 4.55, 3.7 * gz], pitG);
-    mesh(new T.BoxGeometry(6.2, 3.5, .1), M.black, [0, 1.9, 3.62 * gz], pitG, false);
+    { const d = mesh(new T.PlaneGeometry(6.2, 3.5), new T.MeshStandardMaterial({ color: '#08090a', roughness: .9 }), [0, 1.9, 3.62 * gz], pitG, false); if (gz > 0) d.rotation.y = Math.PI; } // the dark doorway: one-sided, seen from the lane only, so from inside the garage the car shows
     mesh(new T.CylinderGeometry(.05, .05, 3.7, 10), M.carbon, [4.9, 3.05, 1.8 * gz], pitG).rotation.x = Math.PI / 2; mesh(new T.CylinderGeometry(.06, .06, 3.1, 10), M.carbon, [4.9, 1.5, 3.6 * gz], pitG); mesh(new T.BoxGeometry(.16, .8, .34), M.carbon, [4.9, 2.7, 0], pitG);
   }
   const lamp = [['#ff1626', 2.9], ['#19ff5a', 2.5]].map(([c, y]) => { const m = std(c, { emissive: c, emissiveIntensity: 0 }); mesh(new T.SphereGeometry(.12, 16, 12), m, [4.81, y, 0], pitG, false); return m; });
