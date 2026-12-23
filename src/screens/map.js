@@ -25,6 +25,8 @@ export function makeMap(trk, plan, paintOf) {
   const heat = k => { const v = plan[k]; return v < 32 ? '#ff3b48' : v < 55 ? '#ff9a1f' : '#ffe14d'; };
   const NAMES = cornerGroups(CORNERS), list = $('turns'); list.textContent = '';
   for (const n of NAMES) { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = n.label; li.append(b, n.name || ''); list.append(li); }
+  // the number column as wide as its longest label ("16 e 17" at Spa), so no number runs into its name
+  { const w = Math.max(...NAMES.map(n => n.label.length)); for (const b of list.querySelectorAll('b')) b.style.minWidth = (w * .62 + .6) + 'em'; }
   const inside = trk.g.mapInside || [], spots = CORNERS.map((c, i) => ({ k: atS((c[1] + c[2]) / 2), o: (c[3] > 0 ? 1 : -1) * (inside.includes(i + 1) ? -1 : 1) })); // numbers sit outside the bend, except where they would collide
   let mScale = 1;
   function draw(S, k, namesOn, quiet, holo) {
