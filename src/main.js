@@ -86,7 +86,7 @@ addEventListener('popstate', e => {
 });
 
 (async () => {
-  try { tracks = (await (await fetch('data/tracks/index.json')).json()).tracks; }
+  try { tracks = (await (await fetch('data/tracks/index.json', { cache: 'no-cache' })).json()).tracks; } // ask the server each time: a new track shows at once, not when the browser's copy expires
   catch { $('load').hidden = false; $('load').textContent = 'Não consegui carregar as pistas. Confira a internet e recarregue a página.'; return; }
   const q = new URLSearchParams(location.search), direct = tracks.find(t => t.id === q.get('pista'));
   if (direct && READY.vehicle.includes(q.get('veiculo'))) settings.vehicle = q.get('veiculo'); // for the checks, not saved
