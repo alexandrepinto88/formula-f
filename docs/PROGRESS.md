@@ -137,6 +137,7 @@ He likes the hop and the extra cars. He notes that the truck loses so little spe
 - GitHub Pages also serves `legacy/v1-interlagos/index.html`, a playable copy of version 1 that writes `f1.*` keys like version 1 itself. Nothing links to it.
 - The distance field is built at load. Spa covers about four times Monza's area: at 2 m it is about 6 MB, but check load time and memory there (stage 3).
 - The automatic quality step starts from full quality on every game.
+- GitHub Pages lets browsers keep a file for 10 minutes. Right after a push the owner's browser can still show the old version (Monaco showed "em breve" for him). The track list and track files are now checked with the server on every load (`cache: 'no-cache'`); the page and its code still follow the 10 minutes, so after an update: reload bypassing the cache (Cmd+Shift+R) or wait 10 minutes.
 
 ## Next (after the owner's go-ahead on Monaco)
 Stage 4: night and rain (SPEC 3 and 7). Before that, the owner may want some of the backlog below done (he is collecting feedback). Monaco with 22 trucks (stage 5) may jam: test it then.
