@@ -28,7 +28,10 @@ export function buildField(c, f) {
   const { P, N, SS, TL, ix, atS } = c, { ox: OX, oz: OZ, gw: GW, gh: GH, cell: C, cap: CAP, shift: SHIFT } = f;
   const F = new Float32Array(GW * GH * 2);
   for (let i = 0; i < GW * GH; i++) F[i * 2] = CAP;
+  // a stretch can be left out (the upper road of a crossover: the ground and this field belong to the road below it)
+  const skip = f.skip ? i => i * SS >= f.skip[0] - 1e-6 && (i + 1) * SS <= f.skip[1] + 1e-6 : () => false;
   for (let i = 0; i < N; i++) {
+    if (skip(i)) continue;
     const a = P[i], b = P[ix(i + 1)], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz;
     const x0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - CAP - OX) / C)), x1 = Math.min(GW - 1, Math.ceil((Math.max(a.x, b.x) + CAP - OX) / C));
     const z0 = Math.max(0, Math.floor((Math.min(a.z, b.z) - CAP - OZ) / C)), z1 = Math.min(GH - 1, Math.ceil((Math.max(a.z, b.z) + CAP - OZ) / C));
@@ -84,5 +87,39 @@ export function buildTrack(g) {
   // lateral position towards the pit side
   const latP = a => (a.side === pl.PIT.q ? a.d : -a.d);
   const CORNERS = g.corners; // [name or null, from, to, dir (+1 left), number]
-  return { ...c, ...field, ...pl, gy: hg.gy, hg, WD, kerb, side, latP, CORNERS, g, id: g.id, name: g.name, field };
+  const cx = crossover(c, g, field.at, hg.gy);
+  return { ...c, ...field, ...pl, ...cx, gy: hg.gy, hg, WD, kerb, side, latP, CORNERS, g, id: g.id, name: g.name, field };
+}
+
+// Crossover (Suzuka's figure of eight): one road passes over the other on a bridge. The ground, its painted road and the
+// distance field belong to the road below; the upper road's stretch over it (g.cross.span, lap metres) is a deck.
+// at(x, z, hint): near the crossing, a car whose lap position (hint) is on the upper stretch gets the upper road,
+// found along that stretch only; without a hint the nearer of the two. gyAt(x, z, hint): the ground under a wheel,
+// the deck for a car up there. yOf(i, x, z): the ground for things standing at centre-line point i (barriers).
+// Without g.cross these are the plain lookups.
+export function crossover(c, g, fieldAt, gy) {
+  const X = g.cross;
+  if (!X) return { at: (x, z) => fieldAt(x, z), gyAt: (x, z) => gy(x, z), yOf: (i, x, z) => gy(x, z), deckY: null };
+  const { P, N, SS, ix, atS } = c, [s0, s1] = X.span, R2 = X.r * X.r, i0 = Math.floor((s0 - 45) / SS), i1 = Math.ceil((s1 + 45) / SS);
+  const upAt = (x, z) => {
+    let bd = 1e9, bs = 0, bq = 0;
+    for (let k = i0; k < i1; k++) {
+      const a = P[ix(k)], b = P[ix(k + 1)], dx = b.x - a.x, dz = b.z - a.z, px = x - a.x, pz = z - a.z, t = clamp((px * dx + pz * dz) / (dx * dx + dz * dz), 0, 1), ex = px - t * dx, ez = pz - t * dz, d = Math.hypot(ex, ez);
+      if (d < bd) { bd = d; bs = (k + t) * SS; bq = dx * pz - dz * px > 0 ? 0 : 1; }
+    }
+    return { d: bd, s: bs, k: atS(bs), side: bq };
+  };
+  const near = (x, z) => (x - X.x) ** 2 + (z - X.z) ** 2 < R2, up = h => h > s0 - 30 && h < s1 + 30;
+  const at = (x, z, hint) => {
+    const f = fieldAt(x, z); if (!near(x, z)) return f;
+    if (hint != null && !up(hint)) return f;
+    const u = upAt(x, z); return hint != null || u.d < f.d ? u : f;
+  };
+  // the deck follows the road heights; the bake ends it where the ground under the upper road is back at road height
+  const road = s => { const a = s / SS, i = Math.floor(a); return lerp(g.road[ix(i)], g.road[ix(i + 1)], a - i); };
+  const deckY = s => road(s);
+  const onDeck = s => s >= s0 && s <= s1;
+  const gyAt = (x, z, hint) => { if (!(hint >= s0 - 12 && hint <= s1 + 12)) return gy(x, z); const s = upAt(x, z).s; return onDeck(s) ? deckY(s) : gy(x, z); };
+  const yOf = (i, x, z) => onDeck(i * SS) ? deckY(i * SS) : gy(x, z);
+  return { at, gyAt, yOf, deckY, upAt, onDeck };
 }

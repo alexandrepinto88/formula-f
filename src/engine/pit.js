@@ -117,7 +117,7 @@ export function makePit(trk, M, veh, beside, drive = { wheelbase: LB, steerMax: 
   const latP = trk.latP;
   // drive into the lane: the car follows the lane at the limiter, stops at the box, then leaves
   function enterPit(S, u, v) {
-    const a = trk.at(S.x, S.z); S.call = false; S.pit = { u, ph: 'in', t: 0, u0: u, lat: latP(a) - pathD(u), x: S.x, z: S.z }; S.v = v; S.inLane = true; S.exitRoad = false;
+    const a = trk.at(S.x, S.z, S.s); S.call = false; S.pit = { u, ph: 'in', t: 0, u0: u, lat: latP(a) - pathD(u), x: S.x, z: S.z }; S.v = v; S.inLane = true; S.exitRoad = false;
     const nx = (comp + 1) % COMP.length; matNew.color.set(COMP[nx][1]); matOld.color.set(COMP[comp][1]);
   }
   // returns the acceleration; events: gun(), party(), done()

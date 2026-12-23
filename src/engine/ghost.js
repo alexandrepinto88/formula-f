@@ -30,7 +30,7 @@ export function makeGhostMesh(veh, gy) {
   // place it: position, heading, steering, distance run (for the wheels), pedal (-1..1), distance to the player's car
   function show(x, z, h, st, run, ped, d, t, calm) {
     const dt = clamp(t - pedT, 0, .1); pedT = t; pedNow = lerp(pedNow, ped, 1 - Math.exp(-14 * dt)); hNow.copy(hOff).lerp(pedNow > 0 ? hGo : hStop, Math.min(1, Math.abs(pedNow) * 1.05));
-    const f = V(Math.cos(h), 0, -Math.sin(h)), r = V(-f.z, 0, f.x), g4 = (q, w) => gy(x + f.x * q + r.x * w, z + f.z * q + r.z * w), y1 = g4(F, 0), y2 = g4(R, 0), y3 = g4(0, H), y4 = g4(0, -H);
+    const f = V(Math.cos(h), 0, -Math.sin(h)), r = V(-f.z, 0, f.x), g4 = (q, w) => gy(x + f.x * q + r.x * w, z + f.z * q + r.z * w, run), y1 = g4(F, 0), y2 = g4(R, 0), y3 = g4(0, H), y4 = g4(0, -H);
     const fx = V(f.x, (y1 - y2) / (F - R), f.z).normalize(), rz = V(r.x, (y3 - y4) / (2 * H), r.z).normalize(), uy = rz.clone().cross(fx).normalize(); rz.crossVectors(fx, uy);
     holo.position.set(x, (y1 + y2 + y3 + y4) / 4 + .02, z); holo.quaternion.setFromRotationMatrix(gm.makeBasis(fx, uy, rz));
     for (const w of holoW) { w.sp.rotation.z = -run / WR; if (w.front) w.st.rotation.y = st; }

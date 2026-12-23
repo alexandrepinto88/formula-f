@@ -68,8 +68,8 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
     snap() { snap = true; },
     place,
     reset() { const p = trk.g.practice; place(atS(p.s), p.off); clearPit(); Object.assign(S, { lapOn: false, half: false, lapT: 0, yaw: S.h + .75 }); snap = true; world.rules?.reset?.(); ev.onPitChange(); },
-    toTrack() { if (S.pit) return; place(at(S.x, S.z).k); clearPit(); snap = true; ev.onPitChange(); },
-    setAuto(v) { if (v && !S.pit && !S.exitRoad && (at(S.x, S.z).d > 9 || Math.cos(S.h - headOf(at(S.x, S.z).k)) < .5)) world.toTrack(); S.auto = v; if (v) S.robot = true; },
+    toTrack() { if (S.pit) return; place(at(S.x, S.z, S.s).k); clearPit(); snap = true; ev.onPitChange(); },
+    setAuto(v) { if (v && !S.pit && !S.exitRoad && (at(S.x, S.z, S.s).d > 9 || Math.cos(S.h - headOf(at(S.x, S.z, S.s).k)) < .5)) world.toTrack(); S.auto = v; if (v) S.robot = true; },
     // box button: stopped, go straight to the lane; moving, call the box for the next pass
     box() {
       if (S.pit) return;
@@ -89,10 +89,10 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   const qc = new T.Quaternion(), bm = new T.Matrix4();
 
   world.step = dt => {
-    const r = phys.step(S, K, dt, hooks), now = at(S.x, S.z);
-    world.rules?.update(dt, now, r.gas, r.brk);
+    const r = phys.step(S, K, dt, hooks), now = at(S.x, S.z, S.s);
+    world.rules?.update(dt, now, r.gas, r.brk); S.s = now.s; // the lap position is also the hint for the next step's lookups (crossover)
     // car on the ground
-    const f = V(Math.cos(S.h), 0, -Math.sin(S.h)), rr = V(-f.z, 0, f.x), h4 = (a, b) => gy(S.x + f.x * a + rr.x * b, S.z + f.z * a + rr.z * b);
+    const f = V(Math.cos(S.h), 0, -Math.sin(S.h)), rr = V(-f.z, 0, f.x), h4 = (a, b) => trk.gyAt(S.x + f.x * a + rr.x * b, S.z + f.z * a + rr.z * b, S.s);
     let a1 = h4(DM.front, 0), b1 = h4(DM.rear, 0), r1 = h4(0, DM.halfTrack), l1 = h4(0, -DM.halfTrack);
     // truck: its tyres climb onto the old cars (front-right, front-left, rear-right, rear-left, then the middle)
     const tyres = junk && [[DM.front, DM.halfTrack], [DM.front, -DM.halfTrack], [DM.rear, DM.halfTrack], [DM.rear, -DM.halfTrack], [0, 0]].map(([a, b]) => ({ x: S.x + f.x * a + rr.x * b, z: S.z + f.z * a + rr.z * b }));
@@ -137,11 +137,11 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
     if (junk && dt) { const hit = sp => sound.thud(Math.min(sp, 15)); pit.knockSigns(dt, S, DM, hit); boards.knock(dt, S, DM, hit); } // the truck knocks signs and boards over
     M.rain.emissiveIntensity = r.brk ? 4 : Math.sin(S.t * 14) > 0 ? 1.6 : .2;
     veh.state.waveT = Math.max(0, veh.state.waveT - dt); car.updateMatrixWorld(true); veh.pose(clamp(S.steer * (1 + a * .02), -vehData.steerMax, vehData.steerMax), S.t);
-    scen.cheer.uCar.value.set(S.x, S.z); scen.cheer.uT.value = calm ? 0 : S.t;
+    scen.cheer.uCar.value.set(S.x, S.z); scen.cheer.uT.value = calm ? 0 : S.t; scen.tick(calm ? 0 : S.t);
     bars.step(dt, S, car.position.y, sp => sound.thud(sp), puffs.puff, DM); puffs.step(dt); phys.revs(S, r.gas, dt); sound.engine(S, r.gas, dt);
     const [n, p] = world.nearestStand(); sound.crowd(dt, n, p, cam);
     const bay = S.pit && (S.pit.ph === 'stop' || S.pit.ph === 'in' && PIT.box - S.pit.u < 75);
-    camera.update(dt, { car, qc, slope: r.slope, a, off: r.off, gy, bay, pitSign: PIT.sign, steering: K.left || K.right, snap });
+    camera.update(dt, { car, qc, slope: r.slope, a, off: r.off, gy: (x, z) => trk.gyAt(x, z, S.s), bay, pitSign: PIT.sign, steering: K.left || K.right, snap });
     const cy = car.position.y; sun.position.set(S.x + 9, cy + 17, S.z + 11); sun.target.position.set(S.x, cy, S.z); snap = false;
     world.rules?.after?.();
     return { now, ...r };
@@ -160,7 +160,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   world.qualityLevel = () => level;
   world.size = () => { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   world.draw = () => renderer.render(scene, cam);
-  world.buildGhost = () => { ghostMesh = makeGhostMesh(veh, gy); scene.add(ghostMesh.holo); return ghostMesh; };
+  world.buildGhost = () => { ghostMesh = makeGhostMesh(veh, trk.gyAt); scene.add(ghostMesh.holo); return ghostMesh; };
   world.dispose = () => {
     camera.dispose(); sound.close();
     scene.traverse(o => { o.geometry?.dispose(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { for (const k in x) if (x[k]?.isTexture) x[k].dispose(); x.dispose(); }); });

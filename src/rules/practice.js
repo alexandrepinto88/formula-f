@@ -6,7 +6,7 @@ const GS = 5; // hologram sample: x, z, heading, steering, lap position; one eve
 export const validGhost = g => g && g.t > 30 && Array.isArray(g.p) && g.p.length > GS * 300 && g.p.every(Number.isFinite);
 
 export function makePractice({ trk, S, key, store, say, party, ghostMesh, calm }) {
-  const { TL, gy } = trk;
+  const { TL, gyAt } = trk;
   let rec = [], prevR = null, gi = 0, delta = null, holoOn = store.setting('holo', true);
   let ghost = store.ghost(key); if (!validGhost(ghost)) ghost = null;
   S.best = store.best(key);
@@ -17,7 +17,7 @@ export function makePractice({ trk, S, key, store, say, party, ghostMesh, calm }
     if (Array.isArray(ghost.c) && ghost.c.length === n && ghost.c.every(Number.isFinite)) { ped = ghost.c.map(v => clamp(v / 100, -1, 1)); return; }
     const at2 = i => clamp(i, 0, n - 1) * GS, v = [...Array(n)].map((_, i) => { const a = at2(i - 2), b = at2(i + 2), d = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1]); return d / Math.max(.1, (b - a) / GS * .1); });
     for (let i = 0; i < n; i++) {
-      const a = Math.max(0, i - 2), b = Math.min(n - 1, i + 2), o = i * GS, h = p[o + 2], w = Math.max(1, v[i]), slope = (gy(p[o] + Math.cos(h) * 2, p[o + 1] - Math.sin(h) * 2) - gy(p[o] - Math.cos(h) * 2, p[o + 1] + Math.sin(h) * 2)) / 4, f = (v[b] - v[a]) / ((b - a) * .1) + .00103 * w * w + 9.8 * slope;
+      const a = Math.max(0, i - 2), b = Math.min(n - 1, i + 2), o = i * GS, h = p[o + 2], w = Math.max(1, v[i]), slope = (gyAt(p[o] + Math.cos(h) * 2, p[o + 1] - Math.sin(h) * 2, p[o + 4]) - gyAt(p[o] - Math.cos(h) * 2, p[o + 1] + Math.sin(h) * 2, p[o + 4])) / 4, f = (v[b] - v[a]) / ((b - a) * .1) + .00103 * w * w + 9.8 * slope;
       ped.push(f > 0 ? clamp(f / Math.min(13, 700 / w) * 1.15 - .1, 0, 1) : -clamp((-f - 3) / (24 + .003 * w * w) * 1.2, 0, 1));
     }
   }

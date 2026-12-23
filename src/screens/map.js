@@ -14,13 +14,18 @@ export const cornerName = c => c[0] || `Curva ${c[4]}`;
 export function makeMap(trk, plan, paintOf) {
   const { P, Nr, TL, atS, ix, PIT, laneD, CORNERS, headOf } = trk;
   const mc = $('map'), mg = mc.getContext('2d'), MW = 170, MH = 250, MR = Math.min(3, Math.max(2, devicePixelRatio)); mc.width = MW * MR; mc.height = MH * MR;
-  const bx = [Math.min(...P.map(p => p.x)), Math.max(...P.map(p => p.x)), Math.min(...P.map(p => p.z)), Math.max(...P.map(p => p.z))], ms = Math.min((MW - 28) / (bx[1] - bx[0]), (MH - 28) / (bx[3] - bx[2])), mp = p => [(p.x - (bx[0] + bx[1]) / 2) * ms + MW / 2, (p.z - (bx[2] + bx[3]) / 2) * ms + MH / 2];
+  // a track wider than the box (Suzuka) is turned a quarter turn so it fills the box; the start ends up at the bottom
+  const wide = (Math.max(...P.map(p => p.x)) - Math.min(...P.map(p => p.x))) / (Math.max(...P.map(p => p.z)) - Math.min(...P.map(p => p.z))) > 1.15;
+  const th = !wide ? 0 : P[0].x > (Math.min(...P.map(p => p.x)) + Math.max(...P.map(p => p.x))) / 2 ? Math.PI / 2 : -Math.PI / 2;
+  const co = Math.cos(th), si = Math.sin(th), R = (x, z) => [x * co - z * si, x * si + z * co], rn = n => { const [x, z] = R(n.x, n.z); return { x, z }; };
+  const RP = P.map(p => R(p.x, p.z)), bx = [Math.min(...RP.map(p => p[0])), Math.max(...RP.map(p => p[0])), Math.min(...RP.map(p => p[1])), Math.max(...RP.map(p => p[1]))], ms = Math.min((MW - 28) / (bx[1] - bx[0]), (MH - 28) / (bx[3] - bx[2]));
+  const mp = p => { const [x, z] = R(p.x, p.z); return [(x - (bx[0] + bx[1]) / 2) * ms + MW / 2, (z - (bx[2] + bx[3]) / 2) * ms + MH / 2]; };
   const mbase = document.createElement('canvas'); mbase.width = mc.width; mbase.height = mc.height;
   {
     const g = mbase.getContext('2d'); g.scale(MR, MR); g.lineJoin = g.lineCap = 'round'; g.beginPath();
     for (let u = 20; u < PIT.end - 20; u += 5) { const k = atS((PIT.in + u) % TL), d = (laneD(u) + 8) * PIT.sign; g[u > 20 ? 'lineTo' : 'moveTo'](...mp({ x: P[k].x + Nr[k].x * d, z: P[k].z + Nr[k].z * d })); }
     g.strokeStyle = '#7fc4ff'; g.lineWidth = 1.6; g.stroke(); g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...mp(p))); g.closePath(); g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.stroke(); g.strokeStyle = '#5b616c'; g.lineWidth = 2.4; g.stroke();
-    const [a, b] = mp(P[0]), n = Nr[0]; g.strokeStyle = '#ff3b48'; g.lineWidth = 3; g.beginPath(); g.moveTo(a - n.x * 7, b - n.z * 7); g.lineTo(a + n.x * 7, b + n.z * 7); g.stroke();
+    const [a, b] = mp(P[0]), n = rn(Nr[0]); g.strokeStyle = '#ff3b48'; g.lineWidth = 3; g.beginPath(); g.moveTo(a - n.x * 7, b - n.z * 7); g.lineTo(a + n.x * 7, b + n.z * 7); g.stroke();
   }
   const heat = k => { const v = plan[k]; return v < 32 ? '#ff3b48' : v < 55 ? '#ff9a1f' : '#ffe14d'; };
   const NAMES = cornerGroups(CORNERS), list = $('turns'); list.textContent = '';
@@ -35,11 +40,11 @@ export function makeMap(trk, plan, paintOf) {
     const here = CORNERS.findIndex(c => S.s < c[2]), cur = here < 0 ? 0 : here;
     if (namesOn && !quiet) {
       const z = 1 / mScale; mg.font = `800 ${11 * z}px Saira,Arial,sans-serif`; mg.textAlign = 'center'; mg.textBaseline = 'middle'; mg.lineJoin = 'round';
-      spots.forEach((q, i) => { const p = P[q.k], n = Nr[q.k], [a, b] = mp(p), d = 10.5 * Math.max(1, z * .92), x = clamp(a + n.x * q.o * d, 8 * z, MW - 8 * z), y = clamp(b + n.z * q.o * d, 7 * z, MH - 7 * z); mg.lineWidth = 3 * z; mg.strokeStyle = '#15171c'; mg.strokeText(i + 1, x, y); mg.fillStyle = i === cur ? '#ffe14d' : '#fff'; mg.fillText(i + 1, x, y); });
+      spots.forEach((q, i) => { const p = P[q.k], n = rn(Nr[q.k]), [a, b] = mp(p), d = 10.5 * Math.max(1, z * .92), x = clamp(a + n.x * q.o * d, 8 * z, MW - 8 * z), y = clamp(b + n.z * q.o * d, 7 * z, MH - 7 * z); mg.lineWidth = 3 * z; mg.strokeStyle = '#15171c'; mg.strokeText(i + 1, x, y); mg.fillStyle = i === cur ? '#ffe14d' : '#fff'; mg.fillText(i + 1, x, y); });
       [...list.children].forEach((li, i) => li.classList.toggle('on', cur + 1 >= NAMES[i].from && cur + 1 <= NAMES[i].to)); mg.lineWidth = 4.6;
     }
     if (holo) { const [u, v] = mp({ x: holo.x, z: holo.z }); mg.beginPath(); mg.arc(u, v, 5, 0, 7); mg.fillStyle = holo.colour; mg.strokeStyle = '#15171c'; mg.lineWidth = 1.5; mg.fill(); mg.stroke(); }
-    const [x, y] = mp(S); mg.save(); mg.translate(x, y); mg.rotate(-S.h); mg.beginPath(); mg.moveTo(10, 0); mg.lineTo(-6, 6.5); mg.lineTo(-3, 0); mg.lineTo(-6, -6.5); mg.closePath(); mg.fillStyle = paintOf(); mg.strokeStyle = '#fff'; mg.lineWidth = 2; mg.stroke(); mg.fill(); mg.restore();
+    const [x, y] = mp(S); mg.save(); mg.translate(x, y); mg.rotate(th - S.h); mg.beginPath(); mg.moveTo(10, 0); mg.lineTo(-6, 6.5); mg.lineTo(-3, 0); mg.lineTo(-6, -6.5); mg.closePath(); mg.fillStyle = paintOf(); mg.strokeStyle = '#fff'; mg.lineWidth = 2; mg.stroke(); mg.fill(); mg.restore();
     const wrong = S.v > 4 && Math.cos(S.h - headOf(k)) < -.3; let c = CORNERS.find(c => S.s < c[2]) || CORNERS[0], d = c[1] - S.s; if (d < -500) d += TL;
     $('nx').textContent = wrong ? 'Contramão!' : (namesOn && c[0] ? c[4] + '. ' : '') + cornerName(c);
     $('nd').textContent = wrong ? 'Dê meia-volta' : d > 0 ? `em ${Math.round(d / 10) * 10} m` : 'agora';

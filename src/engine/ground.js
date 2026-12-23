@@ -1,6 +1,7 @@
 // The ground: one terrain mesh, with the road, kerbs, gravel, pit lane and grid painted by its shader
 // from the distance field. Version 1's method, generalised to any track file.
 import * as T from 'three';
+import { deckGeometry } from './crossover.js';
 
 function noiseTex(rnd) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256);
@@ -25,10 +26,12 @@ export function makeGround(trk, rnd) {
   const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
   const m = new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .5 });
   const uniforms = { tS: { value: dtex(F, GW, GH, T.RGFormat) }, tP: { value: dtex(PT, N, 3, T.RGBAFormat) }, tN: { value: noise } };
-  m.onBeforeCompile = s => {
+  // deck: a road surface off the ground (a bridge), painted the same way, but its distance from the centre line, lap
+  // position and side come with each vertex (aDS) instead of from the distance field
+  const paint = deck => s => {
     Object.assign(s.uniforms, uniforms);
-    s.vertexShader = 'varying vec2 vXZ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvXZ=position.xz;');
-    s.fragmentShader = `varying vec2 vXZ;uniform highp sampler2D tS,tP;uniform sampler2D tN;
+    s.vertexShader = (deck ? 'attribute vec3 aDS;varying vec3 vDS;' : '') + 'varying vec2 vXZ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvXZ=(modelMatrix*vec4(position,1.)).xz;' + (deck ? 'vDS=aDS;' : ''));
+    s.fragmentShader = (deck ? 'varying vec3 vDS;' : '') + `varying vec2 vXZ;uniform highp sampler2D tS,tP;uniform sampler2D tN;
 #define LAP ${f1(TL)}
 #define NS ${N}
 #define SHIFT ${f1(SHIFT)}
@@ -41,13 +44,13 @@ float sOf(vec4 t){return t.g<0.?-1.-t.g:t.g;}
  vec3 n1=texture2D(tN,vXZ*.035).rgb,n2=texture2D(tN,vXZ*.0021).rgb,n3=texture2D(tN,vXZ*.007).rgb;
  vec3 col=mix(C(84.,146.,48.),C(112.,170.,62.),n3.r*.55+n2.g*.45)*(.86+.28*n1.r);
  vec2 u=(vXZ-vec2(${f1(OX)},${f1(OZ)}))/${f1(C)}-.5;
- if(u.x>1.&&u.y>1.&&u.x<${GW - 3}.&&u.y<${GH - 3}.){
+ ${deck ? `{float d=vDS.x,s=vDS.y,lft=vDS.z;` : `if(u.x>1.&&u.y>1.&&u.x<${GW - 3}.&&u.y<${GH - 3}.){
   ivec2 i=ivec2(floor(u));vec2 f=fract(u);
   vec4 a=texelFetch(tS,i,0),b=texelFetch(tS,i+ivec2(1,0),0),c=texelFetch(tS,i+ivec2(0,1),0),e4=texelFetch(tS,i+ivec2(1,1),0),nn=texelFetch(tS,i+ivec2(step(.5,f.x),step(.5,f.y)),0);
   float sa=sOf(a),sb=sOf(b),sc=sOf(c),se=sOf(e4),lft=nn.g<0.?1.:0.;
   float d=mix(mix(a.r,b.r,f.x),mix(c.r,e4.r,f.x),f.y),s=mix(mix(sa,sb,f.x),mix(sc,se,f.x),f.y);
   if(max(max(sa,sb),max(sc,se))-min(min(sa,sb),min(sc,se))>20.)s=sOf(nn);
-  s=mod(s+SHIFT,LAP);
+  s=mod(s+SHIFT,LAP);`}
   // edges are softened by how much the distance (across the road) or the lap position (along it) changes per pixel,
   // not by the pixel's size on the ground: far away, looking along the road, it stays sharp instead of melting into the grass
   float px=fwidth(d)+.004,ps=fwidth(s)+.004;
@@ -81,8 +84,15 @@ float sOf(vec4 t){return t.g<0.?-1.-t.g:t.g;}
    col=mix(col,asp,clamp(-e/px+.5,0.,1.));}}
  diffuseColor.rgb=col;`);
   };
+  m.onBeforeCompile = paint(false);
   const ground = new T.Mesh(geo, m); ground.receiveShadow = true;
   const group = new T.Group(); group.add(ground);
+  // a crossover's deck and the embankment under it: same paint, pulled a hair towards the camera where it meets the ground
+  if (trk.g.cross) {
+    const dm = new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    dm.onBeforeCompile = paint(true); dm.customProgramCacheKey = () => 'ground-deck'; // same function text as the ground's: keep the programs apart
+    const deck = new T.Mesh(deckGeometry(trk), dm); deck.receiveShadow = deck.castShadow = true; group.add(deck);
+  }
   for (const w of g.water || []) {
     const o = new T.Mesh(new T.CircleGeometry(1, 64), new T.MeshStandardMaterial({ color: '#2f8fc4', roughness: .12, metalness: .3 }));
     o.rotation.x = -Math.PI / 2; o.scale.set(w.a * 1.06, w.b * 1.06, 1); o.position.set(w.x, w.y - .1, w.z); o.receiveShadow = true; group.add(o);

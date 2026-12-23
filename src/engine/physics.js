@@ -20,7 +20,7 @@ export function makePhysics(trk, veh, dims) {
   // one step. K: pedals and steering (0/1). hooks: enterPit(u,v), pitMove(dt) -> acc, thud(speed). Returns what the rest of the game needs.
   function step(S, K, dt, hooks) {
     S.t += dt; let turn = K.left - K.right, gas = K.up, brk = K.down;
-    const a0 = at(S.x, S.z), k = a0.k, sd = side[a0.side], u0 = pu(a0.s), lv = u0 < PIT.end && a0.side === PIT.q && Math.abs(a0.d - laneD(u0)) < PIT.half + .6, e = a0.d - WD[a0.side][k];
+    const a0 = at(S.x, S.z, S.s), k = a0.k, sd = side[a0.side], u0 = pu(a0.s), lv = u0 < PIT.end && a0.side === PIT.q && Math.abs(a0.d - laneD(u0)) < PIT.half + .6, e = a0.d - WD[a0.side][k];
     const onGravel = !lv && sd.grav[k] > .5 && e > 4.2 && e < sd.B[k], paved = lv || sd.grav[k] < -.5 && e < sd.B[k] + 2, off = e > (kerb[k] ? 1.6 : .4) && !paved, mu = !off ? 1 : onGravel ? veh.mu.gravel : veh.mu.grass, G = grip(S.v) * mu;
     if (!S.pit && dt && S.v > 4 && u0 < PIT.end && Math.cos(S.h - headOf(k)) > .7) {
       if (S.call && u0 < 40 && a0.d < WD[a0.side][k] + 3) hooks.enterPit(u0, S.v);
@@ -35,7 +35,7 @@ export function makePhysics(trk, veh, dims) {
       const pl = S.exitRoad ? planX : plan, vt = Math.min(pl[k], pl[ix(k + 1)]); gas = S.v < vt ? 1 : 0; brk = S.v > vt + 1 ? 1 : 0;
       S.steer += clamp(clamp(Math.atan(2 * LB * Math.sin(er) / D2), -lim, lim) - S.steer, -2.5 * dt, 2.5 * dt);
     } else { const want = turn * lim, r = Math.max(lim, .02) * (turn && Math.sign(turn) !== -Math.sign(S.steer) ? 3.6 : 7) * dt; S.steer += clamp(want - S.steer, -r, r); }
-    const gy = trk.gy, f0x = Math.cos(S.h), f0z = -Math.sin(S.h), yF = gy(S.x + f0x * AXL, S.z + f0z * AXL), yB = gy(S.x - f0x * AXL, S.z - f0z * AXL), slope = (yF - yB) / (2 * AXL), av = Math.abs(S.v);
+    const gy = (x, z) => trk.gyAt(x, z, S.s), f0x = Math.cos(S.h), f0z = -Math.sin(S.h), yF = gy(S.x + f0x * AXL, S.z + f0z * AXL), yB = gy(S.x - f0x * AXL, S.z - f0z * AXL), slope = (yF - yB) / (2 * AXL), av = Math.abs(S.v);
     let acc = 0;
     if (S.pit) { acc = hooks.pitMove(dt); gas = acc > 1 ? 1 : 0; brk = acc < -3 ? 1 : 0; }
     else {
@@ -48,7 +48,7 @@ export function makePhysics(trk, veh, dims) {
     const bounce = (a, nx, nz, inc, k2) => { if (inc > 0) { if (inc > .2 && Math.abs(S.v) > 6) hooks.thud(Math.abs(S.v)); if (inc > .55) S.v *= -.22; else { S.v *= 1 - Math.min(.9, inc * 4 * dt + inc * k2); const tan = headOf(a.k) + (Math.cos(S.h - headOf(a.k)) < 0 ? Math.PI : 0); S.h += wrap(tan - S.h) * Math.min(1, 6 * dt); } } };
     // pit wall: solid from either side
     if (!S.pit) {
-      const a = at(S.x, S.z), w = walled(a.k) && a.side === PIT.q; if (!walled(a.k)) S.inLane = null; else if (S.inLane === null) S.inLane = a.side === PIT.q && a.d > PIT.wall;
+      const a = at(S.x, S.z, S.s), w = walled(a.k) && a.side === PIT.q; if (!walled(a.k)) S.inLane = null; else if (S.inLane === null) S.inLane = a.side === PIT.q && a.d > PIT.wall;
       if (w || walled(a.k) && S.inLane) {
         const lat = latP(a), over = S.inLane ? PIT.wall + wallGap - lat : lat - (PIT.wall - wallGap);
         if (over > 0) { const sg = S.inLane ? 1 : -1, nx = Nr[a.k].x * ps * sg, nz = Nr[a.k].z * ps * sg, m = Math.min(over, (Math.abs(S.v) + 12) * dt); S.x += nx * m; S.z += nz * m; const inc = -(Math.cos(S.h) * nx - Math.sin(S.h) * nz) * Math.sign(S.v); bounce(a, nx, nz, inc, .2); }
@@ -56,7 +56,7 @@ export function makePhysics(trk, veh, dims) {
     }
     // guard rail
     {
-      const a = at(S.x, S.z), b = side[a.side], over = a.d - (b.B[a.k] - railIn);
+      const a = at(S.x, S.z, S.s), b = side[a.side], over = a.d - (b.B[a.k] - railIn);
       if (!S.pit && b.has[a.k] && over > 0 && a.d < CAP - 1) {
         const nx = Nr[a.k].x * b.nsign, nz = Nr[a.k].z * b.nsign, inc = (Math.cos(S.h) * nx - Math.sin(S.h) * nz) * Math.sign(S.v);
         const m = Math.min(over, (Math.abs(S.v) + 12) * dt); S.x -= nx * m; S.z -= nz * m;

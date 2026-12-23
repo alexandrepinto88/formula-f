@@ -7,7 +7,7 @@ import { std } from './materials.js';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
 export function makeBarriers(trk, rnd) {
-  const { P, Nr, N, ix, side, gy, PIT, garage } = trk, root = new T.Group();
+  const { P, Nr, N, ix, side, gy, yOf, PIT, garage } = trk, root = new T.Group();
   // rails and walls: one strip mesh each
   const strip = (kinds, off, lo, hi, mat) => {
     const pos = [], idx = [];
@@ -16,7 +16,7 @@ export function makeBarriers(trk, rnd) {
       const o = pos.length / 3, ri = b.nsign * (b.B[i] + off(b.bar[i])), rj = b.nsign * (b.B[j] + off(b.bar[j]));
       // on the inside of a bend tighter than the barrier's distance the offset line runs backwards: leave that bit out
       if ((P[j].x + Nr[j].x * rj - P[i].x - Nr[i].x * ri) * (P[j].x - P[i].x) + (P[j].z + Nr[j].z * rj - P[i].z - Nr[i].z * ri) * (P[j].z - P[i].z) <= 0) continue;
-      for (const k of [i, j]) { const r = k === i ? ri : rj, x = P[k].x + Nr[k].x * r, z = P[k].z + Nr[k].z * r, y = gy(x, z); pos.push(x, y + lo, z, x, y + hi, z); }
+      for (const k of [i, j]) { const r = k === i ? ri : rj, x = P[k].x + Nr[k].x * r, z = P[k].z + Nr[k].z * r, y = yOf(k, x, z); pos.push(x, y + lo, z, x, y + hi, z); }
       idx.push(o, o + 1, o + 2, o + 2, o + 1, o + 3);
     }
     if (!pos.length) return;

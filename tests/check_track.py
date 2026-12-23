@@ -10,10 +10,10 @@ JS = '''([n, dt]) => { const f = window.ff, t = f.trk, S = f.S; document.getElem
   const laps = []; let last = S.last, i = 0, worst = [0, 0], minV = 1e9, slow = [], hits = 0, prevV = 0, yErr = 0, roll = 0, pitch = [0, 0], top = 0;
   while (laps.length < n && i < 60 * 300 * n) {
     f.step(dt); i++;
-    const a = t.at(S.x, S.z), e = a.d - t.WD[a.side][a.k];
+    const a = t.at(S.x, S.z, S.s), e = a.d - t.WD[a.side][a.k];
     if (laps.length && e > worst[0]) worst = [e, Math.round(S.s)];
     if (laps.length && S.v < prevV - 3) hits++; prevV = S.v;
-    const car = f.game.world.veh.car, y = t.gy(S.x, S.z); yErr = Math.max(yErr, Math.abs(car.position.y - y));
+    const car = f.game.world.veh.car, y = t.gyAt(S.x, S.z, S.s); yErr = Math.max(yErr, Math.abs(car.position.y - y));
     roll = Math.max(roll, Math.abs(S.roll)); pitch = [Math.max(pitch[0], S.dive), Math.min(pitch[1], S.dive)]; top = Math.max(top, S.v);
     if (f.S.last !== last) { last = S.last; laps.push(+S.last.toFixed(3)); }
   }

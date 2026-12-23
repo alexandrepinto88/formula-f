@@ -2,6 +2,7 @@
 // Long things (stands, buildings, woods) are cut into pieces that follow the bend of the road.
 import * as T from 'three';
 import { clamp, lerp } from '../util.js';
+import { makeCrossover } from './crossover.js';
 import { std, canvasTex } from './materials.js';
 import { mesh } from './vehicle.js';
 import { mergeStatic } from './batch.js';
@@ -186,12 +187,13 @@ export function makeScenery(trk, M, rnd) {
   }
 
   // ---------- trees: chunks of instanced trunks and crowns, so whole chunks drop out of view
-  const trees = [], spruces = [];
+  const trees = [], spruces = [], blockers = []; // blockers: circles trees keep out of (park buildings, the wheel)
   const within = (s, a, b) => { a = (a % TL + TL) % TL; b = (b % TL + TL) % TL; return a <= b ? s >= a && s <= b : s >= a || s <= b; };
   const okTree = (x, z, clear) => {
     const a = at(x, z); if (a.d < side[a.side].B[a.k] + clear) return false;
     for (const f of footprints) if (a.side === f.q && within(a.s, f.s0, f.s1) && a.d >= f.o0 - 3 && a.d <= f.o1 + 3) return false;
     for (const w of g.water || []) if (Math.hypot((x - w.x) / w.a, (z - w.z) / w.b) < 1.25) return false;
+    for (const [bx, bz, r] of blockers) if ((x - bx) ** 2 + (z - bz) ** 2 < r * r) return false;
     return true;
   };
   function woods(o) {
@@ -260,6 +262,80 @@ export function makeScenery(trk, M, rnd) {
     }
   }
 
+  // Ferris wheel: two white rims on spokes, an A-frame each side, cabins in bright colours that stay level while the
+  // wheel turns slowly (tick). o.off: metres from the centre line to its middle; o.d: wheel across; o.h: top height.
+  const wheels = [];
+  function wheel(o) {
+    const q = o.side, R = (o.d || 46) / 2, Hc = (o.h || 50) - R - 1.6, grp = beside(o.s, q, o.off || 80);
+    grp.rotation.y += o.yaw ?? (q ? -.8 : .8); /* about 45 degrees: round from the last corner, still wide from the straight */ blockers.push([grp.position.x, grp.position.z, R + 6]);
+    const wM = std('#f3f4f6', { roughness: .45, metalness: .2 }), G = [];
+    const bar = (a, b, r) => { const d = new T.Vector3().subVectors(b, a), g = new T.CylinderGeometry(r, r, d.length(), 6, 1, true); g.translate(0, d.length() / 2, 0); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.clone().normalize())); g.translate(a.x, a.y, a.z); return g; };
+    for (const z of [-2.4, 2.4]) { // legs: an A each side of the hub, standing on the ground
+      for (const x of [-R * .5, R * .5]) G.push(bar(new T.Vector3(x, -1, z * 2.6), new T.Vector3(0, Hc, z), .55));
+      G.push(bar(new T.Vector3(-R * .3, Hc * .38, z * 1.98), new T.Vector3(R * .3, Hc * .38, z * 1.98), .3));
+    }
+    mesh(mergeGeometries(G.map(g => g.toNonIndexed())), wM, [0, 0, 0], grp);
+    // the turning part, kept out of the static merge
+    const rot = new T.Group(); rot.position.set(0, Hc, 0); rot.userData.keep = true; grp.add(rot);
+    const W = [], NS = 32;
+    for (const z of [-1.8, 1.8]) { const t = new T.TorusGeometry(R, .32, 6, 96); t.translate(0, 0, z); W.push(t.toNonIndexed()); const t2 = new T.TorusGeometry(R * .93, .16, 5, 96); t2.translate(0, 0, z); W.push(t2.toNonIndexed()); }
+    for (let k = 0; k < NS; k++) { const a = k / NS * 6.283, c = Math.cos(a), sn = Math.sin(a);
+      for (const z of [-1.8, 1.8]) W.push(bar(new T.Vector3(0, 0, z * .5), new T.Vector3(c * R, sn * R, z), .09).toNonIndexed());
+      W.push(bar(new T.Vector3(c * R, sn * R, -1.8), new T.Vector3(c * R, sn * R, 1.8), .12).toNonIndexed());
+    }
+    const hub = new T.CylinderGeometry(1.3, 1.3, 5.2, 12); hub.rotateX(Math.PI / 2); W.push(hub.toNonIndexed());
+    mesh(mergeGeometries(W), wM, [0, 0, 0], rot);
+    const cabG = new T.CylinderGeometry(1.15, 1.25, 2.3, 8); cabG.translate(0, -1.45, 0);
+    const cols = ['#e8343c', '#ffc400', '#1e7be6', '#22b35b', '#ff7a1a', '#c23fd6', '#f2f2f2', '#14b8c9'];
+    const cabs = inst(cabG, std('#fff', { roughness: .5 }), [...Array(NS)].map((_, k) => ({ p: [0, 0, 0], s: [1, 1, 1], c: cols[k % cols.length] })), grp);
+    cabs.userData.keep = true; cabs.castShadow = true; cabs.frustumCulled = false;
+    wheels.push({ rot, cabs, R, Hc, NS, a: 0 });
+    // a light on top
+    mesh(new T.SphereGeometry(.7, 10, 8), std('#ff2a2a', { emissive: '#ff1010', emissiveIntensity: 1.5 }), [0, Hc + R + .6, 0], grp, false); // stays on top while the wheel turns
+  }
+  const D2 = new T.Object3D();
+  const tick = t => { for (const w of wheels) { const a = t * .02; w.rot.rotation.z = a; for (let k = 0; k < w.NS; k++) { const b = a + k / w.NS * 6.283; D2.position.set(Math.cos(b) * w.R, w.Hc + Math.sin(b) * w.R, 0); D2.updateMatrix(); w.cabs.setMatrixAt(k, D2.matrix); } w.cabs.instanceMatrix.needsUpdate = true; } };
+  // amusement park around the wheel: low pavilions with bright roofs, a small coaster with one loop, flags
+  function park(o) {
+    const q = o.side, L = o.len || 200, D = o.depth || 100, i = atS((o.s + TL) % TL), n = side[q].nsign;
+    const cx = P[i].x + Nr[i].x * n * o.off, cz = P[i].z + Nr[i].z * n * o.off, ax = Tg[i].x, az = Tg[i].z, ox = Nr[i].x * n, oz = Nr[i].z * n;
+    const wh = list.find(w => w.type === 'wheel'), wp = wh && (() => { const j = atS(wh.s), m = side[wh.side].nsign; return [P[j].x + Nr[j].x * m * wh.off, P[j].z + Nr[j].z * m * wh.off]; })();
+    const okAt = (x, z, r) => { const a = at(x, z); if (a.d < side[a.side].B[a.k] + r + 6) return false; return !wp || Math.hypot(x - wp[0], z - wp[1]) > 30 + r; };
+    const roofs = ['#e8343c', '#1e7be6', '#ffc400', '#22b35b', '#ff7a1a', '#c23fd6'], wallM = std('#f1ede4', { roughness: .9 });
+    let made = 0;
+    for (let k = 0; k < 90 && made < 14; k++) {
+      const u = (rnd() - .5) * L * .9, v = (rnd() - .5) * D * .9, x = cx + ax * u + ox * v, z = cz + az * u + oz * v, w = 10 + rnd() * 14, d = 8 + rnd() * 8, h = 4 + rnd() * 4;
+      if (!okAt(x, z, Math.max(w, d) / 2)) continue; made++; blockers.push([x, z, Math.hypot(w, d) / 2 + 3]);
+      const g = new T.Group(); g.position.set(x, gy(x, z), z); g.rotation.y = rnd() * 3; root.add(g);
+      mesh(new T.BoxGeometry(w, h, d), wallM, [0, h / 2 - .3, 0], g, false);
+      const rf = new T.ConeGeometry(Math.hypot(w, d) / 2 * 1.02, 2.6, 4, 1); rf.rotateY(Math.PI / 4); rf.scale(w / Math.hypot(w, d) * 1.414, 1, d / Math.hypot(w, d) * 1.414);
+      mesh(rf, std(roofs[made % roofs.length], { roughness: .7 }), [0, h - .3 + 1.3, 0], g, false);
+    }
+    // coaster: a loop and a looping track on posts, somewhere clear
+    for (let k = 0; k < 40; k++) {
+      const u = (rnd() - .5) * L * .7, v = (rnd() - .5) * D * .6, x = cx + ax * u + ox * v, z = cz + az * u + oz * v;
+      if (!okAt(x, z, 32)) continue; blockers.push([x, z, 32]);
+      const g = new T.Group(), y0 = gy(x, z); g.position.set(x, y0, z); g.rotation.y = rnd() * 6; root.add(g);
+      const pts = []; for (let j = 0; j < 24; j++) { const a = j / 24 * 6.283; pts.push(new T.Vector3(Math.cos(a) * 26, 4 + 3.5 * Math.sin(a * 3) + 2.5, Math.sin(a) * 13)); }
+      const trackM = std('#1e7be6', { roughness: .4, metalness: .4 }), postM = std('#e9e9e6', { roughness: .6 });
+      mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), 160, .45, 6, true), trackM, [0, 0, 0], g);
+      const loop = new T.TorusGeometry(7, .45, 6, 40); mesh(loop, trackM, [0, 9, 13], g);
+      const P2 = []; for (let j = 0; j < 24; j += 2) { const p = pts[j]; const c = new T.CylinderGeometry(.22, .22, p.y + .5, 5, 1, true); c.translate(p.x, (p.y + .5) / 2 - .5, p.z); P2.push(c); }
+      for (const xx of [-4, 4]) { const c = new T.CylinderGeometry(.3, .3, 9, 5, 1, true); c.translate(xx, 4.5, 13); P2.push(c); }
+      mesh(mergeGeometries(P2.map(c => c.toNonIndexed())), postM, [0, 0, 0], g);
+      break;
+    }
+    // flags on poles along the park's road-side edge
+    const flagM = cols => cols.map(c => std(c, { roughness: .8 }));
+    const fM = flagM(['#e8343c', '#ffc400', '#1e7be6', '#22b35b', '#f2f2f2']);
+    for (let k = 0; k < 14; k++) {
+      const u = (k / 13 - .5) * L * .8, v = -D * .46, x = cx + ax * u + ox * v, z = cz + az * u + oz * v; if (!okAt(x, z, 1)) continue;
+      const g = new T.Group(); g.position.set(x, gy(x, z), z); g.rotation.y = Math.atan2(-az, ax); root.add(g);
+      mesh(new T.CylinderGeometry(.08, .1, 9, 5, 1, true), M.white, [0, 4.5, 0], g, false);
+      mesh(new T.PlaneGeometry(2.2, 1.4), fM[k % fM.length], [1.15, 8.1, 0], g, false);
+    }
+  }
+
   // build in this order: things with footprints first, then trees around them
   const list = g.scenery || [];
   for (const o of list) {
@@ -275,9 +351,12 @@ export function makeScenery(trk, M, rnd) {
     else if (o.type === 'footbridge') footbridge(o);
     else if (o.type === 'bridge') bridge(o);
     else if (o.type === 'banking') banking(o);
+    else if (o.type === 'wheel') wheel(o);
+    else if (o.type === 'park') park(o);
   }
   for (const o of list) { if (o.type === 'woods') woods(o); else if (o.type === 'scatterTrees') scatter(o); }
   if (g.horizon) horizon(g.horizon);
+  if (g.cross) root.add(makeCrossover(trk));
   if (trees.length) {
     const cells = new Map(), CS = 800;
     for (const t of trees) { const k = Math.floor(t[0] / CS) + ',' + Math.floor(t[2] / CS); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); }
@@ -302,7 +381,8 @@ export function makeScenery(trk, M, rnd) {
   mergeStatic(root, { cell: 800 }); // big areas: fewer objects to draw beats finer culling on phones
   for (const o of [...root.children]) if (o.isGroup && !o.children.length) root.remove(o);
   root.userData.placed = placed;
-  return { root, stands, cheer, beside, solids };
+  tick(0);
+  return { root, stands, cheer, beside, solids, tick };
 }
 
 // Braking boards: 300, 250, 200, 150, 100 and 50 metres before every corner that needs a big stop,
@@ -332,6 +412,7 @@ export function makeBoards(trk, plan) {
     for (const [n, d] of DIST.entries()) {
       const i = ix(k - Math.round(d / SS));
       if (plan[i] < plan[k] + 8 || Math.abs(curv[i]) > .006) continue; // still in the previous corner
+      if (trk.onDeck?.(i * SS)) continue; // on a bridge's deck: no room between its walls
       let off = Math.min(WD[q][i] + 3, sd.B[i] - 1.3); if (off < WD[q][i] + 1.8) off = sd.B[i] + 1.6;
       const x = P[i].x + Nr[i].x * sd.nsign * off, z = P[i].z + Nr[i].z * sd.nsign * off;
       list.push({ x, y: gy(x, z), z, r: Math.atan2(-Tg[i].x, -Tg[i].z), n, down: false, t: 0, axis: new T.Vector3() });

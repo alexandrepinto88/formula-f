@@ -5,7 +5,7 @@
 // Interlagos keeps version 1's own geometry and hand-made relief, read from legacy/v1-interlagos/index.html.
 import * as T from 'three';
 import fs from 'node:fs';
-import { centreLine, buildField, pitLane } from '../src/engine/track.js';
+import { centreLine, buildField, pitLane, heightGrid } from '../src/engine/track.js';
 import { clamp, lerp, sstep } from '../src/util.js';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -122,14 +122,49 @@ function measured(id, opts) {
   const c = centreLine(xz, TL), { P, N, SS, ix, blur, grow, curv } = c;
   if (Math.abs(SS - G.step_m) > .01) throw new Error('unexpected spacing ' + SS);
   const WD = [pts.map(p => p[3]), pts.map(p => p[4])];
-  const road = blur(pts.map(p => p[2]), 2), rl = pts.map(p => p[5]);
+  // a crossover (one road on a bridge over the other): where exactly the centre lines cross. The lower road's
+  // heights there still carry a telemetry bump: replaced by a straight line.
+  const X = opts.cross && crossing(c, opts.cross), hts = pts.map(p => p[2]);
+  if (X) { const [a, b] = opts.cross.fixLow.map(k => Math.round(X.sL / SS) + k); for (let i = a + 1; i < b; i++) hts[ix(i)] = lerp(hts[ix(a)], hts[ix(b)], (i - a) / (b - a)); }
+  const inDeck = i => X && i * SS >= X.span[0] - 1e-6 && (i + 1) * SS <= X.span[1] + 1e-6;
+  const road = blur(hts, 2), rl = pts.map(p => p[5]);
   const xs = P.map(p => p.x), zs = P.map(p => p.z), CAP = 60, FC = opts.fieldCell;
   const bb = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-  const field = { ox: Math.floor(bb[0] - CAP - 4), oz: Math.floor(bb[2] - CAP - 4), cell: FC, cap: CAP, shift: opts.shift };
+  // ground heights: the road from telemetry, the land around it leaning on the road
+  const lean = leanFn(P, road), HC = opts.heightCell, M = 70;
+  const X0 = Math.floor(bb[0] - M), Z0 = Math.floor(bb[2] - M), CX = Math.ceil((bb[1] + M - X0) / HC), CZ = Math.ceil((bb[3] + M - Z0) / HC);
+  let height = lean;
+  if (X) {
+    // at a crossover the ground drops to the lower road in a band around it (wide enough that no ground cell across
+    // that road is pulled up by the road above); the upper road keeps its own ground until it is on its deck
+    // (each road's own lean leaves the other road's nearby points out, so neither sags towards the other)
+    const iL = Math.round(X.sL / SS), iU = Math.round(X.sU / SS), near = (i, j) => Math.abs(((i - j) % N + N + N / 2) % N - N / 2) * SS < 60;
+    const without = j => { const keep = P.map((_, i) => !near(i, j)); return leanFn(P.filter((_, i) => keep[i]), road.filter((_, i) => keep[i])); };
+    const leanLow = without(iU), leanUp = without(iL);
+    const lowB = Math.max(WD[0][iL], WD[1][iL]) + 2.4, R2 = 125 ** 2;
+    const dLow = (x, z) => { let b = 1e9; for (let k = iL - 16; k < iL + 16; k++) { const a = P[ix(k)], q = P[ix(k + 1)], dx = q.x - a.x, dz = q.z - a.z, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), 0, 1); b = Math.min(b, Math.hypot(x - a.x - t * dx, z - a.z - t * dz)); } return b; };
+    height = (x, z) => {
+      const r2 = (x - X.x) ** 2 + (z - X.z) ** 2; if (r2 > R2) return lean(x, z);
+      const w = sstep(dLow(x, z), lowB + 13, lowB + 21), h = lerp(leanLow(x, z), leanUp(x, z), w);
+      return lerp(h, lean(x, z), sstep(Math.sqrt(r2), 100, 125));
+    };
+  }
+  const heights = bakeHeights(height, lean, X0, Z0, HC, CX, CZ, [90, 220, 420, 750, 1300, 2200]);
+  if (X) {
+    // the upper road's deck: wherever the ground under it (as drawn, cell by cell) has dropped below the road
+    const gy = heightGrid(heights).gy, rs = s => { const a = s / SS, i = Math.floor(a); return lerp(road[ix(i)], road[ix(i + 1)], a - i); };
+    const low = s => { const p = c.ctr(s); for (let v = -6; v <= 6; v += 1) if (gy(p.x + p.nx * v, p.z + p.nz * v) < rs(s) - .05) return true; return false; };
+    let a = X.sU, b = X.sU; while ((low(a - .5) || low(a - 3)) && X.sU - a < 300) a -= .5; while ((low(b + .5) || low(b + 3)) && b - X.sU < 300) b += .5;
+    if (a - 50 < 0 || b + 50 > TL) throw new Error('crossover deck too close to the timing line: the lookups do not wrap there');
+    X.span = [r2(a - 1.5), r2(b + 1.5)]; X.r = r2(Math.max(X.sU - X.span[0], X.span[1] - X.sU) + 35);
+  }
+  const field = { ox: Math.floor(bb[0] - CAP - 4), oz: Math.floor(bb[2] - CAP - 4), cell: FC, cap: CAP, shift: opts.shift, ...(X ? { skip: X.span } : {}) };
   field.gw = Math.ceil((bb[1] + CAP + 4 - field.ox) / FC); field.gh = Math.ceil((bb[3] + CAP + 4 - field.oz) / FC);
   const { at } = buildField(c, field);
   // pit lane from the research file. Lane and garage offsets follow version 1, which fit a real pit lane well.
   const rp = { ...R.pit }; rp.entry_s ??= rp.entry?.s; rp.exit_s ??= rp.exit?.s; // newer research files nest these
+  rp.garages = { from: rp.garages.from ?? rp.garages.from_s, to: rp.garages.to ?? rp.garages.to_s };
+  if (opts.pitEntry != null) rp.entry_s = opts.pitEntry; // where the game's lane must leave later than the real road
   if (opts.pitLimits) [rp.speed_limit_start_s, rp.speed_limit_end_s] = opts.pitLimits; // when the research gives no limit lines
   if (opts.pitExit != null) rp.exit_s = opts.pitExit; // where the game's lane must rejoin earlier than the real road
   const q0 = rp.side === 'right' ? 0 : 1, rel = s => (s - rp.entry_s + TL) % TL;
@@ -151,13 +186,17 @@ function measured(id, opts) {
     }
   }
   const sides = [0, 1].map(q => {
-    const code = kind[q].map((k, i) => q === PIT.q && walled(i) ? -1 : (TYPE[k] || TYPE.grass)[0]);
+    const code = kind[q].map((k, i) => q === PIT.q && walled(i) || inDeck(i) ? -1 : (TYPE[k] || TYPE.grass)[0]);
     const want = kind[q].map((k, i) => WD[q][i] + (wide[q][i] ?? (extra[q][i] ? TYPE.tyre_barrier[1] : (TYPE[k] || TYPE.grass)[1])));
-    let B = limitBarrier(c, at, q, want);
+    // on the deck: a wall each side, paved up to it; nothing else on the track counts there (the road below is lower)
+    for (let i = 0; i < N; i++) if (inDeck(i)) { kind[q][i] = 'deck'; want[i] = WD[q][i] + 2.4; }
+    const lim = limitBarrier(c, at, q, want);
+    let B = lim.map((b, i) => inDeck(i) ? want[i] : b);
     if (q === PIT.q) B = B.map((b, i) => inPit(i) ? Math.max(b, laneD(pu(i * SS)) + PIT.half + 3.6) : b);
     B = smoothB(c, B);
     const bar = kind[q].map((k, i) => {
       if (q === PIT.q && garage(i)) return 0;
+      if (k === 'deck') return 3;
       if (B[i] < WD[q][i] + 1.8) return 0; // another part of the track is right there
       if (bk[q][i] != null) return bk[q][i];
       if (extra[q][i]) return 2;
@@ -165,11 +204,7 @@ function measured(id, opts) {
     });
     return { grav: blur(code, 1), B, bar };
   });
-  // ground heights: the road from telemetry, the land around it leaning on the road
-  const lean = leanFn(P, road), HC = opts.heightCell, M = 70;
-  const X0 = Math.floor(bb[0] - M), Z0 = Math.floor(bb[2] - M), CX = Math.ceil((bb[1] + M - X0) / HC), CZ = Math.ceil((bb[3] + M - Z0) / HC);
-  const heights = bakeHeights(lean, lean, X0, Z0, HC, CX, CZ, [90, 220, 420, 750, 1300, 2200]);
-  const names = {}; for (const t of R.turns) names[t.n] = opts.names?.[t.n] ?? t.name;
+  const names = {}; for (const t of R.turns) names[t.n] = opts.names && t.n in opts.names ? opts.names[t.n] || null : t.name;
   const corners = cornersFromTurns(c, R.turns.map(t => ({ n: t.n, s: t.s, dir: t.dir })), names);
   const scen = opts.scenery(R, { TL, SS, P, at });
   return {
@@ -179,10 +214,24 @@ function measured(id, opts) {
       wd: WD.map(a => a.map(r3)), road: road.map(r3), rl: rl.map(r2), kerb, grav: sides.map(s => s.grav.map(r3)), B: sides.map(s => s.B.map(r3)), bar: sides.map(s => s.bar),
       field, heights, pit, corners, mapInside: opts.mapInside || [],
       grid: opts.grid, practice: { s: TL - 8.5, off: opts.practiceOff ?? 3.2 },
-      water: [], pitSigns: { lim: [rp.speed_limit_start_s, rp.speed_limit_end_s], box: [(rp.entry_s - 30 + TL) % TL, (rp.entry_s - 100 + TL) % TL], off: [19.2, 15.5] },
+      water: [], pitSigns: { lim: [rp.speed_limit_start_s, rp.speed_limit_end_s], box: opts.pitBoards || [(rp.entry_s - 30 + TL) % TL, (rp.entry_s - 100 + TL) % TL], off: [19.2, 15.5] },
+      ...(X ? { cross: { span: X.span, x: r3(X.x), z: r3(X.z), r: X.r, sL: r2(X.sL), sU: r2(X.sU), angle: r2(X.angle) } } : {}),
       scenery: scen, horizon: opts.horizon,
     },
   };
+}
+
+// where two stretches of the centre line cross (search near the given lap positions); the upper one's deck stretch
+function crossing(c, o) {
+  const { P, SS, ix, Tg } = c; let best = null;
+  for (let i = Math.round(o.lo / SS) - 20; i < Math.round(o.lo / SS) + 20; i++) for (let j = Math.round(o.up / SS) - 20; j < Math.round(o.up / SS) + 20; j++) {
+    const a = P[ix(i)], b = P[ix(i + 1)], p = P[ix(j)], q = P[ix(j + 1)], den = (b.x - a.x) * (q.z - p.z) - (b.z - a.z) * (q.x - p.x); if (Math.abs(den) < 1e-9) continue;
+    const t = ((p.x - a.x) * (q.z - p.z) - (p.z - a.z) * (q.x - p.x)) / den, u = ((p.x - a.x) * (b.z - a.z) - (p.z - a.z) * (b.x - a.x)) / den;
+    if (t >= 0 && t <= 1 && u >= 0 && u <= 1) best = { sL: (i + t) * SS, sU: (j + u) * SS, x: lerp(a.x, b.x, t), z: lerp(a.z, b.z, t), i, j };
+  }
+  if (!best) throw new Error('no crossing found');
+  const cs = Tg[ix(best.i)].dot(Tg[ix(best.j)]);
+  return { ...best, angle: Math.acos(Math.abs(cs)) * 180 / Math.PI };
 }
 
 // Monza: research items mapped to the scenery kit
@@ -227,6 +276,28 @@ function spaScenery(R) {
   return out;
 }
 
+// Suzuka: research items mapped to the scenery kit. Sizes are [length, depth, height]; offsets run from the centre
+// line to the middle of the object, so the gap from the road edge is the offset less half the depth and the road.
+function suzukaScenery(R) {
+  const out = [{ type: 'banner', s: 1.2, text: 'SUZUKA' }, { type: 'lights', s: 296 }];
+  for (const e of R.scenery) {
+    const sd = e.side === 'right' ? 0 : e.side === 'left' ? 1 : e.side, [L, D, H] = e.size_m || [], id = e.id;
+    const at = { s: e.s, side: sd, edge: Math.max(3, r2(e.offset_m - D / 2 - 4.3)), len: L, depth: D, h: H };
+    if (id === 'pit_building') out.push({ type: 'pitbuilding', s: 141, len: 371 }); // the garages, 5758 to 326
+    else if (id === 'main_grandstand') out.push({ type: 'stand', ...at, roof: true });
+    else if (id === 'big_screen') out.push({ type: 'screen', ...at });
+    else if (/^stand_/.test(id)) out.push({ type: 'stand', ...at });
+    else if (/_bank$|^bank_/.test(id)) out.push({ type: 'stand', ...at, depth: Math.min(D, 12), grass: true }); // grass banks full of fans
+    else if (id === 'ferris_wheel') out.push({ type: 'wheel', s: e.s, side: sd, off: e.offset_m, d: L, h: H });
+    else if (id === 'amusement_park') out.push({ type: 'park', s: e.s, side: sd, off: e.offset_m, len: L, depth: D, h: H });
+    else if (id === 'hotel') out.push({ type: 'block', ...at, look: 'hotel' });
+    else if (/^trees_/.test(id)) out.push({ type: 'woods', ...at, side: e.side === 'both' ? 'both' : sd, h: H + 4, dense: /dense/i.test(e.look || '') });
+    // the crossover bridge is built from the track's own crossover data; kerbs are painted everywhere already
+  }
+  out.push({ type: 'scatterTrees', n: 650, clearRoad: 30, style: 'park' });
+  return out;
+}
+
 const RECIPES = {
   'interlagos-v1': interlagosV1,
   monza: () => measured('monza', {
@@ -246,6 +317,17 @@ const RECIPES = {
     names: {}, grid: { finish: 0, start: 100, slots: 22 }, mapInside: [],
     scenery: spaScenery,
     horizon: { hills: { n: 26, r: 2300, h: [90, 190] }, city: { n: 50, r: 1500, w: 500, h: 18 }, clouds: 16 },
+  }),
+  // grid: the start line is about 300 m after the timing line (research file). Figure of eight: the back straight
+  // crosses over the road after Degner 2 on a bridge. The real pit road leaves before the chicane, but the game's
+  // lane runs beside the track, and the chicane's right-hander is tighter than its offset: it leaves after the chicane.
+  suzuka: () => measured('suzuka', {
+    name: 'Suzuka', banner: 'SUZUKA', fieldCell: 2, heightCell: 8, shift: 2900, boxS: 80, pitEntry: 5480, pitLimits: [5700, 400], pitExit: 642,
+    pitBoards: [5452, 5412], cross: { lo: 2531, up: 4908, fixLow: [-7, 7] },
+    // no brands: two corners carry sponsors' names, so turn 7 keeps only its number and the chicane is just that
+    names: { 7: '', 16: 'Chicane', 17: 'Chicane' }, grid: { finish: 0, start: 296, slots: 22 }, mapInside: [],
+    scenery: suzukaScenery,
+    horizon: { hills: { n: 24, r: 2200, h: [60, 150] }, city: { n: 80, r: 1600, w: 600, h: 22 }, clouds: 14 },
   }),
 };
 
