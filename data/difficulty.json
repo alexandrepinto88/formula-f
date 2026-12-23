@@ -5,5 +5,5 @@
   "medio": { "interlagos": [84, 92], "skill": [0.8244, 0.6711], "line": "centre", "vary": 0.45, "mistake": 0.1, "cost": [1.2, 3.5], "laneSpread": 0.8 },
   "dificil": { "interlagos": [77, 82], "skill": [0.9188, 0.7891], "line": "racing", "vary": 0.45, "mistake": 0.1, "cost": [1.2, 3.5], "laneSpread": 0.3 }
  },
- "race": { "full": 21, "laps": { "f1": 3, "truck": 2 } }
+ "race": { "full": { "f1": 21, "truck": 9 }, "laps": { "f1": 3, "truck": 2 } }
 }

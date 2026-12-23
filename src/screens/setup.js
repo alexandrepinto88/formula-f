@@ -22,9 +22,9 @@ export function renderSetup({ track, settings, ready, onSetting, onStart, onBack
     // with the panel switched off, the chips still show the current choice but cannot be pressed
     for (const b of p.querySelectorAll('.seg button')) { b.querySelector('.soon')?.remove(); }
     const custom = settings.kind === 'personalizada';
-    $('rv').textContent = custom ? settings.rivals : 21; $('lp').textContent = custom ? settings.laps : (settings.vehicle === 'truck' ? 2 : 3);
+    $('rv').textContent = custom ? settings.rivals : settings.vehicle === 'truck' ? 9 : 21; $('lp').textContent = custom ? settings.laps : (settings.vehicle === 'truck' ? 2 : 3);
     for (const id of ['rv-', 'rv+', 'lp-', 'lp+']) $(id).disabled = !on || !custom;
-    $('kindnote').textContent = custom ? 'Personalizada: você escolhe rivais e voltas, mas não vale troféu.' : 'Valendo troféu: 22 carros, você larga em último.';
+    $('kindnote').textContent = custom ? 'Personalizada: você escolhe rivais e voltas, mas não vale troféu.' : `Valendo troféu: ${settings.vehicle === 'truck' ? 10 : 22} carros, você larga em último.`;
   }
   const bump = (k, d, lo, hi) => { settings[k] = Math.min(hi, Math.max(lo, (+settings[k] || lo) + d)); onSetting(k, settings[k]); race(); };
   $('rv-').onclick = () => bump('rivals', -1, 1, 21); $('rv+').onclick = () => bump('rivals', 1, 1, 21);

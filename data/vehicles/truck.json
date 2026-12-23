@@ -7,10 +7,11 @@
  "wheelbase": 3.72,
  "vmax": 51.4,
  "grip": [
-  9.5,
-  0.0004
+  12.5,
+  0.0002
  ],
  "steerMax": 0.55,
+ "steerShow": 0.085,
  "engine": {
   "maxAcc": 7,
   "power": 340,
@@ -23,7 +24,7 @@
   0.0004
  ],
  "drag": 0.0025,
- "coast": 1.8,
+ "coast": 3,
  "grassDrag": [
   0.25,
   0.015
@@ -68,7 +69,7 @@
   "note": "visual only: roll and pitch in radians per m/s2 of acceleration, natural frequency w (rad/s), damping zeta",
   "w": 6.2,
   "zeta": 0.3,
-  "roll": 0.011,
+  "roll": 0.0085,
   "rollMax": 0.16,
   "pitch": 0.009,
   "pitchMax": 0.11,

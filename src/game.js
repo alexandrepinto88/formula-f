@@ -25,7 +25,7 @@ export async function startGame({ track, settings, store, onExit, onAgain, test 
   let hudOn = {}; // what the race tells the HUD, plugged in below
   const rules = racing ? race() : makePractice({ trk: world.trk, S: world.S, key, store, say: m => rules.say?.(m), party: () => world.sound.party(), ghostMesh: ghostProxy, calm });
   function race() {
-    const valid = settings.kind === 'valendo', count = valid ? D.race.full : settings.rivals, laps = valid ? D.race.laps[settings.vehicle] : settings.laps, { trk, S } = world, dims = world.veh.dims;
+    const valid = settings.kind === 'valendo', count = valid ? D.race.full[settings.vehicle] : settings.rivals, laps = valid ? D.race.laps[settings.vehicle] : settings.laps, { trk, S } = world, dims = world.veh.dims;
     const number = () => +store.setting('num', +(store.v1('num') ?? 7) || 7), pace = makePace(trk, vehData, dims.halfWidth, D.levels[settings.level].line), rnd = test ? makeRnd(settings.seed || 5) : Math.random;
     const { L, field } = makeField({ D, level: settings.level, pace, count, taken: number(), rnd }), rivals = makeRivals({ trk, veh: vehData, dims, pace, field, L, laps, rnd });
     world.addRivals(rivals);

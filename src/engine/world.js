@@ -126,7 +126,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
       S.heaveV += (w2 * 1.6 * (0 - S.heave) - c * S.heaveV) * dt; S.heave += S.heaveV * dt;
       body.rotation.x = S.roll; body.rotation.z = S.dive; body.position.y = DM.bodyY + S.heave;
     }
-    for (const w of veh.wheels) { w.spin.rotation.z -= S.v * dt / DM.WR; if (w.front) w.steer.rotation.y = S.steer; }
+    for (const w of veh.wheels) { w.spin.rotation.z -= S.v * dt / DM.WR; if (w.front) w.steer.rotation.y = vehData.steerShow ? clamp(S.steer * (1 + a * vehData.steerShow), -vehData.steerMax, vehData.steerMax) : S.steer; } // the truck's wheels are drawn turned more than they are: at speed the real angle is too small to see
     if (r.off && a > 5 && rnd() < dt * 40) puffs.puff(S.x + f.x * (DM.rear - .18) + rr.x * (rnd() < .5 ? DM.halfTrack : -DM.halfTrack), S.z + f.z * (DM.rear - .18) + rr.z * (rnd() < .5 ? DM.halfTrack : -DM.halfTrack), r.onGravel ? '#d8c09a' : '#9fae78');
     // posts: a dry stop against them, not a drive through them (both vehicles)
     if (dt) for (const [px, pz, r] of scen.solids) {
