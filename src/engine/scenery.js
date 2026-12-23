@@ -440,10 +440,12 @@ export function makeBoards(trk, plan) {
         const i = ix(ref - Math.round(d / SS)), n = DIST.indexOf(d);
         let off = Math.min(WD[q][i] + 3, sd.B[i] - 1.3), r = Math.atan2(-Tg[i].x, -Tg[i].z), lift = 0;
         if (off < WD[q][i] + 1.8) {
-          // no room in front of the barrier: on top of the rail or the tunnel wall, turned 50 degrees towards the road
-          // (it reaches neither the road nor into the wall behind) and lifted clear of the barrier
-          off = sd.B[i] + .15; lift = .35;
-          const ox = Nr[i].x * sd.nsign, oz = Nr[i].z * sd.nsign, fx = -Tg[i].x * .643 - ox * .766, fz = -Tg[i].z * .643 - oz * .766; r = Math.atan2(fx, fz);
+          // no room in front of the barrier: its post on the rail's line (0.6 m past B; the tunnel wall is 0.9 m past),
+          // the board lifted clear of the rail and turned towards the road just enough that its near edge stays 10 cm
+          // outside the road (40 to 62 degrees; its far corner may go into the tunnel wall, out of sight)
+          const th = Math.acos(clamp((sd.B[i] + .4 - WD[q][i]) / 1.15, Math.cos(62 * Math.PI / 180), Math.cos(40 * Math.PI / 180))), c = Math.cos(th), sn = Math.sin(th);
+          off = sd.B[i] + .6 - .12 * sn; lift = .35;
+          const ox = Nr[i].x * sd.nsign, oz = Nr[i].z * sd.nsign, fx = -Tg[i].x * c - ox * sn, fz = -Tg[i].z * c - oz * sn; r = Math.atan2(fx, fz);
         }
         const x = P[i].x + Nr[i].x * sd.nsign * off, z = P[i].z + Nr[i].z * sd.nsign * off;
         list.push({ x, y: gy(x, z) + lift, z, r, n, down: false, t: 0, axis: new T.Vector3(), s: Math.round(i * SS), q });
@@ -464,7 +466,8 @@ export function makeBoards(trk, plan) {
   // Board frame: origin on the ground under the board, +z towards the cars coming. The post stops at the board's lower
   // edge and stands behind it, so nothing crosses the number; the face sits 2.5 cm in front of the backing board (and is
   // drawn as if closer still), so far away the two do not flicker.
-  const post = new T.BoxGeometry(.14, 1.32, .14); post.translate(0, .66, -.12);
+  // (street boards stand 0.35 m higher: their post reaches down 0.3 m into the ground)
+  const post = STREET ? new T.BoxGeometry(.14, 1.97, .14) : new T.BoxGeometry(.14, 1.32, .14); post.translate(0, STREET ? .335 : .66, -.12);
   const back = new T.BoxGeometry(2.3, 1.6, .06); back.translate(0, 2.1, -.035);
   const frame = mergeGeometries([post.toNonIndexed(), back.toNonIndexed()]);
   const face = new T.PlaneGeometry(2.3, 1.6); face.translate(0, 2.1, .02);

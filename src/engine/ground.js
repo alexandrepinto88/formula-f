@@ -64,7 +64,7 @@ ${trk.g.ground === 'city' ? `   /* town: a grey pavement from the road to 4.5 m 
    float wob=(n3.g-.5)*2.+(n1.b-.5)*.6;
    if(p.z>.5)col=mix(col,C(214.,190.,148.)*(.68+.6*n1.b)*(.9+.2*n3.r),band(e+wob,4.2,p.w-p.x-1.6,px+.15));
    if(p.z<-.5)col=mix(col,C(142.,146.,150.)*(.92+.14*n1.r),band(e,.0,p.w-p.x+1.5,px));
-   float k=band(e,0.,1.5,px)*step(.5,p.y);
+   float k=band(e,0.,min(1.5,p.w-p.x+.5),px)*step(.5,p.y); /* a kerb stops at a barrier closer than its width */
    float st=clamp(sin(s*3.14159/2.)/(3.14159/2.*ps+.02)*.5+.5,0.,1.);
    col=mix(col,mix(C(222.,24.,34.),C(246.,246.,246.),mix(st,.5,clamp(ps/3.,0.,1.))),k);
    vec4 q=prof(s,2);
