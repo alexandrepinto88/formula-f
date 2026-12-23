@@ -131,6 +131,9 @@ Monaco, the last track of stage 3, published for the owner to approve. Both vehi
 - Races with Monster Trucks: maybe about 10 trucks instead of 22, since the truck is huge (his suggestion; decide with him in stage 5).
 - Home screen, nice to have: a small drawing of a mini F1 car and a mini Monster Truck on the vehicle choice ("F1" / "Monster Truck"), so both can be seen there (owner's idea, not urgent; any time it fits).
 - Rain (stage 4), nice to have, near the end of the list: rain tyres on the cars, with visible grooves in the tread (owner's idea).
+- Home screen: order the track cards by lap time, shortest first (owner's wording: Interlagos first, Spa last for now; Monaco may come before Interlagos; Monza before Suzuka). Use the F1 autopilot laps: Interlagos 1:26.97, Monza 1:36.17, Suzuka 1:51.0, Spa 2:06.77, Monaco to be measured.
+- Home screen (or setup screen): show the player's own best lap on each track card, next to the trophy line, for the vehicle that is picked (F1 or Monster Truck), only where a lap has been recorded.
+- Monster Truck: a higher top speed, about 180 to 190 km/h instead of 160 (one more gear; Monza's long straights are dull at 160), and reverse up to 50 km/h, so he can back up behind the line and start a flying lap quickly. Not realistic, he knows; he wants it. (Asked whether the F1's reverse should change too; the F1's forward handling stays as version 1.)
 - Wrong way: today only the map box says "Contramão!", which is easy to miss. The owner wants a big warning at the top middle of the screen, a red and white box that blinks "Contramão" (like in kart racing games).
 
 ## Open questions
