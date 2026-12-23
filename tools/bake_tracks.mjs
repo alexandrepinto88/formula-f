@@ -100,7 +100,7 @@ function interlagosV1() {
       wd: WD.map(a => a.map(r3)), road: road.map(r3), kerb, grav: sides.map(s => s.grav.map(r3)), B: sides.map(s => s.B.map(r3)), bar: sides.map(s => s.bar),
       field, heights, pit, corners, mapInside: [1, 7, 10, 11, 13],
       rl: rd('data/tracks/interlagos.json').points.map(p => r2(p[5])), // the measured racing line: same timing line, same curvature, point for point
-      grid: { finish: 0, start: 0, slots: 22 }, practice: { s: TL - 8.5, off: 3.2 },
+      boards: 'street', grid: { finish: 0, start: 0, slots: 22 }, practice: { s: TL - 8.5, off: 3.2 },
       water: [{ x: LAKE.x, z: LAKE.z, a: LAKE.a, b: LAKE.b, y: LAKE.y }],
       pitSigns: { lim: [3985, 215], box: [3850, 3780], off: [19.2, 15.5] },
       scenery: [
@@ -397,7 +397,7 @@ const RECIPES = {
   'interlagos-v1': interlagosV1,
   monza: () => measured('monza', {
     name: 'Monza', banner: 'MONZA', fieldCell: 2, heightCell: 8, shift: 2400, boxS: 200,
-    names: { 11: 'Parabolica' }, grid: { finish: 0, start: 320, slots: 22 }, mapInside: [],
+    names: { 11: 'Parabolica' }, grid: { finish: 0, start: 320, slots: 22 }, mapInside: [], boards: 'street',
     scenery: monzaScenery,
     horizon: { hills: { n: 20, r: 2400, h: [40, 90] }, city: { n: 160, r: 1700, w: 500, h: 40 }, clouds: 14 },
   }),
@@ -409,7 +409,7 @@ const RECIPES = {
     name: 'Spa', banner: 'SPA-FRANCORCHAMPS', fieldCell: 2, heightCell: 8, shift: 3500, boxS: 60, pitLimits: [6830, 260], pitExit: 400,
     // the Bus Stop bends towards the pit entry: the lane splits away faster, and only a car really in the lane is taken in
     pitExtra: { ramp: 55, grab: [45, 140] },
-    names: {}, grid: { finish: 0, start: 100, slots: 22 }, mapInside: [],
+    names: {}, grid: { finish: 0, start: 100, slots: 22 }, mapInside: [], boards: 'street',
     scenery: spaScenery,
     horizon: { hills: { n: 26, r: 2300, h: [90, 190] }, city: { n: 50, r: 1500, w: 500, h: 18 }, clouds: 16 },
   }),
@@ -420,7 +420,7 @@ const RECIPES = {
     name: 'Suzuka', banner: 'SUZUKA', fieldCell: 2, heightCell: 8, shift: 2900, boxS: 80, pitEntry: 5480, pitLimits: [5700, 400], pitExit: 642,
     pitBoards: [5452, 5412], cross: { lo: 2531, up: 4908, fixLow: [-7, 7] },
     // no brands: two corners carry sponsors' names, so turn 7 keeps only its number and the chicane is just that
-    names: { 7: '', 16: 'Chicane', 17: 'Chicane' }, grid: { finish: 0, start: 296, slots: 22 }, mapInside: [],
+    names: { 7: '', 16: 'Chicane', 17: 'Chicane' }, grid: { finish: 0, start: 296, slots: 22 }, mapInside: [], boards: 'street',
     scenery: suzukaScenery,
     horizon: { hills: { n: 24, r: 2200, h: [60, 150] }, city: { n: 80, r: 1600, w: 600, h: 22 }, clouds: 14 },
   }),

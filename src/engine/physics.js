@@ -5,6 +5,7 @@ import { clamp, lerp, wrap } from '../util.js';
 export function makePhysics(trk, veh, dims) {
   const { P, Nr, N, SS, ix, curv, at, side, WD, kerb, PIT, pu, laneD, inPit, walled, headOf, latP, CAP } = trk, ps = PIT.sign;
   const LB = veh.wheelbase, [g0, g1] = veh.grip, SM = veh.steerMax, E = veh.engine, [b0, b1] = veh.brake, AP = veh.autopilot;
+  const WET = veh.wet || 0; // how far past the grip the steering may go on a wet road (0: dry, version 1's handling)
   const SLIDE = trk.g?.walls === 'slide';
   const grip = v => g0 + g1 * v * v;
   const [G0, G1] = PIT.grab || [15, 105];
@@ -29,7 +30,7 @@ export function makePhysics(trk, veh, dims) {
       // entry, and the car must be inside the lane itself, not just off the road)
       else if (a0.side === PIT.q && u0 > G0 && u0 < G1 && a0.d > WD[PIT.q][k] + 1.4 && (!PIT.grab || a0.d > laneD(u0) - PIT.half)) hooks.enterPit(u0, S.v);
     }
-    const lim = Math.min(SM, Math.atan(LB * G / Math.max(1, S.v * S.v)));
+    const lim = Math.min(SM, Math.atan(LB * G * (WET && !S.auto ? 1 + WET : 1) / Math.max(1, S.v * S.v)));
     if (S.pit) { /* the pit lane drives the car */ }
     else if (S.auto) {
       const L = 6 + S.v * .3, q = ix(k + Math.round(L / SS)), of = S.exitRoad ? laneD(pu(q * SS)) * ps : S.aim || 0 /* races: metres to the right, to go round a slower car */, p = { x: P[q].x + Nr[q].x * of, z: P[q].z + Nr[q].z * of }, er = wrap(Math.atan2(-(p.z - S.z), p.x - S.x) - S.h), D2 = Math.hypot(p.x - S.x, p.z - S.z);
@@ -43,7 +44,14 @@ export function makePhysics(trk, veh, dims) {
       if (gas) acc += S.v < 0 ? E.reverse : Math.min(E.maxAcc, E.power / Math.max(1, av)) * (off ? E.offroad : 1); if (brk) acc -= S.v > .3 ? (b0 + b1 * S.v * S.v) * mu : (S.v > -(E.reverseTop ?? 8) ? 7 : 0); acc -= veh.drag * S.v * av * (1 - (S.tow || 0)); /* tow: slipstream, races only */ if (!gas && !brk) acc -= clamp(S.v * 2, -veh.coast, veh.coast);
       if (onGravel) acc -= clamp(S.v * 3, -1, 1) * (veh.gravelDrag[0] + av * veh.gravelDrag[1]); else if (off) acc -= clamp(S.v * 3, -1, 1) * (veh.grassDrag[0] + av * veh.grassDrag[1]); if (gas || brk || av > 1) acc -= 9.8 * slope;
       const v0 = S.v; S.v += acc * dt; if (brk && v0 > .3 && S.v < 0) S.v = 0; if (!gas && !brk && v0 * S.v <= 0) S.v = 0;
-      S.h += S.v / LB * Math.tan(S.steer) * dt; S.x += Math.cos(S.h) * S.v * dt; S.z -= Math.sin(S.h) * S.v * dt;
+      const yaw = S.v / LB * Math.tan(S.steer) * dt; S.h += yaw;
+      if (WET && S.v > 3) {
+        // wet road: the car may point elsewhere than it travels (S.sl). Its path can only bend as fast as the grip left
+        // over by the throttle or the brakes allows; ask for more and the tail comes round, until it is caught
+        const used = Math.min(.8, Math.abs(acc) / (G * 1.25)), turnable = G * Math.sqrt(1 - used * used) / S.v * dt; S.sl = (S.sl || 0) + yaw;
+        S.sl -= clamp(S.sl * (1 - Math.exp(-10 * dt)), -turnable, turnable); const back = S.sl * (1 - Math.exp(-1.1 * dt)); S.h -= back; S.sl = clamp(S.sl - back, -.85, .85);
+        S.v -= Math.abs(Math.sin(S.sl)) * G * .45 * dt; const th = S.h - S.sl; S.x += Math.cos(th) * S.v * dt; S.z -= Math.sin(th) * S.v * dt;
+      } else { S.sl = 0; S.x += Math.cos(S.h) * S.v * dt; S.z -= Math.sin(S.h) * S.v * dt; }
     }
     if (S.exitRoad && u0 > PIT.end - 8 && u0 < PIT.end + 300) S.exitRoad = false;
     const bounce = (a, nx, nz, inc, k2) => { if (inc > 0) { if (inc > .2 && Math.abs(S.v) > 6) hooks.thud(Math.abs(S.v)); if (inc > .55) S.v *= -.22; else { S.v *= 1 - Math.min(.9, inc * 4 * dt + inc * k2); const tan = headOf(a.k) + (Math.cos(S.h - headOf(a.k)) < 0 ? Math.PI : 0); S.h += wrap(tan - S.h) * Math.min(1, 6 * dt); } } };

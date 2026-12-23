@@ -8,7 +8,7 @@ import { mesh, LB } from './vehicle.js';
 import { mergeStatic } from './batch.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
-export const COMP = [['médios', '#ffd21a'], ['macios', '#ff2a36'], ['duros', '#f7f7f7']];
+const DRY = [['médios', '#ffd21a'], ['macios', '#ff2a36'], ['duros', '#f7f7f7']];
 export const STOP = 2.4;
 
 // place something on the ground: axes from the slope under it
@@ -17,7 +17,8 @@ const sm = new T.Matrix4();
 export function sit(o, gy, x, z, h, dm = { front: 1.75, rear: -1.72, halfTrack: .8 }) { const f = V(Math.cos(h), 0, -Math.sin(h)), r = V(-f.z, 0, f.x), g = (q, w) => gy(x + f.x * q + r.x * w, z + f.z * q + r.z * w), a = g(dm.front, 0), b = g(dm.rear, 0), c = g(0, dm.halfTrack), d = g(0, -dm.halfTrack), fx = V(f.x, (a - b) / (dm.front - dm.rear), f.z).normalize(), rz = V(r.x, (c - d) / (2 * dm.halfTrack), r.z).normalize(), uy = rz.clone().cross(fx).normalize(); rz.crossVectors(fx, uy); o.position.set(x, (a + b + c + d) / 4, z); o.quaternion.setFromRotationMatrix(sm.makeBasis(fx, uy, rz)); }
 
 // drive: the vehicle's wheelbase, steering limit and top speed (vmax caps the scripted run into the lane)
-export function makePit(trk, M, veh, beside, drive = { wheelbase: LB, steerMax: .42, vmax: Infinity }) {
+export function makePit(trk, M, veh, beside, drive = { wheelbase: LB, steerMax: .42, vmax: Infinity }, wet = false) {
+  const COMP = wet ? [['de chuva', '#2f7bff']] : DRY;
   const { P, Nr, Tg, N, SS, TL, ix, gy, PIT, pu, laneD, pathD, walled, ctr, g } = trk, root = new T.Group(), ps = PIT.sign;
   // pit wall: white with a red top, solid from both sides
   {
@@ -51,7 +52,7 @@ export function makePit(trk, M, veh, beside, drive = { wheelbase: LB, steerMax: 
   // crew and spare tyres at the box
   // the garage side of the box, in its local frame (+z is the car's right): -1 for a pit on the left, +1 on the right
   const gz = (PIT.q ? -1 : 1) * (PIT.back ? -1 : 1); // garages backing onto the track (Monaco): their doors face the box from the track side
-  const pitG = new T.Group(), crew = [], tyresNew = [], tyresOld = [], matNew = std(COMP[1][1]), matOld = std(COMP[0][1]);
+  const pitG = new T.Group(), crew = [], tyresNew = [], tyresOld = [], matNew = std(COMP[1 % COMP.length][1]), matOld = std(COMP[0][1]);
   const boxS = (PIT.in + PIT.box) % TL;
   {
     const e = boxS / SS, k = e | 0, t = e - k, m = ix(k + 1), L = (p, q) => lerp(p, q, t);
@@ -158,5 +159,5 @@ export function makePit(trk, M, veh, beside, drive = { wheelbase: LB, steerMax: 
     }
   }
   const resetSigns = () => { for (const g of signs) { g.down = false; g.t = 0; g.grp.quaternion.copy(g.q0); } };
-  return { root, pitG, crew, crewStep, enterPit, pitMove, comp: () => comp, resetColours, boxS, knockSigns, resetSigns, signs };
+  return { COMP, root, pitG, crew, crewStep, enterPit, pitMove, comp: () => comp, resetColours, boxS, knockSigns, resetSigns, signs };
 }

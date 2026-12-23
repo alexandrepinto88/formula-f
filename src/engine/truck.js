@@ -11,7 +11,9 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 const WR = .86, AX = 1.86, TRK = 1.56, TW = .92; // wheel radius, axle distance from the middle, half track, tyre width
 const PIVOT = 1.35; // the body rolls and pitches around this height
 
-export function makeTruck(M, lite = false) {
+// right: the driver sits on the right (Japan)
+export function makeTruck(M, lite = false, { right = false } = {}) {
+  const DS = right ? 1 : -1;
   const car = new T.Group(), body = new T.Group(); body.position.y = PIVOT; car.add(body);
   const add = (g, m, p, parent = body, shadow = true) => { const o = mesh(g, m, p ? [p[0], p[1] - (parent === body ? PIVOT : 0), p[2]] : null, parent, shadow); return o; };
   const rod = (a, b, r, m, parent = body) => { const o = mesh(rodG, m, null, parent); const off = parent === body ? V(0, -PIVOT, 0) : V(0, 0, 0); span(o, a.clone().add(off), b.clone().add(off)); o.scale.x = o.scale.z = r; return o; };
@@ -45,9 +47,9 @@ export function makeTruck(M, lite = false) {
   const wsc = add(new T.PlaneGeometry(2.2, .98), glass, [.82, 3.03, 0], body, false); wsc.rotation.set(0, Math.PI / 2, 0); wsc.rotateX(-.67);
   const rw = add(new T.PlaneGeometry(2.2, .5), glass, [-.97, 3.15, 0], body, false); rw.rotation.y = -Math.PI / 2;
   const sideWin = new T.ShapeGeometry(new T.Shape([[-.86, 2.72], [1.05, 2.72], [.54, 3.36], [-.86, 3.36]].map(p => new T.Vector2(...p))));
-  add(sideWin, glass, [0, 0, W2 + .02], body, false); // the driver's window (left) stays open
+  add(sideWin, glass, [0, 0, -DS * (W2 + .02)], body, false); // the driver's window stays open
   // a window net on the driver's side
-  { const net = add(new T.PlaneGeometry(.9, .45), new T.MeshStandardMaterial({ color: '#111', transparent: true, opacity: .35, side: T.DoubleSide }), [.15, 2.95, -W2 - .02], body, false); }
+  { const net = add(new T.PlaneGeometry(.9, .45), new T.MeshStandardMaterial({ color: '#111', transparent: true, opacity: .35, side: T.DoubleSide }), [.15, 2.95, DS * (W2 + .02)], body, false); }
   // grille, bumpers, roof light bar, mirrors
   add(new T.BoxGeometry(.06, .42, 1.5), M.black, [3.01, 2.05, 0], body, false);
   for (const s of [-1, 1]) add(new T.BoxGeometry(.08, .2, .34), std('#fff8d8', { emissive: '#ffe9a8', emissiveIntensity: .6 }), [3.02, 2.12, s * .9], body, false);
@@ -96,19 +98,19 @@ export function makeTruck(M, lite = false) {
 
   // ---------- driver in the cab: helmet, steering wheel, and an arm that waves out of the left window
   const pilot = new T.Group(); body.add(pilot); pilot.position.y = -PIVOT;
-  const head = new T.Group(); head.position.set(-.15, 3.05, -.42); pilot.add(head);
+  const head = new T.Group(); head.position.set(-.15, 3.05, DS * .42); pilot.add(head);
   mesh(new T.SphereGeometry(.17, 18, 14), new T.MeshPhysicalMaterial({ color: '#ffcc00', roughness: .25, clearcoat: 1 }), null, head);
   const vis = mesh(new T.SphereGeometry(.172, 18, 10, Math.PI - 1.1, 2.2, 1.2, .6), M.visor, null, head);
-  mesh(new T.SphereGeometry(1, 14, 10), M.suit, [-.2, 2.7, -.42], pilot).scale.set(.2, .28, .24);
-  const sw = new T.Group(); sw.position.set(.32, 2.82, -.42); sw.rotation.z = .9; pilot.add(sw);
+  mesh(new T.SphereGeometry(1, 14, 10), M.suit, [-.2, 2.7, DS * .42], pilot).scale.set(.2, .28, .24);
+  const sw = new T.Group(); sw.position.set(.32, 2.82, DS * .42); sw.rotation.z = .9; pilot.add(sw);
   const swr = mesh(new T.TorusGeometry(.17, .025, 8, 20), M.black, null, sw); swr.rotation.y = Math.PI / 2;
-  const arm = new T.Group(); arm.position.set(-.05, 2.86, -1.12); pilot.add(arm);
+  const arm = new T.Group(); arm.position.set(-.05, 2.86, DS * 1.12); pilot.add(arm);
   mesh(new T.CapsuleGeometry(.07, .5, 4, 8), M.suit, [0, .3, 0], arm); mesh(new T.SphereGeometry(.08, 10, 8), M.glove, [0, .62, 0], arm); arm.visible = false;
   const state = { waveT: 0 };
   function pose(steer, t) {
     swr.rotation.z = -steer * 2.2; head.rotation.y = steer * .8;
     const w = sstep(Math.min(state.waveT, 3.2 - state.waveT), 0, .45); arm.visible = w > .02;
-    if (arm.visible) { arm.rotation.set(-.4 - w * .9 + Math.sin(t * 9) * .35 * w, 0, Math.sin(t * 11) * .12); arm.position.z = -1.12 - w * .18; }
+    if (arm.visible) { arm.rotation.set(-DS * (-.4 - w * .9 + Math.sin(t * 9) * .35 * w), 0, Math.sin(t * 11) * .12); arm.position.z = DS * (1.12 + w * .18); }
   }
 
   // ---------- number on both doors and on the roof

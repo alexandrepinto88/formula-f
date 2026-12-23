@@ -2,6 +2,7 @@
 // and the game screen's HUD, and runs the loop. The layers themselves never reach upwards.
 import { $, makeRnd } from './util.js';
 import { makeWorld } from './engine/world.js';
+import { wetVehicle } from './engine/weather.js';
 import { makeLoop } from './engine/loop.js';
 import { makePractice } from './rules/practice.js';
 import { makeRace } from './rules/race.js';
@@ -16,10 +17,12 @@ const getJSON = url => { if (!cache.has(url)) cache.set(url, fetch(url, { cache:
 export async function startGame({ track, settings, store, onExit, onAgain, test = false, soundOpts = {} }) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const racing = settings.mode === 'corrida';
-  const [trackData, vehData, D] = await Promise.all([getJSON('data/tracks/' + track.file), getJSON(`data/vehicles/${settings.vehicle}.json`), racing ? getJSON('data/difficulty.json') : null]);
+  const [trackData, dryVeh, D] = await Promise.all([getJSON('data/tracks/' + track.file), getJSON(`data/vehicles/${settings.vehicle}.json`), racing ? getJSON('data/difficulty.json') : null]);
   if (!trackData.game) throw Object.assign(new Error('track not baked'), { notReady: true });
   $('game').hidden = false;
-  const world = makeWorld({ canvas: $('c'), trackData, vehData, calm, soundOpts });
+  const rain = settings.weather === 'chuva', night = settings.light === 'noite', soft = racing && settings.level === 'facil'; // milder rain in easy races
+  const vehData = rain ? wetVehicle(dryVeh, soft ? .8 : .7, soft ? .22 : .6) : dryVeh;
+  const world = makeWorld({ night, rain, canvas: $('c'), trackData, vehData, calm, soundOpts });
   const key = `${settings.vehicle}.${track.id}.${settings.weather}`;
   const ghostProxy = { get holo() { return world.ghostMesh()?.holo || { visible: false }; }, show: (...a) => world.ghostMesh()?.show(...a) };
   let hudOn = {}; // what the race tells the HUD, plugged in below
@@ -38,7 +41,7 @@ export async function startGame({ track, settings, store, onExit, onAgain, test 
   let exiting = false;
   let paused = false;
   // leaving the pause box is a tap or a key: a good moment to rebuild sound a phone left silent in the background
-  const hud = makeHud(world, rules, store, { calm, onAgain, level: settings.level, valid: settings.kind === 'valendo', onExit: () => { if (!exiting) { exiting = true; onExit(); } }, pause: v => { paused = v; if (v) world.sound.suspend(); else if (stale) { stale = false; world.sound.revive(); } else world.sound.resume(); } });
+  const hud = makeHud(world, rules, store, { calm, test, onAgain, level: settings.level, valid: settings.kind === 'valendo', onExit: () => { if (!exiting) { exiting = true; onExit(); } }, pause: v => { paused = v; if (v) world.sound.suspend(); else if (stale) { stale = false; world.sound.revive(); } else world.sound.resume(); } });
   hudOn = hud.race;
   const step = dt => { const r = world.step(dt); hud.update(dt, r.now); return r; };
   world.reset(); world.veh.state.waveT = 3.2;

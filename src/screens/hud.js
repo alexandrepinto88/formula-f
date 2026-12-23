@@ -4,7 +4,7 @@ import { clamp, fmt, fmt2, $ } from '../util.js';
 import { makeMap } from './map.js';
 
 // pause(on): freezes the game while the pause box is open
-export function makeHud(world, rules, store, { calm, onExit, onAgain, level, valid, pause = () => { } }) {
+export function makeHud(world, rules, store, { calm, onExit, onAgain, level, valid, test, pause = () => { } }) {
   const { S, K, trk, veh, sound, PAINTS, COMP, STOP } = world, { PIT } = trk, on = [];
   const listen = (el, ev, f, o) => { el.addEventListener(ev, f, o); on.push(() => el.removeEventListener(ev, f, o)); };
   const click = (id, f) => listen($(id), 'click', e => { f(e); if (e.detail || e.pointerType) $('c').focus({ preventScroll: true }); });
@@ -35,7 +35,7 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
 
   // pedals and steering
   const press = (k, v) => { if (v && rules.race && rules.phase === 'done') return; K[k] = v; document.querySelector(`[data-k=${k}]`).classList.toggle('on', !!v); if (v) { if (S.auto) setAuto(false); $('tip').style.opacity = 0; } };
-  const CUTS = { n: 'names', v: 'cor', b: 'box', q: 'eng', t: 'fan', h: 'holo', e: 'wave', r: 'trk', f: 'auto', c: 'cam', g: 'rst', p: 'out', escape: 'out' };
+  const CUTS = { n: 'names', v: 'cor', b: 'box', q: 'eng', t: 'fan', h: 'holo', e: 'wave', r: 'trk', f: 'auto', c: 'cam', y: 'tv', l: 'askFly', g: 'rst', p: 'out', escape: 'out' };
   const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down', ' ': 'down' };
   listen(window, 'keydown', e => { if (!$('result').hidden) { return; } if (!$('ask').hidden) { if (e.key === 'Escape' || e.key.toLowerCase() === 'p') { e.preventDefault(); stay(); } return; } const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
   listen(window, 'keyup', e => { const k = keys[e.key]; if (k && K[k]) press(k, 0); });
@@ -51,7 +51,15 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
   click('rst', () => { if (R) return; setAuto(false); world.reset(); });
   click('trk', () => world.toTrack());
   click('cam', () => { S.onboard = !S.onboard; $('cam').setAttribute('aria-pressed', S.onboard); });
-  for (const k of ['eng', 'fan']) click(k, () => { const v = sound.toggle(k); $(k).setAttribute('aria-pressed', !!v); });
+  const SND = { eng: 'somMotor', fan: 'somTorcida' };
+  for (const k of ['eng', 'fan']) {
+    click(k, () => { const v = !!sound.toggle(k); $(k).setAttribute('aria-pressed', v); store.set(SND[k], v); });
+    if (!test && store.setting(SND[k], true)) $(k).setAttribute('aria-pressed', !!sound.toggle(k)); // on from the start, unless the player turned it off before
+  }
+  // a browser may hold the sound until the first touch or key inside the game
+  for (const ev of ['pointerdown', 'keydown']) listen(window, ev, () => { if (sound.au?.c.state === 'suspended' && $('ask').hidden) sound.resume(); });
+  let tvOn = !!store.setting('tv', false);
+  click('tv', () => { tvOn = !tvOn; store.set('tv', tvOn); });
   click('box', () => { if (S.pit) return; $('tip').style.opacity = 0; world.box(); });
   // Pausa (P or Esc) freezes the game, lap time included; "Continuar" has the focus, so Enter, Space, P, Esc or a tap
   // outside the box keep playing, and leaving takes a deliberate "Sair da pista". It also opens by itself when the
@@ -65,7 +73,7 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
   listen($('ask'), 'pointerdown', e => { if (e.target === $('ask')) stay(); }); // a tap outside the box: keep playing
   world.ev.onPitChange = () => { $('box').setAttribute('aria-pressed', !!(S.pit || S.call)); };
   // ---------- race: position and lap, the lights, the result table
-  const R = rules.race ? rules : null; document.body.classList.toggle('racing', !!R); $('rpos').hidden = !R; $('result').hidden = true; $('lamps').hidden = true; $('askAgain').hidden = !R;
+  const R = rules.race ? rules : null; document.body.classList.toggle('racing', !!R); $('rpos').hidden = !R; $('result').hidden = true; $('lamps').hidden = true; $('askAgain').hidden = !R; $('askFly').hidden = !!R;
   const ord = n => n + 'º'; let resT = 0;
   const LV = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' }, MEDAL = { ouro: 'Ouro', prata: 'Prata', bronze: 'Bronze' };
   const lampsOn = n => { $('lamps').hidden = false; [...$('lamps').children].forEach((e, i) => e.classList.toggle('on', i < n)); };
@@ -81,6 +89,7 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
   const race = { lights: lampsOn, go: () => { $('lamps').hidden = true; flash('Valendo!'); }, last: () => flash('Última volta'), finish: res => { flash('Bandeirada!'); Object.keys(K).forEach(k => press(k, 0, true)); resT = 2.2; race.res = res; } };
   if (R) { lampsOn(0); on.push(() => { clearTimeout(flash.t); for (const i of ['rpos', 'lamps', 'flash', 'result']) $(i).hidden = true; document.body.classList.remove('racing'); }); listen($('resAgain'), 'click', onAgain); listen($('resOut'), 'click', onExit); }
   listen($('askAgain'), 'click', () => { $('ask').hidden = true; onAgain(); });
+  listen($('askFly'), 'click', () => { if (R) return; if (!$('ask').hidden) stay(); setAuto(false); world.flying(); say('Volta lançada: a volta começa a contar na linha.'); });
   let wrT = 0; on.push(() => { $('wrong').hidden = true; });
   const holoBtn = () => $('holo').setAttribute('aria-pressed', rules.holoOn);
   holoBtn(); click('holo', () => { const v = rules.toggleHolo(); holoBtn(); if (v) say(rules.ghost ? 'Holograma: verde acelera, branco solta, vermelho freia.' : 'Feche uma volta completa e ela vira o holograma.'); });
@@ -111,6 +120,7 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
   const map = makeMap(trk, world.phys.plan, () => PAINTS[paint].map);
   function seat() {
     const a = document.querySelector('#game aside'), small = isSmall(), nr = $('n+').closest('nav').getBoundingClientRect(), top = quiet ? nr.top : nr.bottom + (small ? 6 : 10); a.style.top = top + 'px'; map.setScale(($('map').clientWidth || 170) / 170);
+    $('rpos').style.top = small ? '' : Math.max(74, nr.bottom + 10) + 'px'; // the menu can take two rows
     $('pit').style.top = (namesOn && !quiet && innerWidth < 761 && innerHeight > 520 ? a.getBoundingClientRect().bottom + 6 : top) + 'px';
   }
   function hush(dt) { uiT += dt; const q = isSmall() && uiT > 3 && (Math.abs(S.v) > 3 || !!S.pit); if (q !== quiet) { quiet = q; document.body.classList.toggle('quiet', q); seat(); } }
@@ -122,6 +132,7 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
   click('names', toggleNames); click('map', toggleNames); setNames(); listen(window, 'resize', seat); document.fonts?.ready.then(seat);
 
   function update(dt, now) {
+    S.tv = S.auto && tvOn && !S.hold; if ($('tv').hidden === !!S.auto) { $('tv').hidden = !S.auto; seat(); } $('tv').setAttribute('aria-pressed', tvOn); // the TV camera only while the autopilot drives
     if ((kT -= dt) <= 0 || !dt) { kT = .1; $('kmh').textContent = Math.round(Math.abs(S.v) * 3.6); } dial(); pitPanel(); // speed: ten times a second, calm to read
     if ((mT -= dt) <= 0 || !dt) { mT = .05; const gm = world.ghostMesh(); map.draw(S, now.k, namesOn, quiet, gm && gm.holo.visible ? { x: gm.holo.position.x, z: gm.holo.position.z, colour: gm.colour() } : null, R?.rivals.cars); }
     // the wrong way, for half a second or more: a big sign; it goes as soon as the car turns round

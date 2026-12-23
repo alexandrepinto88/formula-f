@@ -7,11 +7,19 @@ export const LEVELS = [{ id: 'facil', label: 'Fácil' }, { id: 'medio', label: '
 const TROPHY = { ouro: ['Ouro', '#f2b705'], prata: ['Prata', '#aeb7c4'], bronze: ['Bronze', '#c47a3d'] };
 
 // segmented choice; options not built yet are shown with "em breve" and cannot be picked
+// small side views for the vehicle choice
+const W = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#22252c"/><circle cx="${x}" cy="${y}" r="${r * .45}" fill="#c3c9d2"/>`;
+const ICON = {
+  f1: `<path d="M3 5h9v2H9l1 5h7l6-5 4 2 3 2 12 3 11 1v3H8L4 12z" fill="#d00414"/><path d="M23 8q5-5 10 2" fill="none" stroke="#22252c" stroke-width="1.4"/><circle cx="28" cy="8.500" r="2.300" fill="#ffc400"/><path d="M46 17h11v2H46z" fill="#22252c"/>${W(13, 16, 5)}${W(45, 16, 5)}`,
+  truck: `<path d="M5 6h19l3-5h9l5 5 12 1v6H5z" fill="#d00414"/><path d="M28.500 2.500h6.500l3 3.500H27z" fill="#9cc7e6"/><path d="M5 9h48v1.300H5z" fill="#fff"/>${W(15, 17.5, 7.5)}${W(43, 17.5, 7.5)}`,
+};
+
 export function seg(box, options, value, ready, onPick) {
   box.textContent = '';
   for (const o of options) {
     const b = document.createElement('button'), ok = ready.includes(o.id);
     b.type = 'button'; b.textContent = o.label; b.setAttribute('aria-pressed', o.id === value); b.disabled = !ok;
+    if (ICON[o.id]) b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 58 26" aria-hidden="true">${ICON[o.id]}</svg>`);
     if (!ok) { const s = document.createElement('span'); s.className = 'soon'; s.textContent = 'em breve'; b.append(s); b.title = 'Ainda não está pronto'; }
     b.onclick = () => { for (const x of box.children) x.setAttribute('aria-pressed', x === b); onPick(o.id); };
     box.append(b);

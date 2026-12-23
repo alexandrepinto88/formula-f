@@ -13,8 +13,9 @@ export const PAINTS = [
   { name: 'verde', body: '#07873a', accent: '#ffd21a', suit: '#07702f', num: '#ffffff', map: '#22c55e' },
 ];
 
-export function makeMaterials() {
-  return {
+// wet: rain tyres, with grooves cut in the tread
+export function makeMaterials(wet = false) {
+  const M = {
     red: new T.MeshPhysicalMaterial({ color: '#d00414', roughness: .32, metalness: .1, clearcoat: 1, clearcoatRoughness: .06, side: T.DoubleSide }),
     paint: new T.MeshPhysicalMaterial({ roughness: .32, metalness: .1, clearcoat: 1, clearcoatRoughness: .06, side: T.DoubleSide }),
     paintV: new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .32, metalness: .1, clearcoat: 1, clearcoatRoughness: .06, side: T.DoubleSide }), accent: std('#f4f4f2', { roughness: .35 }),
@@ -25,6 +26,11 @@ export function makeMaterials() {
     comp: std('#ffd21a', { roughness: .6 }),
     rain: std('#ff1020', { emissive: '#ff0010', emissiveIntensity: 1 }),
   };
+  if (wet) {
+    const t = canvasTex(64, 128, c => { c.fillStyle = '#fff'; c.fillRect(0, 0, 64, 128); c.strokeStyle = '#000'; c.lineWidth = 7; for (const y of [46, 64, 82]) { c.beginPath(); c.moveTo(0, y); c.lineTo(64, y); c.stroke(); } c.lineWidth = 8; for (const [a, b] of [[14, 46], [114, 82]]) { c.beginPath(); c.moveTo(8, a); c.lineTo(40, b); c.stroke(); } });
+    t.wrapS = T.RepeatWrapping; t.repeat.set(22, 1); M.tyre = std('#3a3c43', { roughness: .8, map: t }); M.comp.color.set('#2f7bff');
+  }
+  return M;
 }
 
 export const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };

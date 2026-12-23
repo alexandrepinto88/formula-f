@@ -18,7 +18,7 @@ export function inst(geo, mat, list, parent) {
 
 export const inPoly = (poly, x, z) => { let k = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) k = !k; } return k; };
 
-export function makeScenery(trk, M, rnd) {
+export function makeScenery(trk, M, rnd, night = false) {
   const { P, Tg, Nr, N, SS, TL, atS, ix, side, WD, gy, at, PIT, g, CAP } = trk;
   const root = new T.Group(), stands = [], footprints = [];
   // frame standing beside the track: local +x along the lap, +z away from the road, on the chosen side
@@ -345,7 +345,7 @@ export function makeScenery(trk, M, rnd) {
   // build in this order: things with footprints first, then trees around them
   const list = g.scenery || [];
   const CITY = ['facade', 'casino', 'square', 'sportscars', 'lawn', 'palms', 'chapel', 'yachts', 'pool', 'rock', 'tunnel', 'cityfill'];
-  const city = list.some(o => CITY.includes(o.type)) ? makeCityKit({ trk, rnd, root, beside, clearOff, fits, foot, blockers, at, gy, trees, inPoly, inst, crowdM, okTree }) : null;
+  const city = list.some(o => CITY.includes(o.type)) ? makeCityKit({ trk, rnd, root, beside, clearOff, fits, foot, blockers, at, gy, trees, inPoly, inst, crowdM, okTree, night }) : null;
   for (const o of list) {
     if (o.type === 'stand') stand(o);
     else if (o.type === 'pitblock' && o.edge == null) pitBlock(o.s, o.side, o.off);
@@ -433,6 +433,7 @@ export function makeBoards(trk, plan) {
       for (const d of [...DIST].reverse()) { // 50 first, then further back while there is room
         const i = ix(ref - Math.round(d / SS));
         if (d > room || trk.onDeck?.(i * SS)) break;
+        if (trk.g.walls !== 'slide' && sd.B[i] - 1.3 < WD[q][i] + 1.8) break; // on a circuit with room, no board squeezed against a wall (Monza's bridge)
         sets.at(-1).boards.push(d);
       }
       if (sets.at(-1).boards.length < 2) { sets.at(-1).boards = []; continue; }

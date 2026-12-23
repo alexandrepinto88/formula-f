@@ -9,7 +9,9 @@ function noiseTex(rnd) {
   g.putImageData(d, 0, 0); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return t;
 }
 
-export function makeGround(trk, rnd) {
+// night: pools of light under the lamps (weather.js puts one every 50 m); rain: darker, shining road with wetter patches
+export function makeGround(trk, rnd, { night = false, rain = false } = {}) {
+  const tunnel = (trk.g.scenery || []).find(o => o.type === 'tunnel');
   const { N, SS, TL, WD, kerb, side, PIT, pu, laneD, inPit, garage, F, OX, OZ, GW, GH, C, CAP, SHIFT, hg, g } = trk;
   // per-point profile: rows 0 and 1 are the two sides (width, kerb, ground code, barrier), row 2 the pit lane
   const PT = new Float32Array(N * 3 * 4);
@@ -24,7 +26,7 @@ export function makeGround(trk, rnd) {
   zs.forEach((z, j) => xs.forEach((x, i) => pos.push(x, all[j * W + i], z)));
   for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < W - 1; i++) { const a = j * W + i; idx.push(a, a + W, a + 1, a + 1, a + W, a + W + 1); }
   const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-  const m = new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .5 });
+  const m = new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: rain ? .26 : .5 });
   const uniforms = { tS: { value: dtex(F, GW, GH, T.RGFormat) }, tP: { value: dtex(PT, N, 3, T.RGBAFormat) }, tN: { value: noise } };
   // deck: a road surface off the ground (a bridge), painted the same way, but its distance from the centre line, lap
   // position and side come with each vertex (aDS) instead of from the distance field
@@ -43,6 +45,7 @@ float sOf(vec4 t){return t.g<0.?-1.-t.g:t.g;}
 ` + s.fragmentShader.replace('#include <color_fragment>', `
  vec3 n1=texture2D(tN,vXZ*.035).rgb,n2=texture2D(tN,vXZ*.0021).rgb,n3=texture2D(tN,vXZ*.007).rgb;
  vec3 col=${trk.g.ground === 'city' ? 'mix(C(100.,124.,76.),C(146.,141.,129.),smoothstep(.4,.72,n2.g*.6+n3.r*.4))*(.92+.12*n1.r)' : 'mix(C(84.,146.,48.),C(112.,170.,62.),n3.r*.55+n2.g*.45)*(.86+.28*n1.r)'};
+ float lit=${night ? '.42' : '1.'},wetK=0.;
  vec2 u=(vXZ-vec2(${f1(OX)},${f1(OZ)}))/${f1(C)}-.5;
  ${deck ? `{float d=vDS.x,s=vDS.y,lft=vDS.z;` : `if(u.x>1.&&u.y>1.&&u.x<${GW - 3}.&&u.y<${GH - 3}.){
   ivec2 i=ivec2(floor(u));vec2 f=fract(u);
@@ -86,15 +89,18 @@ ${trk.g.ground === 'city' ? `   /* town: a grey pavement from the road to 4.5 m 
    // shimmering (the unfiltered squares flickered)
    if(sf>-1.&&sf<3.4){vec2 cq=vec2(sf,ld+30.)/.6,cw=vec2(ps,px)/.6,ci=2.*(abs(fract((cq-.5*cw)*.5)-.5)-abs(fract((cq+.5*cw)*.5)-.5))/cw;
     asp=mix(asp,mix(C(18.,18.,20.),C(245.,245.,245.),.5-.5*ci.x*ci.y),band(sf,0.,2.4,ps));}
-   col=mix(col,asp,clamp(-e/px+.5,0.,1.));}}
- diffuseColor.rgb=col;`);
+   ${rain ? 'asp*=.6;wetK=clamp(-e/px+.5,0.,1.)*(.7+.3*smoothstep(.35,.7,n3.r*.6+n2.g*.4)*(1.-smoothstep(25.,140.,length(vViewPosition))));asp*=1.-.25*wetK;' : ''}
+   col=mix(col,asp,clamp(-e/px+.5,0.,1.));
+   ${night ? `float lz=mod(s,50.)-25.;lit+=.95*exp(-lz*lz/330.)*exp(-d*d/420.)+.22*exp(-d*d/260.);${tunnel ? `if(s>${f1(tunnel.from)}&&s<${f1(tunnel.to)})lit=1.35;` : ''}` : ''}}}
+ diffuseColor.rgb=col*lit;`)
+    if (rain) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.8,.27,wetK);');
   };
   m.onBeforeCompile = paint(false);
   const ground = new T.Mesh(geo, m); ground.receiveShadow = true;
   const group = new T.Group(); group.add(ground);
   // a crossover's deck and the embankment under it: same paint, pulled a hair towards the camera where it meets the ground
   if (trk.g.cross) {
-    const dm = new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    const dm = new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: rain ? .26 : .5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     dm.onBeforeCompile = paint(true); dm.customProgramCacheKey = () => 'ground-deck'; // same function text as the ground's: keep the programs apart
     const deck = new T.Mesh(deckGeometry(trk), dm); deck.receiveShadow = deck.castShadow = true; group.add(deck);
   }
