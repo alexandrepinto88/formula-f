@@ -40,7 +40,7 @@ export function makePhysics(trk, veh, dims) {
     let acc = 0;
     if (S.pit) { acc = hooks.pitMove(dt); gas = acc > 1 ? 1 : 0; brk = acc < -3 ? 1 : 0; }
     else {
-      if (gas) acc += S.v < 0 ? E.reverse : Math.min(E.maxAcc, E.power / Math.max(1, av)) * (off ? E.offroad : 1); if (brk) acc -= S.v > .3 ? (b0 + b1 * S.v * S.v) * mu : (S.v > -8 ? 7 : 0); acc -= veh.drag * S.v * av; if (!gas && !brk) acc -= clamp(S.v * 2, -veh.coast, veh.coast);
+      if (gas) acc += S.v < 0 ? E.reverse : Math.min(E.maxAcc, E.power / Math.max(1, av)) * (off ? E.offroad : 1); if (brk) acc -= S.v > .3 ? (b0 + b1 * S.v * S.v) * mu : (S.v > -(E.reverseTop ?? 8) ? 7 : 0); acc -= veh.drag * S.v * av; if (!gas && !brk) acc -= clamp(S.v * 2, -veh.coast, veh.coast);
       if (onGravel) acc -= clamp(S.v * 3, -1, 1) * (veh.gravelDrag[0] + av * veh.gravelDrag[1]); else if (off) acc -= clamp(S.v * 3, -1, 1) * (veh.grassDrag[0] + av * veh.grassDrag[1]); if (gas || brk || av > 1) acc -= 9.8 * slope;
       const v0 = S.v; S.v += acc * dt; if (brk && v0 > .3 && S.v < 0) S.v = 0; if (!gas && !brk && v0 * S.v <= 0) S.v = 0;
       S.h += S.v / LB * Math.tan(S.steer) * dt; S.x += Math.cos(S.h) * S.v * dt; S.z -= Math.sin(S.h) * S.v * dt;

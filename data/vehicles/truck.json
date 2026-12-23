@@ -3,9 +3,9 @@
  "name": "Monster Truck",
  "model": "truck",
  "sound": "diesel",
- "note": "Tall, soft and heavy: about 160 km/h, little grip without downforce, loses little speed on grass and gravel. Same physics code as the F1, other numbers.",
+ "note": "Tall, soft and heavy: about 185 km/h (owner's wish; was 160), reverse up to 50 km/h (F1: about 29), little grip without downforce, loses little speed on grass and gravel. Same physics code as the F1, other numbers.",
  "wheelbase": 3.72,
- "vmax": 44.5,
+ "vmax": 51.4,
  "grip": [
   9.5,
   0.0004
@@ -13,15 +13,16 @@
  "steerMax": 0.55,
  "engine": {
   "maxAcc": 7,
-  "power": 300,
+  "power": 340,
   "reverse": 9,
+  "reverseTop": 13.9,
   "offroad": 0.92
  },
  "brake": [
   10,
   0.0004
  ],
- "drag": 0.0034,
+ "drag": 0.0025,
  "coast": 1.8,
  "grassDrag": [
   0.25,
@@ -42,12 +43,13 @@
   22,
   29,
   37,
+  45,
   999
  ],
  "dial": {
   "max": 4,
   "red": 3.2,
-  "top": 46,
+  "top": 53,
   "idle": 0.75,
   "span": 2.6,
   "gas": 0.12,
@@ -56,7 +58,7 @@
  },
  "autopilot": {
   "gripUse": 0.78,
-  "top": 44.5,
+  "top": 51.4,
   "brake": 8.5,
   "exitGripUse": 0.72,
   "exitTop": 30,
