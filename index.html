@@ -65,6 +65,7 @@ button:disabled{cursor:default}
 .step button{box-shadow:none;width:44px;font-size:22px;padding:0;background:transparent}
 .step output{min-width:40px;text-align:center;font-weight:900;font-style:italic;font-size:22px;color:var(--red)}
 .note{font-size:14px;font-weight:500;margin:8px 0 0;opacity:.9}
+.v1row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.v1row button{padding:10px 14px}#v1yes{background:var(--sun)}
 .go{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));display:block;width:100%;max-width:420px;margin:20px auto 8px;min-height:64px;font-size:26px;font-weight:900;font-style:italic;background:var(--sun);color:var(--ink);border-radius:18px;box-shadow:0 4px 0 #0004}
 .go:disabled{background:#ffffff8c}
 .foot{text-align:center;font-size:13px;font-weight:500;opacity:.8;margin:8px 0 0}
@@ -187,7 +188,12 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
    </div>
    <p class="note" id="kindnote">Valendo troféu: 22 carros, você larga em último.</p>
   </div>
-  <button class="go" id="start">Ir para a pista</button>
+  <div class="panel" id="v1" hidden>
+   <h2>Sua volta da versão 1</h2>
+   <p class="note" id="v1txt"></p>
+   <div class="v1row"><button id="v1yes">Trazer volta e holograma</button><button id="v1no">Agora não</button></div>
+  </div>
+ <button class="go" id="start">Ir para a pista</button>
  </div>
 </section>
 

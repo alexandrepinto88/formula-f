@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** stages 0, 1 and 2 done and published, with two rounds of the owner's feedback on stage 2 applied (see below). Waiting for his opinion and his go-ahead for stage 3 (Interlagos, Spa, Suzuka, Monaco, one at a time).
+**Now:** stages 0, 1 and 2 done; stage 3 under way, one track at a time. Interlagos is done and published, waiting for the owner's opinion and his go-ahead for Spa.
 
 ## Done
 
@@ -48,6 +48,12 @@ He finds it fun. He notes the truck is very big (it fills much of Monza's width)
 - More old cars, mostly where a truck that goes straight on at a corner ends up: for each corner where the autopilot brakes by 25 km/h or more, up to 6 cars in the run-off on the outside, the spots closest to the straight-on line first (at least 4.5 m off the road, 3 m short of the barrier, beside that part of the lap only), plus up to 10 in front of tyre walls; at most 52, at least 4.6 m apart. Monza now has 46 (6 at the Variante del Rettifilo), Interlagos 52.
 - The truck now rides over the cars and hops: each tyre climbs onto a car (a 0.8 m ramp up to 0.85 m, 0.5 m once flattened), which tilts and lifts the truck, and each crush throws it up 2.6 to 5 m/s (about 0.25 to 0.9 m high, gravity 14 m/s²); on landing the body squashes down and a thump plays. Crushing now starts when a tyre (or the truck's middle) reaches the car's outline. Visual only; the hologram does not hop.
 
+### Stage 3, track 1: Interlagos
+- Open on the home screen (`ready: true` in `data/tracks/index.json`), with version 1's geometry, relief and scenery (`interlagos-v1.json`), both vehicles. Everything from stages 1 and 2 works there: corner names and map, braking boards (28), pit on the left with its signs, pit stop with both vehicles, 52 old cars for the truck (the cap), knockable boards and signs.
+- Autopilot: F1 1:26.97 flying lap (the stage 0 proof, unchanged); Monster Truck 2:24.33 (SPEC estimate 2:15).
+- Version 1's best lap and hologram: on the setup screen for Interlagos (F1, dry), if version 1 has a better lap than this game, a box offers to bring it over ("Trazer volta e holograma" / "Agora não"). Same geometry and same hologram format, so the copy is direct (`store.v1Lap()` reads `f1.best.interlagos` and `f1.ghost.interlagos`; the copy goes to `ff2.save` and `ff2.ghost.f1.interlagos.seco`). "Agora não" is remembered for that lap time; a better version 1 lap is offered again. Checked in a test browser: the `f1.*` values are unchanged afterwards, the game starts with that best lap and its hologram.
+- Phone weight: Interlagos was far over budget in a phone-sized window (450k to 1.07M triangles) because of its many tyre walls (about 20,000 tyres of 64 triangles). Tyre walls now have two levels of detail: real tyres within 90 m, plain six-sided columns (24 triangles a stack instead of 192) out to 360 m, nothing beyond; chunks are now 150 m of lap instead of 250, so more of them are skipped when out of view. Interlagos now 375k to 510k triangles with the F1 (counting the shadow pass and the 104k-triangle car), 340k to 600k with the truck; Monza 290k to 420k. Draw calls 79 to 124.
+
 ### Owner's feedback on stage 2 (second round), applied
 He likes the hop and the extra cars. He notes that the truck loses so little speed off the road that cutting corners pays, unlike the F1; kept as a feature.
 - Flicker ("an old TV out of tune") where two surfaces shared a plane. Fixed: the truck's tailgate band (it shared the shell's back face; now 6 cm proud) and side bands (now 1.6 cm proud); the door numbers, which sat 5 mm inside the side band and slipped behind it when seen straight from the side (now 1.4 cm outside the band, drawn as if closer still); the braking boards' faces (now 2.5 cm in front of the backing board, drawn as if closer still); the old banking beside Monza's main straight, which he took for an empty stand, and the banking at the bridge (neighbouring pieces overlap by half a metre and shared planes there; every other piece is now 12 cm thicker and 36 cm deeper). Still shimmering for the owner afterwards (third round): the green box under each tilted slab poked out in front of it and their meeting line shimmered; the box is replaced by a green embankment that follows the slab's underside 8 cm lower and never shows above it (`underSlab` in scenery.js), at the banking and at the bridge. From the road only the concrete shows now. The camera's near limit is now 0.35 m outside the car (0.12 m in the driver's view, as before), which sharpens depth far away for everything.
@@ -84,10 +90,11 @@ He likes the hop and the extra cars. He notes that the truck loses so little spe
 - The distance field is built at load. Spa covers about four times Monza's area: at 2 m it is about 6 MB, but check load time and memory there (stage 3).
 - The automatic quality step starts from full quality on every game.
 
-## Next (stage 3, after the owner's go-ahead)
-Interlagos, Spa, Suzuka, Monaco, in that order, one at a time, each published for the owner to approve. Both vehicles on each. Interlagos keeps version 1's geometry (decision above). Watch: distance-field memory and load time at Spa, the map box for Suzuka (wide), Monaco widths and walls, where the old cars land on each track, pit signs on either side.
+## Next (stage 3 continues, after the owner's go-ahead)
+Spa, then Suzuka, then Monaco, one at a time, each published for the owner to approve. Both vehicles on each. Interlagos keeps version 1's geometry (decision above). Watch: distance-field memory and load time at Spa, the map box for Suzuka (wide), Monaco widths and walls, where the old cars land on each track, pit signs on either side.
 
 ## Backlog from the owner (for later stages)
+- Races (stage 5): the start with five red lights (SPEC 2): they come on one by one, then all go out together and the race starts (owner's wording).
 - Races (stage 5): every car has its own number, never repeated in a race. The player picks a number before going on track (it can still change during a lap); no rival gets that number.
 - Races with Monster Trucks: maybe about 10 trucks instead of 22, since the truck is huge (his suggestion; decide with him in stage 5).
 

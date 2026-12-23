@@ -30,5 +30,11 @@ export const store = {
   setGhost(key, g) { return raw.set('ff2.ghost.' + key, JSON.stringify(g)); },
   // read-only access to version 1's keys
   v1(k) { return raw.get('f1.' + k); },
+  // version 1's best lap and hologram at Interlagos (same geometry, same hologram format), read only; null if none
+  v1Lap() {
+    const t = +raw.get('f1.best.interlagos') || 0; if (!(t > 30)) return null;
+    let g = null; try { g = JSON.parse(raw.get('f1.ghost.interlagos') || 'null'); } catch { g = null; }
+    return { t, ghost: g && typeof g === 'object' && !Array.isArray(g) ? { ...g, v: 1 } : null };
+  },
   get data() { return data; },
 };

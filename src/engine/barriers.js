@@ -25,13 +25,15 @@ export function makeBarriers(trk, rnd) {
 
   // tyre stacks in front of the rail where bar is 2
   const TR = .62, TH = .4, tyreG = new T.LatheGeometry([[.34, -.18], [.61, -.17], [.61, .17], [.34, .18], [.34, -.18]].map(p => new T.Vector2(...p)), 8), tyreM = std('#fff', { roughness: .85, side: T.FrontSide });
-  const chunkList = [], D = new T.Object3D(), C = new T.Color(), stacks = [], cells = new Map(), live = new Set(), ck = (x, z) => Math.floor(x / 4) + ',' + Math.floor(z / 4);
+  // far away a stack is drawn as one plain six-sided column (24 triangles instead of 3 tyres of 64)
+  const stackG = new T.CylinderGeometry(TR - .01, TR - .01, TH * 3, 6, 1); stackG.translate(0, TH * 1.5, 0);
+  const farList = [], chunkList = [], D = new T.Object3D(), C = new T.Color(), stacks = [], cells = new Map(), live = new Set(), ck = (x, z) => Math.floor(x / 4) + ',' + Math.floor(z / 4);
   for (const q of [0, 1]) {
     const b = side[q], chunks = new Map(); let lx = 1e9, lz = 1e9, c = 0;
     for (let u = 0; u < N; u += .05) {
       const i = u | 0, j = ix(i + 1), t = u - i; if (b.bar[i] !== 2 || b.bar[j] !== 2 || q === PIT.q && garage(i)) continue;
       const o = b.nsign * lerp(b.B[i], b.B[j], t), x = lerp(P[i].x, P[j].x, t) + lerp(Nr[i].x, Nr[j].x, t) * o, z = lerp(P[i].z, P[j].z, t) + lerp(Nr[i].z, Nr[j].z, t) * o;
-      if ((x - lx) ** 2 + (z - lz) ** 2 < 1.29 ** 2) continue; lx = x; lz = z; c++; const key = i / 50 | 0; if (!chunks.has(key)) chunks.set(key, []);
+      if ((x - lx) ** 2 + (z - lz) ** 2 < 1.29 ** 2) continue; lx = x; lz = z; c++; const key = i / 30 | 0; if (!chunks.has(key)) chunks.set(key, []);
       const paint = b.grav[i] > .3 ? (c / 5 & 1 ? ['#d5101f', '#d5101f', '#d5101f'] : ['#f2f2f2', '#f2f2f2', '#f2f2f2']) : ['#26272b', '#26272b', c / 3 & 1 ? '#f2f2f2' : '#26272b'], y = gy(x, z);
       chunks.get(key).push({ x, y, z, paint, tyres: [] });
     }
@@ -41,17 +43,23 @@ export function makeBarriers(trk, rnd) {
         for (let k = 0; k < 3; k++) { const h = V(s.x, s.y + TH * (k + .5), s.z); D.position.copy(h); D.rotation.set(0, rnd() * 6, 0); D.scale.setScalar(1); D.updateMatrix(); m.setMatrixAt(n, D.matrix); m.setColorAt(n, C.set(s.paint[k])); s.tyres.push({ m, i: n++, h, hq: D.quaternion.clone(), p: h.clone(), q: D.quaternion.clone(), v: V(0, 0, 0), w: V(0, 0, 0), t: 0 }); }
         s.on = false; stacks.push(s); const c = ck(s.x, s.z); if (!cells.has(c)) cells.set(c, []); cells.get(c).push(s);
       }
-      m.computeBoundingSphere(); m.boundingSphere.radius += 25; root.add(m); chunkList.push(m);
+      m.computeBoundingSphere(); m.boundingSphere.radius += 25; root.add(m); m.userData.stacks = list; chunkList.push(m);
+      const f = new T.InstancedMesh(stackG, tyreM, list.length); list.forEach((s, k) => { D.position.set(s.x, s.y, s.z); D.rotation.set(0, rnd() * 6, 0); D.updateMatrix(); f.setMatrixAt(k, D.matrix); f.setColorAt(k, C.set(s.paint[0])); });
+      f.computeBoundingSphere(); f.visible = false; root.add(f); farList.push(f);
     }
   }
   const around = (x, z, f) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) cells.get(ck(x + a * 4, z + b * 4))?.forEach(f); };
   function knock(s, vx, vz, f) { if (s.on || live.size > 80) return; s.on = true; live.add(s); s.t = 0; s.tyres.forEach((t, k) => { const r = .55 + .25 * k + rnd() * .3; t.v.set(vx * r * f + (rnd() - .5) * 4, 2 + rnd() * 3.5 + Math.hypot(vx, vz) * .05 * k * f, vz * r * f + (rnd() - .5) * 4); t.w.set((rnd() - .5) * 9, (rnd() - .5) * 5, (rnd() - .5) * 9); }); }
   const qa = new T.Quaternion(), one = V(1, 1, 1), mx = new T.Matrix4(), ax = V(0, 0, 0), tq = new T.Quaternion(), done = [];
 
-  // S: car state; carY: car height; hit(speed): bump sound; puff: dust
   // tyre walls far away are tiny on screen: hide whole chunks beyond FAR metres (checked a few times a second)
-  let farT = 0; const FAR = 360;
-  const cull = (x, z) => { for (const m of chunkList) { const c = m.boundingSphere.center; m.visible = (c.x - x) ** 2 + (c.z - z) ** 2 < (FAR + m.boundingSphere.radius) ** 2; } };
+  // between NEAR and FAR they are plain columns (a chunk with tyres knocked about stays detailed)
+  let farT = 0; const FAR = 360, NEAR = 90;
+  const cull = (x, z) => chunkList.forEach((m, k) => {
+    const c = m.boundingSphere.center, d = Math.sqrt((c.x - x) ** 2 + (c.z - z) ** 2) - m.boundingSphere.radius + 25, f = farList[k];
+    const near = d < NEAR + (m.visible ? 15 : 0) || m.userData.stacks.some(s => s.on); // a little hysteresis, so a chunk does not flip back and forth
+    m.visible = near && d < FAR; f.visible = !near && d < FAR;
+  });
   // S: car state; carY: car height; hit(speed): bump sound; puff: dust; dm: the vehicle's size (version 1's F1 by default)
   function step(dt, S, carY, hit, puff, dm = { halfLength: 3.2, halfWidth: 1, height: 1.1 }) {
     const KL = dm.halfLength, KW = dm.halfWidth + .55, BL = dm.halfLength - .1, BW = dm.halfWidth + .5, BH = dm.height;

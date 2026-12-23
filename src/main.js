@@ -6,6 +6,8 @@ import { renderHome } from './screens/home.js';
 import { renderSetup } from './screens/setup.js';
 import { startGame } from './game.js';
 import { makeFlag } from './screens/flag.js';
+import { validGhost } from './rules/practice.js';
+import { fmt2 } from './util.js';
 
 window.ff = { version: 2 };
 
@@ -33,9 +35,28 @@ function home() {
   show('home');
   renderHome({ tracks, settings, ready: READY, trophyOf, onSetting: setSetting, onTrack: t => { history.pushState({ s: 'setup', t: t.id }, ''); setup(t); } });
 }
+// Offer, once per lap time, to bring version 1's best Interlagos lap and its hologram into this game (F1, dry).
+// Version 1's keys are only read; the copy goes to ff2.* keys.
+function offerV1(t) {
+  const box = $('v1'), lap = store.v1Lap(), key = 'f1.interlagos.seco', mine = store.best(key);
+  const show = t.id === 'interlagos' && settings.vehicle === 'f1' && settings.weather === 'seco' && lap
+    && (!mine || lap.t < mine - .0005) && store.setting('v1Skip', 0) !== +lap.t.toFixed(3);
+  box.hidden = !show; if (!show) return;
+  const holo = validGhost(lap.ghost);
+  $('v1txt').textContent = `Na versão 1 sua melhor volta aqui é ${fmt2(lap.t)}${mine ? `, melhor que a ${fmt2(mine)} daqui` : ''}. Quer trazer ${holo ? 'essa volta e o holograma dela' : 'essa volta'} para cá? A versão 1 continua igual.`;
+  $('v1yes').textContent = holo ? 'Trazer volta e holograma' : 'Trazer volta';
+  $('v1yes').onclick = () => {
+    store.setBest(key, lap.t); if (holo) store.setGhost(key, lap.ghost);
+    $('v1txt').textContent = `Pronto: ${fmt2(lap.t)} agora é sua melhor volta de F1 em Interlagos${holo ? ', com o holograma' : ''}.`;
+    box.querySelector('.v1row').hidden = true;
+  };
+  $('v1no').onclick = () => { store.set('v1Skip', +lap.t.toFixed(3)); box.hidden = true; };
+  box.querySelector('.v1row').hidden = false;
+}
+
 function setup(t) {
-  show('setup');
-  renderSetup({ track: t, settings, ready: READY, onSetting: setSetting, onBack: () => { if (history.state?.s === 'setup') history.back(); else { history.replaceState({ s: 'home' }, ''); home(); } }, onStart: () => { if (busy || game) return; history.pushState({ s: 'game', t: t.id }, ''); play(t); } });
+  show('setup'); offerV1(t);
+  renderSetup({ track: t, settings, ready: READY, onSetting: (k, v) => { setSetting(k, v); offerV1(t); }, onBack: () => { if (history.state?.s === 'setup') history.back(); else { history.replaceState({ s: 'home' }, ''); home(); } }, onStart: () => { if (busy || game) return; history.pushState({ s: 'game', t: t.id }, ''); play(t); } });
 }
 async function play(t, test = false) {
   if (busy) return; busy = true;
