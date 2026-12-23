@@ -110,6 +110,20 @@ export function makeScenery(trk, M, rnd) {
   }
 
   const concrete = std('#b9b4aa', { roughness: .95 }), grassM = std('#5e8f3c', { roughness: 1 });
+  // A green embankment that fills the space under a tilted slab without ever showing above it: its top follows the
+  // slab's underside 8 cm lower and stops just short of the slab's edges (a box under the slab poked out in front of
+  // it, and the line where the two met shimmered). len: along local x; cy, th, dp: the slab's centre height, thickness
+  // and depth; tilt: its rotation about x; g0: how far below the ground the embankment starts.
+  function underSlab(len, cy, th, dp, tilt, g0, pos, parent) {
+    const c = Math.cos(tilt), sn = Math.sin(tilt), at = u => [-th / 2 * sn + u * c, cy - th / 2 * c - u * sn - .08];
+    let [z1, y1] = at(-dp / 2 + .15), [z2, y2] = at(dp / 2 - .15); if (z1 > z2) [z1, y1, z2, y2] = [z2, y2, z1, y1];
+    const cut = () => z1 + (z2 - z1) * (g0 - y1) / (y2 - y1), pts = y1 > g0 && y2 > g0 ? [[z1, g0], [z2, g0], [z2, y2], [z1, y1]]
+      : y2 > g0 ? [[cut(), g0], [z2, g0], [z2, y2]] : y1 > g0 ? [[z1, g0], [cut(), g0], [z1, y1]] : null;
+    if (!pts) return null;
+    const g = new T.ExtrudeGeometry(new T.Shape(pts.map(q => new T.Vector2(...q))), { depth: len, bevelEnabled: false });
+    g.translate(0, 0, -len / 2); g.rotateY(-Math.PI / 2); // shape x -> local z, extruded along local x
+    return mesh(g, grassM, pos, parent, false);
+  }
   function bridge(o) { // the old banked oval crossing over the road, with its banking running off on both sides
     const i = atS(o.s), y0 = gy(P[i].x, P[i].z), grp = beside(o.s, 0, 0), span = o.span || 40, deck = o.deck || 14, h = o.h || 6.5;
     grp.position.y = y0;
@@ -123,7 +137,7 @@ export function makeScenery(trk, M, rnd) {
         a -= s * .035; const nx = x + Math.cos(a) * seg * .5, nz = zz + Math.sin(a) * seg * .5;
         const odd = (k & 1) * .12; // as for the banking beside the road: overlapping neighbours never share a plane
         const sl = mesh(new T.BoxGeometry(seg + .6, .8 + odd, deck + odd * 3), concrete, [nx, h + .3 + odd * .3, nz], grp, false); sl.rotation.set(0, -a, 0); sl.rotateX(s * .5);
-        const em = mesh(new T.BoxGeometry(seg + .6, h + 1 + odd, deck * 1.25 + odd * 3), grassM, [nx, h / 2 - .6 + odd * .5, nz], grp, false); em.rotation.y = -a;
+        const em = underSlab(seg + .6, h + .3 + odd * .3, .8 + odd, deck + odd * 3, s * .5, -1.1, [nx, 0, nz], grp); if (em) em.rotation.y = -a;
         x = nx + Math.cos(a) * seg * .5; zz = nz + Math.sin(a) * seg * .5;
       }
       mesh(new T.BoxGeometry(deck, .9, .3), M.metal, [0, h + 1.9, s * (span / 2 - .3)], grp, false);
@@ -141,7 +155,7 @@ export function makeScenery(trk, M, rnd) {
       // their faces are never in the same plane (that made the joins flicker)
       const odd = (k++ & 1) * .12, dp = (o.depth || 14) + odd * 3;
       const sl = mesh(new T.BoxGeometry(p.l + .5, .8 + odd, dp), concrete, [0, hh * .55 + odd * .3, 0], grp, false); sl.rotation.x = -.5;
-      mesh(new T.BoxGeometry(p.l + .5, hh * .5 + odd, dp * 1.1), grassM, [0, hh * .2 + odd * .5, 2], grp, false);
+      underSlab(p.l + .5, hh * .55 + odd * .3, .8 + odd, dp, -.5, -.6, [0, 0, 0], grp);
       foot(p.s, p.l, o.side, off - 9, off + 9);
     }
   }
