@@ -17,7 +17,7 @@ def clash(r, W, H):
     for i, a in enumerate(ks):
         A = r[a]
         if A[0] < -1 or A[1] < -1 or A[2] > W + 1 or A[3] > H + 1:
-            if a != 'nav buttons': bad.append(f'{a} off screen {[round(x) for x in A]}')
+            if a != 'nav buttons' or A[0] < -1: bad.append(f'{a} off screen {[round(x) for x in A]}')
         for b in ks[i + 1:]:
             B = r[b]
             if A[0] < B[2] - 1 and B[0] < A[2] - 1 and A[1] < B[3] - 1 and B[1] < A[3] - 1: bad.append(f'{a} overlaps {b} by {round(min(A[2],B[2])-max(A[0],B[0]))}x{round(min(A[3],B[3])-max(A[1],B[1]))} px')

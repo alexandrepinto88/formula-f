@@ -40,13 +40,15 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
   listen(window, 'keydown', e => { if (!$('result').hidden) { return; } if (!$('ask').hidden) { const k = e.key.toLowerCase(); if (k === 'escape' || k === 'p') { e.preventDefault(); stay(); } else if (k === 'l' && !$('askFly').hidden && !e.repeat) $('askFly').click(); return; } const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
   listen(window, 'keyup', e => { const k = keys[e.key]; if (k && K[k]) press(k, 0); });
   listen(window, 'blur', () => Object.keys(K).forEach(k => press(k, 0)));
+  // which pedal or arrow each finger is on: a button stays pressed while any finger is on it
+  const fingers = new Map(), held = new Set(), hands = () => { const now = new Set(fingers.values()); for (const k of [...held]) if (!now.has(k)) { held.delete(k); press(k, 0); } for (const k of now) if (!held.has(k)) { held.add(k); press(k, 1); } };
   document.querySelectorAll('#game [data-k]').forEach(b => {
-    listen(b, 'pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(b.dataset.k, 1); });
-    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(b, ev, () => { press(b.dataset.k, 0); if (b._slid) { b._slid = false; press(b.dataset.k === 'left' ? 'right' : 'left', 0); } });
+    listen(b, 'pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); fingers.set(e.pointerId, b.dataset.k); hands(); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(b, ev, e => { if (fingers.delete(e.pointerId)) hands(); });
     // a finger sliding from one steering arrow to the other steers the other way
-    if (b.dataset.k === 'left' || b.dataset.k === 'right') listen(b, 'pointermove', e => {
-      if (!b.hasPointerCapture(e.pointerId)) return; const o = document.querySelector(`#L [data-k=${b.dataset.k === 'left' ? 'right' : 'left'}]`), r = o.getBoundingClientRect(), on = e.clientX > r.left && e.clientX < r.right;
-      if (on !== !!K[o.dataset.k] || on === !!K[b.dataset.k]) { press(o.dataset.k, on ? 1 : 0); press(b.dataset.k, on ? 0 : 1); b._slid = on; }
+    if (b.closest('#L')) listen(b, 'pointermove', e => {
+      if (!fingers.has(e.pointerId)) return; const over = k => { const r = document.querySelector(`#L [data-k=${k}]`).getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right; };
+      const k = ['left', 'right'].find(over); if (k && k !== fingers.get(e.pointerId)) { fingers.set(e.pointerId, k); hands(); }
     });
     listen(b, 'contextmenu', e => e.preventDefault());
   });
@@ -74,7 +76,7 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
   listen($('out'), 'click', hold);
   listen($('askNo'), 'click', stay);
   listen($('askYes'), 'click', () => { $('ask').hidden = true; onExit(); });
-  on.push(() => { $('ask').hidden = true; }); // never left open for the next game
+  on.push(() => { $('pit').style.marginTop = ''; $('ask').hidden = true; }); // never left open for the next game
   listen($('ask'), 'pointerdown', e => { if (e.target === $('ask')) stay(); }); // a tap outside the box: keep playing
   world.ev.onPitChange = () => { $('box').setAttribute('aria-pressed', !!(S.pit || S.call)); };
   // ---------- race: position and lap, the lights, the result table
@@ -121,13 +123,14 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
   }
 
   // phones: while the car is moving the menu folds into one button and the list of turns goes away
+  const upright = () => innerWidth < 561 || innerWidth < 761 && innerHeight > 520; // the same limits as index.html
   const isSmall = () => innerHeight < 601 || innerWidth < 761; let quiet = false, uiT = 0, namesOn = store.setting('names', false);
   const map = makeMap(trk, world.phys.plan, () => PAINTS[paint].map);
   function seat() {
     const a = document.querySelector('#game aside'), small = isSmall(), nr = $('n+').closest('nav').getBoundingClientRect(), top = quiet ? nr.top : nr.bottom + (small ? 6 : 10); a.style.top = top + 'px'; map.setScale(($('map').clientWidth || 170) / 170);
     $('rpos').style.top = small ? '' : Math.max(74, nr.bottom + 10) + 'px'; // the menu can take two rows
-    if (R && small) { const k = $('rpos').getBoundingClientRect(); if (k.height) $('pit').style.marginTop = innerHeight < 601 ? Math.max(0, k.bottom + 6 - top) + 'px' : ''; }
-    $('pit').style.top = (namesOn && !quiet && innerWidth < 761 && innerHeight > 600 ? a.getBoundingClientRect().bottom + 6 : top) + 'px';
+    if (R && small) { const k = $('rpos').getBoundingClientRect(); if (k.height) $('pit').style.marginTop = !upright() ? Math.max(0, k.bottom + 6 - top) + 'px' : ''; }
+    $('pit').style.top = (namesOn && !quiet && upright() ? a.getBoundingClientRect().bottom + 6 : top) + 'px';
   }
   function hush(dt) { uiT += dt; const q = isSmall() && uiT > 3 && (Math.abs(S.v) > 3 || !!S.pit); if (q !== quiet) { quiet = q; document.body.classList.toggle('quiet', q); seat(); } }
   const wake = () => { uiT = 0; hush(0); };

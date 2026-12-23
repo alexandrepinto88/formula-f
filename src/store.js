@@ -37,7 +37,8 @@ export const store = {
   // a better trophy replaces a worse one, never the reverse; returns true when this one is new or better
   setTrophy(key, medal) { return change(() => { if (RANK.indexOf(medal) <= RANK.indexOf(data.trophies[key])) return false; data.trophies[key] = medal; return true; }); },
   ghost(key) { try { return JSON.parse(raw.get('ff2.ghost.' + key) || 'null'); } catch { return null; } },
-  setGhost(key, g) { return raw.set('ff2.ghost.' + key, JSON.stringify(g)); },
+  // the hologram is the best lap: a slower one never replaces it, even if another tab saved the better one
+  setGhost(key, g) { const o = this.ghost(key); if (o && o.t > 30 && Array.isArray(o.p) && o.t < g.t) return false; return raw.set('ff2.ghost.' + key, JSON.stringify(g)); },
   // read-only access to version 1's keys
   v1(k) { return raw.get('f1.' + k); },
   // version 1's best lap and hologram at Interlagos (same geometry, same hologram format), read only; null if none
