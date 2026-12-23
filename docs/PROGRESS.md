@@ -57,6 +57,8 @@ He finds it fun. He notes the truck is very big (it fills much of Monza's width)
   - At the pit exit a wall stood across the lane and the car drove through it. La Source is tighter (8 to 17 m radius) than the lane's 15 m offset, so the pit wall and the inner wall, drawn as lines parallel to the track, folded back over the lane. Now the lane rejoins on the way into La Source (exit at 400, limit ends at 260) instead of going round its inside like the real exit road, and walls, rails and the pit wall leave out any bit where their line would run backwards, at every track.
   - Two quick taps on the steering arrows zoomed the page and pushed the pedals off the screen. A second tap within 0.35 s no longer does its default (ordinary buttons still get their click), and pinch gestures are blocked in the game screen.
   - Sound was lost for good after going to another app and back. Now the first touch or key after coming back rebuilds the sound from scratch (phones can leave the old one silent even when it claims to be running).
+- Owner's feedback, round 2: cutting the inside of the Bus Stop over the start of the pit lane sent the car into the pit by itself. Tracks can now set their own pit entry (`pit.ramp`: how soon the lane is fully out, version 1's 95 m by default; `pit.grab`: the stretch where driving into the lane takes the car in, version 1's 15 to 105 m by default, and when set the car must be inside the lane itself, not just off the road). Spa: ramp 55 m, grab 45 to 140 m. Checked: two or four metres past the edge on the pit side no longer takes the car in; following the lane still does (at 49 m). Interlagos and Monza unchanged.
+- Posts are now solid for both vehicles: the gantry over the timing line, the start lights gantry, Monza's footbridge and the ends of its bridge, and Spa's giant screens. Nose or tail into one: the car stops dead with a small bounce and a thump; along its side: pushed off and slowed a little (`solids` from `makeScenery`, checked in `world.js`). The truck stopped from 87 km/h at Spa's gantry post; the F1 from 84 at Monza's.
 - Phone-sized window: 270k to 375k triangles and 71 to 136 draw calls around the lap. Field 700 by 1,085 cells at 2 m; the track builds in about 0.1 s.
 
 ### Stage 3, track 1: Interlagos
@@ -107,6 +109,7 @@ Suzuka, then Monaco, one at a time, each published for the owner to approve. Bot
 
 ## Backlog from the owner (for later stages)
 - Races (stage 5): the start with five red lights (SPEC 2): they come on one by one, then all go out together and the race starts (owner's wording).
+- Races (stage 5): with Monster Trucks, the solid gantry posts make the start straight a funnel; the owner wants that (overtaking off the road is expected elsewhere).
 - Races (stage 5): every car has its own number, never repeated in a race. The player picks a number before going on track (it can still change during a lap); no rival gets that number.
 - Races with Monster Trucks: maybe about 10 trucks instead of 22, since the truck is huge (his suggestion; decide with him in stage 5).
 

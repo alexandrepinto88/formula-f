@@ -134,7 +134,7 @@ function measured(id, opts) {
   if (opts.pitExit != null) rp.exit_s = opts.pitExit; // where the game's lane must rejoin earlier than the real road
   const q0 = rp.side === 'right' ? 0 : 1, rel = s => (s - rp.entry_s + TL) % TL;
   const boxS = opts.boxS;
-  const pit = { q: q0, in: rp.entry_s, l1: rel(rp.speed_limit_start_s), box: rel(boxS), out: rel(rp.speed_limit_end_s), end: rel(rp.exit_s), off: 15, half: 2.9, wall: 11.5, bay: 19.3, limKmh: opts.pitKmh ?? rp.speed_limit_kmh, garages: [rp.garages.from, rp.garages.to] };
+  const pit = { ...(opts.pitExtra || {}), q: q0, in: rp.entry_s, l1: rel(rp.speed_limit_start_s), box: rel(boxS), out: rel(rp.speed_limit_end_s), end: rel(rp.exit_s), off: 15, half: 2.9, wall: 11.5, bay: 19.3, limKmh: opts.pitKmh ?? rp.speed_limit_kmh, garages: [rp.garages.from, rp.garages.to] };
   const { pu, laneD, inPit, walled, garage, within, PIT } = pitLane(c, pit);
   const kerb = grow(curv.map(k => Math.abs(k) > .0055 ? 1 : 0), 3, 3);
   // run-off per side from the research ranges (later ranges win)
@@ -241,6 +241,8 @@ const RECIPES = {
   // offset (15 m), so the lane rejoins on the way into La Source instead.
   spa: () => measured('spa', {
     name: 'Spa', banner: 'SPA-FRANCORCHAMPS', fieldCell: 2, heightCell: 8, shift: 3500, boxS: 60, pitLimits: [6830, 260], pitExit: 400,
+    // the Bus Stop bends towards the pit entry: the lane splits away faster, and only a car really in the lane is taken in
+    pitExtra: { ramp: 55, grab: [45, 140] },
     names: {}, grid: { finish: 0, start: 100, slots: 22 }, mapInside: [],
     scenery: spaScenery,
     horizon: { hills: { n: 26, r: 2300, h: [90, 190] }, city: { n: 50, r: 1500, w: 500, h: 18 }, clouds: 16 },

@@ -123,6 +123,16 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
     }
     for (const w of veh.wheels) { w.spin.rotation.z -= S.v * dt / DM.WR; if (w.front) w.steer.rotation.y = S.steer; }
     if (r.off && a > 5 && rnd() < dt * 40) puffs.puff(S.x + f.x * (DM.rear - .18) + rr.x * (rnd() < .5 ? DM.halfTrack : -DM.halfTrack), S.z + f.z * (DM.rear - .18) + rr.z * (rnd() < .5 ? DM.halfTrack : -DM.halfTrack), r.onGravel ? '#d8c09a' : '#9fae78');
+    // posts: a dry stop against them, not a drive through them (both vehicles)
+    if (dt) for (const [px, pz, r] of scen.solids) {
+      const dx = px - S.x, dz = pz - S.z; if (dx * dx + dz * dz > 100) continue;
+      const fx = Math.cos(S.h), fz = -Math.sin(S.h), lx = dx * fx + dz * fz, lz = -dx * fz + dz * fx, ex = DM.halfLength + r - Math.abs(lx), ez = DM.halfWidth + r - Math.abs(lz);
+      if (ex <= 0 || ez <= 0) continue;
+      if (ex < ez) { // nose or tail into it: back off it and stop, with a small bounce
+        S.x -= fx * Math.sign(lx) * ex; S.z -= fz * Math.sign(lx) * ex;
+        if (Math.sign(S.v) === Math.sign(lx) && Math.abs(S.v) > .3) { const hit = Math.abs(S.v); S.v = -Math.sign(lx) * Math.min(1.5, hit * .1); sound.thud(Math.min(hit, 30)); S.diveV -= .8 * Math.sign(lx); }
+      } else { S.x += fz * Math.sign(lz) * ez; S.z -= fx * Math.sign(lz) * ez; S.v *= .9; if (Math.abs(S.v) > 3) sound.thud(Math.abs(S.v) * .3); } // brushed along its side
+    }
     if (junk) junk.step(dt, S, tyres, sp => { S.v *= .97; S.heaveV += .6; S.rollV += (rnd() - .5) * .8; S.vy = Math.max(S.vy, 2.6 + Math.min(2.4, sp * .06)); sound.crunch(sp); });
     if (junk && dt) { const hit = sp => sound.thud(Math.min(sp, 15)); pit.knockSigns(dt, S, DM, hit); boards.knock(dt, S, DM, hit); } // the truck knocks signs and boards over
     M.rain.emissiveIntensity = r.brk ? 4 : Math.sin(S.t * 14) > 0 ? 1.6 : .2;

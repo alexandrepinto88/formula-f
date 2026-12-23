@@ -38,6 +38,8 @@ export function makeScenery(trk, M, rnd) {
     return true;
   };
   const placed = []; // what had to be moved or left out, for the checks
+  // posts a car cannot drive through (gantries, bridge ends, screens): circles on the ground, x, z, radius
+  const solids = [], solid = (grp, x, z, r) => { grp.updateMatrixWorld(true); const p = grp.localToWorld(new T.Vector3(x, 0, z)); solids.push([p.x, p.z, r]); };
   const clearOff = (s, q, off, L, D, what) => { for (let k = 0; k <= 12; k++) if (fits(s, q, off + 3 * k, L, D)) { if (k) placed.push([what, Math.round(s), q, 'moved', 3 * k]); return off + 3 * k; } placed.push([what, Math.round(s), q, 'dropped']); return null; };
 
   // crowd painted on a strip: cheap, and it bobs when the car is near
@@ -88,7 +90,7 @@ export function makeScenery(trk, M, rnd) {
 
   function banner(o) { // gantry over the timing line with the track name
     const grp = beside(o.s, 0, 0), w = maxOver(o.s, 4, i => Math.max(WD[0][i], WD[1][i])) * 2 + 9;
-    for (const s of [-1, 1]) mesh(new T.BoxGeometry(.6, 9, .6), M.white, [0, 3.5, s * w / 2], grp);
+    for (const s of [-1, 1]) { mesh(new T.BoxGeometry(.6, 9, .6), M.white, [0, 3.5, s * w / 2], grp); solid(grp, 0, s * w / 2, .4); }
     const b = canvasTex(1024, 80, c => { c.fillStyle = '#d90d1e'; c.fillRect(0, 0, 1024, 80); for (const X of [0, 904]) for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) { c.fillStyle = (x + y) & 1 ? '#111' : '#fff'; c.fillRect(X + x * 20, y * 20, 20, 20); } c.fillStyle = '#fff'; c.font = 'italic 900 60px "Arial Black",Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.text, 512, 44); });
     for (const s of [-1, 1]) { const p = mesh(new T.PlaneGeometry(w + .1, 2), new T.MeshStandardMaterial({ map: b, roughness: .7 }), [s * .32, 7.2, 0], grp); p.rotation.y = s * Math.PI / 2; }
     mesh(new T.BoxGeometry(.6, 2, w + .1), M.red, [0, 7.2, 0], grp);
@@ -96,7 +98,7 @@ export function makeScenery(trk, M, rnd) {
 
   function lights(o) { // start gantry: posts, beam, five pairs of red lights (off until a race)
     const grp = beside(o.s, 0, 0), w = maxOver(o.s, 4, i => Math.max(WD[0][i], WD[1][i])) * 2 + 7, dark = std('#2a0507', { emissive: '#ff1626', emissiveIntensity: 0 });
-    for (const s of [-1, 1]) mesh(new T.BoxGeometry(.5, 8, .5), M.carbon, [0, 3, s * w / 2], grp);
+    for (const s of [-1, 1]) { mesh(new T.BoxGeometry(.5, 8, .5), M.carbon, [0, 3, s * w / 2], grp); solid(grp, 0, s * w / 2, .35); }
     mesh(new T.BoxGeometry(.5, .6, w), M.carbon, [0, 6.6, 0], grp);
     const lamps = [];
     for (let i = 0; i < 5; i++) { const z = (i - 2) * 1.1; mesh(new T.BoxGeometry(.4, 1.6, .9), M.black, [0, 6, z], grp); for (const y of [6.3, 5.8]) { const m = dark.clone(); lamps.push(m); const b = mesh(new T.SphereGeometry(.2, 12, 8), m, [-.25, y, z], grp, false); } }
@@ -105,7 +107,7 @@ export function makeScenery(trk, M, rnd) {
 
   function footbridge(o) {
     const grp = beside(o.s, 0, 0), w = (o.span || 16) + 2, t = canvasTex(512, 64, c => { c.fillStyle = '#f4f4f2'; c.fillRect(0, 0, 512, 64); c.fillStyle = '#d90d1e'; c.fillRect(0, 0, 512, 12); c.fillRect(0, 52, 512, 12); c.fillStyle = '#15171c'; c.font = 'italic 900 34px "Arial Black",Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(g.banner || g.name.toUpperCase(), 256, 33); });
-    for (const s of [-1, 1]) mesh(new T.BoxGeometry(1.2, 8, 1.2), M.white, [0, 3.5, s * w / 2], grp);
+    for (const s of [-1, 1]) { mesh(new T.BoxGeometry(1.2, 8, 1.2), M.white, [0, 3.5, s * w / 2], grp); solid(grp, 0, s * w / 2, .75); }
     mesh(new T.BoxGeometry(2.4, 1.6, w + 1.2), M.white, [0, 7.3, 0], grp);
     for (const s of [-1, 1]) { const p = mesh(new T.PlaneGeometry(w, 1.5), new T.MeshStandardMaterial({ map: t, roughness: .7 }), [s * 1.25, 7.3, 0], grp, false); p.rotation.y = s * Math.PI / 2; }
   }
@@ -132,7 +134,7 @@ export function makeScenery(trk, M, rnd) {
     mesh(new T.BoxGeometry(deck, 1.4, span), concrete, [0, h + .7, 0], grp);
     for (const s of [-1, 1]) {
       const z = s * (maxOver(o.s, deck, k => WD[s > 0 ? 0 : 1][k]) + 2.5);
-      mesh(new T.BoxGeometry(deck, h + 2, 2), concrete, [0, h / 2 - 1, z], grp);
+      mesh(new T.BoxGeometry(deck, h + 2, 2), concrete, [0, h / 2 - 1, z], grp); for (let x = -deck / 2 + 1; x <= deck / 2 - 1 + 1e-6; x += (deck - 2) / 8) solid(grp, x, z, 1.1); // the bridge's end walls
       // banking: a tilted strip carrying on from each end of the bridge, curving gently, on an embankment
       let x = 0, zz = s * span / 2, a = s * Math.PI / 2; const seg = 12;
       for (let k = 0; k < 14; k++) {
@@ -224,7 +226,7 @@ export function makeScenery(trk, M, rnd) {
   });
   function screen(o) {
     const q = o.side, off = maxOver(o.s, 12, i => WD[q][i]) + (o.edge ?? 14), grp = beside(o.s, q, off), W = o.len || 10, H = W * .56;
-    for (const z of [-W / 2 + .6, W / 2 - .6]) mesh(new T.BoxGeometry(.5, 7, .5), M.carbon, [z, 3.5, .4], grp); // posts (local x runs along the track)
+    for (const z of [-W / 2 + .6, W / 2 - .6]) { mesh(new T.BoxGeometry(.5, 7, .5), M.carbon, [z, 3.5, .4], grp); solid(grp, z, .4, .35); } // posts (local x runs along the track)
     mesh(new T.BoxGeometry(W + .6, H + .6, .5), M.carbon, [0, 7 + H / 2, .4], grp);
     const f = mesh(new T.PlaneGeometry(W, H), new T.MeshBasicMaterial({ map: screenT }), [0, 7 + H / 2, .1], grp, false); f.rotation.y = Math.PI; // faces the road
   }
@@ -279,7 +281,7 @@ export function makeScenery(trk, M, rnd) {
   mergeStatic(root, { cell: 800 }); // big areas: fewer objects to draw beats finer culling on phones
   for (const o of [...root.children]) if (o.isGroup && !o.children.length) root.remove(o);
   root.userData.placed = placed;
-  return { root, stands, cheer, beside };
+  return { root, stands, cheer, beside, solids };
 }
 
 // Braking boards: 300, 250, 200, 150, 100 and 50 metres before every corner that needs a big stop,

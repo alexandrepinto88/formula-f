@@ -62,7 +62,8 @@ export function heightGrid(h) {
 export function pitLane(c, pit) {
   const { TL, SS } = c, PIT = { ...pit, lim: pit.limKmh / 3.6 }, ss = sstep;
   const pu = s => (s - PIT.in + TL) % TL;
-  const laneD = u => PIT.off * ss(u, 0, 95) * (1 - ss(u, PIT.end - 150, PIT.end));
+  // ramp: how far from the entry the lane is fully out (version 1: 95 m; shorter where the track bends towards the lane)
+  const laneD = u => PIT.off * ss(u, 0, PIT.ramp || 95) * (1 - ss(u, PIT.end - 150, PIT.end));
   const pathD = u => laneD(u) + (PIT.bay - PIT.off) * ss(u, PIT.box - 30, PIT.box - 8) * (1 - ss(u, PIT.box + 8, PIT.box + 30));
   const inPit = i => pu(i * SS) < PIT.end, walled = i => inPit(i) && laneD(pu(i * SS)) > PIT.wall + PIT.half + .2;
   const within = (s, a, b) => a <= b ? s >= a && s <= b : s >= a || s <= b;

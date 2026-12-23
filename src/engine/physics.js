@@ -6,6 +6,7 @@ export function makePhysics(trk, veh, dims) {
   const { P, Nr, N, SS, ix, curv, at, side, WD, kerb, PIT, pu, laneD, inPit, walled, headOf, latP, CAP } = trk, ps = PIT.sign;
   const LB = veh.wheelbase, [g0, g1] = veh.grip, SM = veh.steerMax, E = veh.engine, [b0, b1] = veh.brake, AP = veh.autopilot;
   const grip = v => g0 + g1 * v * v;
+  const [G0, G1] = PIT.grab || [15, 105];
   // how far the car's centre may go: its side touches the rail or the pit wall (version 1: 0.4 and 1.25 for the F1)
   const railIn = dims.halfWidth - .6, wallGap = dims.halfWidth + .25, AXL = dims.front;
   // speed the autopilot may carry at each point, braking planned backwards
@@ -23,7 +24,9 @@ export function makePhysics(trk, veh, dims) {
     const onGravel = !lv && sd.grav[k] > .5 && e > 4.2 && e < sd.B[k], paved = lv || sd.grav[k] < -.5 && e < sd.B[k] + 2, off = e > (kerb[k] ? 1.6 : .4) && !paved, mu = !off ? 1 : onGravel ? veh.mu.gravel : veh.mu.grass, G = grip(S.v) * mu;
     if (!S.pit && dt && S.v > 4 && u0 < PIT.end && Math.cos(S.h - headOf(k)) > .7) {
       if (S.call && u0 < 40 && a0.d < WD[a0.side][k] + 3) hooks.enterPit(u0, S.v);
-      else if (a0.side === PIT.q && u0 > 15 && u0 < 105 && a0.d > WD[PIT.q][k] + 1.4) hooks.enterPit(u0, S.v);
+      // driving into the lane takes the car in: version 1's window, or a track's own (grab: [from, to] in metres after the
+      // entry, and the car must be inside the lane itself, not just off the road)
+      else if (a0.side === PIT.q && u0 > G0 && u0 < G1 && a0.d > WD[PIT.q][k] + 1.4 && (!PIT.grab || a0.d > laneD(u0) - PIT.half)) hooks.enterPit(u0, S.v);
     }
     const lim = Math.min(SM, Math.atan(LB * G / Math.max(1, S.v * S.v)));
     if (S.pit) { /* the pit lane drives the car */ }
