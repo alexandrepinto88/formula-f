@@ -233,10 +233,24 @@ export function makeCityKit(k) {
       }
     },
     // the quay wall along the harbour, from the pavement down into the water
+    // The ground's 4 m cells cannot drop exactly at the quay: the cell across it slopes down from the pavement to
+    // the carved sea bed, which looked like a sandy cliff. A flat strip of pavement covers the last 6 m before the
+    // quay (never nearer the road than 0.4 m past the barrier), at the ground's height where it starts, and the wall
+    // drops from the strip's edge.
     quay() {
-      if (!sea) return; const pos = []; const q = sea.poly.slice(0, sea.quay);
-      for (let j = 0; j + 1 < q.length; j++) { const [ax, az] = q[j], [bx, bz] = q[j + 1], ya = gy(ax, az) + .1, yb = gy(bx, bz) + .1, w = sea.y - 2.5; pos.push(ax, ya, az, ax, w, az, bx, ya, bz, bx, ya, bz, ax, w, az, bx, w, bz); }
+      if (!sea) return; const pos = [], pave = []; const q = sea.poly.slice(0, sea.quay), w = sea.y - 2.5;
+      const inner = q.map(([x, z]) => {
+        const a = at(x, z), p = trk.ctr(a.s), n = side[a.side].nsign, d = Math.max(a.d - 6, side[a.side].B[a.k] + .4);
+        const ix2 = p.x + p.nx * n * d, iz = p.z + p.nz * n * d; return [ix2, gy(ix2, iz) + .03, iz];
+      });
+      for (let j = 0; j + 1 < q.length; j++) {
+        const [ax, az] = q[j], [bx, bz] = q[j + 1], A = inner[j], B = inner[j + 1], ya = A[1], yb = B[1];
+        pos.push(ax, ya, az, ax, w, az, bx, yb, bz, bx, yb, bz, ax, w, az, bx, w, bz);
+        pave.push(...A, ax, ya, az, ...B, ...B, ax, ya, az, bx, yb, bz);
+      }
       const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals(); root.add(new T.Mesh(geo, std('#b7b0a2', { roughness: .95 })));
+      const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(pave, 3)); pg.computeVertexNormals();
+      const pm = new T.Mesh(pg, std('#bab6ae', { roughness: .95, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); pm.receiveShadow = true; root.add(pm);
     },
   };
   const palms = [];

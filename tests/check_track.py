@@ -7,7 +7,7 @@ from harness import *
 track = sys.argv[1] if len(sys.argv) > 1 else 'monza'
 vehicle = sys.argv[2] if len(sys.argv) > 2 else 'f1'
 JS = '''([n, dt]) => { const f = window.ff, t = f.trk, S = f.S; document.getElementById('auto').click();
-  const laps = []; let last = S.last, i = 0, worst = [0, 0], minV = 1e9, slow = [], hits = 0, prevV = 0, yErr = 0, roll = 0, pitch = [0, 0], top = 0;
+  const laps = []; let pt = 0, i = 0, worst = [0, 0], minV = 1e9, slow = [], hits = 0, prevV = 0, yErr = 0, roll = 0, pitch = [0, 0], top = 0;
   while (laps.length < n && i < 60 * 300 * n) {
     f.step(dt); i++;
     const a = t.at(S.x, S.z, S.s), e = a.d - t.WD[a.side][a.k];
@@ -15,7 +15,7 @@ JS = '''([n, dt]) => { const f = window.ff, t = f.trk, S = f.S; document.getElem
     if (laps.length && S.v < prevV - 3) hits++; prevV = S.v;
     const car = f.game.world.veh.car, y = t.gyAt(S.x, S.z, S.s); yErr = Math.max(yErr, Math.abs(car.position.y - y));
     roll = Math.max(roll, Math.abs(S.roll)); pitch = [Math.max(pitch[0], S.dive), Math.min(pitch[1], S.dive)]; top = Math.max(top, S.v);
-    if (f.S.last !== last) { last = S.last; laps.push(+S.last.toFixed(3)); }
+    if (S.lapT < pt - 1 && S.last) laps.push(+S.last.toFixed(3)); pt = S.lapT; // a lap ends when its clock restarts (two identical laps in a row count too)
   }
   const deg = r => +(r * 57.3).toFixed(1);
   return { laps, worstOffRoad: worst, bigDecel: hits, carVsGround: +yErr.toFixed(3), steps: i, topKmh: Math.round(top * 3.6), rollDeg: deg(roll), squatDeg: deg(pitch[0]), diveDeg: deg(pitch[1]) }; }'''

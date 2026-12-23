@@ -436,7 +436,7 @@ const RECIPES = {
       'escape road': [-1, 12, 2], totals: null,
     },
     names: { 6: 'Grand Hotel Hairpin' }, // the hairpin's current name is a hotel chain's
-    grid: { finish: 0, start: 0, slots: 22 }, mapInside: [], ground: 'city', walls: 'slide', boards: 'street', railsAtEdge: true, level: { from: 960, to: 1460, a: 1135, b: 1315, f: .25 }, flat: [[1090, 1360]],
+    grid: { finish: 0, start: 0, slots: 22 }, mapInside: [], ground: 'city', walls: 'slide', boards: 'street', railsAtEdge: true, level: { from: 900, to: 1500, a: 1105, b: 1345, f: .2 },
     sea: { from: 1500, to: 2880, off: [[1500, 26], [1880, 50], [2050, 11]], y: -.4, keep: 10.5, far: [[240, 360], [440, 415], [480, 650], [700, 2600], [2600, 2600], [2600, -1500], [1100, -1500], [850, -640]] }, // past Rascasse: round the rock (palace), then out to sea
     scenery: monacoScenery,
     horizon: { hills: { n: 22, r: 1900, h: [120, 260], arc: [Math.PI * .55, Math.PI * 1.45] }, city: { n: 140, r: 900, w: 700, h: 30 }, clouds: 12 },
