@@ -42,7 +42,7 @@ float rel(float s,float a){return mod(s-a+LAP*.5,LAP)-LAP*.5;}
 float sOf(vec4 t){return t.g<0.?-1.-t.g:t.g;}
 ` + s.fragmentShader.replace('#include <color_fragment>', `
  vec3 n1=texture2D(tN,vXZ*.035).rgb,n2=texture2D(tN,vXZ*.0021).rgb,n3=texture2D(tN,vXZ*.007).rgb;
- vec3 col=${trk.g.ground === 'city' ? 'mix(C(170.,164.,153.),C(196.,189.,176.),n3.r*.55+n2.g*.45)*(.9+.18*n1.r)' : 'mix(C(84.,146.,48.),C(112.,170.,62.),n3.r*.55+n2.g*.45)*(.86+.28*n1.r)'};
+ vec3 col=${trk.g.ground === 'city' ? 'mix(C(100.,124.,76.),C(146.,141.,129.),smoothstep(.4,.72,n2.g*.6+n3.r*.4))*(.92+.12*n1.r)' : 'mix(C(84.,146.,48.),C(112.,170.,62.),n3.r*.55+n2.g*.45)*(.86+.28*n1.r)'};
  vec2 u=(vXZ-vec2(${f1(OX)},${f1(OZ)}))/${f1(C)}-.5;
  ${deck ? `{float d=vDS.x,s=vDS.y,lft=vDS.z;` : `if(u.x>1.&&u.y>1.&&u.x<${GW - 3}.&&u.y<${GH - 3}.){
   ivec2 i=ivec2(floor(u));vec2 f=fract(u);
@@ -55,7 +55,12 @@ float sOf(vec4 t){return t.g<0.?-1.-t.g:t.g;}
   // not by the pixel's size on the ground: far away, looking along the road, it stays sharp instead of melting into the grass
   float px=fwidth(d)+.004,ps=fwidth(s)+.004;
   if(d<${f1(CAP - 2)}){vec4 p=prof(s,int(lft+.5));float e=d-p.x;
-   vec3 asp=C(92.,95.,102.)*(.88+.2*n1.g)*(.93+.14*n3.b);
+${trk.g.ground === 'city' ? `   /* town: a grey pavement from the road to 4.5 m past the barrier, then streets and squares with gardens, and the
+      green hillside further out (above) */
+   vec3 town=mix(C(150.,147.,140.),C(104.,128.,78.),smoothstep(.42,.7,n2.r*.55+n3.g*.45))*(.93+.1*n1.g);
+   col=mix(col,town,clamp((${f1(CAP - 8)}-d)/5.,0.,1.));
+   col=mix(col,C(186.,182.,174.)*(.92+.12*n1.r),band(e,-2.,min(p.w,${f1(CAP - 12)})-p.x+4.5,px+.6));
+` : ''}   vec3 asp=C(92.,95.,102.)*(.88+.2*n1.g)*(.93+.14*n3.b);
    float wob=(n3.g-.5)*2.+(n1.b-.5)*.6;
    if(p.z>.5)col=mix(col,C(214.,190.,148.)*(.68+.6*n1.b)*(.9+.2*n3.r),band(e+wob,4.2,p.w-p.x-1.6,px+.15));
    if(p.z<-.5)col=mix(col,C(142.,146.,150.)*(.92+.14*n1.r),band(e,.0,p.w-p.x+1.5,px));

@@ -399,6 +399,7 @@ export function makeScenery(trk, M, rnd) {
 // on the outside of the corner, facing the driver. Found from the autopilot's speed plan, so every track gets them.
 export function makeBoards(trk, plan) {
   const { P, Tg, Nr, N, SS, ix, curv, side, WD, gy } = trk, root = new T.Group(), DIST = [300, 250, 200, 150, 100, 50];
+  const STREET = trk.g?.boards === 'street' && trk.g.corners?.length, corners = trk.g?.corners || []; // [name, from, to, dir, number]
   const W = 256, H = 176, atlas = canvasTex(W * DIST.length, H, c => {
     DIST.forEach((d, k) => { const x = k * W; c.fillStyle = '#15171c'; c.fillRect(x, 0, W, H); c.fillStyle = '#ffffff'; c.fillRect(x + 12, 12, W - 24, H - 24); c.fillStyle = '#15171c'; c.font = '900 118px "Arial Black",Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(d, x + W / 2, H / 2 + 6, W - 40); });
   });
@@ -410,15 +411,46 @@ export function makeBoards(trk, plan) {
     if (!(b < a - .01 && b <= c)) continue;
     let top = 0; for (let j = 1; j <= 120; j++) top = Math.max(top, plan[ix(i - j)]);
     if ((top - b) * 3.6 < 70) continue;
-    if (stops.length && (i - stops.at(-1)) * SS < 350) continue;
+    if (!STREET && stops.length && (i - stops.at(-1)) * SS < 350) continue;
     stops.push(i);
   }
-  if (stops.length > 1 && (stops[0] + N - stops.at(-1)) * SS < 350) stops.shift();
-  const list = []; // each board: base point on the ground, which way it faces (r), which number (n)
+  if (!STREET && stops.length > 1 && (stops[0] + N - stops.at(-1)) * SS < 350) stops.shift();
+  const list = [], sets = []; // each board: base point on the ground, which way it faces (r), which number (n)
+  const TL = N * SS, fwd = (a, b) => ((b - a) % TL + TL) % TL; // metres from lap position a forward to b
   for (const k0 of stops) {
     let k = k0; while (plan[ix(k - 1)] <= plan[k0] + 4 && k0 - k < 60) k--; // boards count down to where braking ends
     let dir = 0; for (let j = 0; j < 40 && Math.abs(dir) < .004; j++) dir = curv[ix(k + j)]; // the way the first bend turns
     const q = dir > 0 ? 0 : 1, sd = side[q]; // left turn: boards on the right
+    let ref = k, room = 1e9;
+    if (STREET) {
+      // street circuit: count down to where the corner begins, and only along the road since the corner before it
+      // (no 300 m board two bends back); the sequence always ends ...100, 50, and fewer than two boards means none
+      const sk = k * SS, c = corners.filter(c2 => fwd(c2[1] - 60, sk) <= fwd(c2[1] - 60, c2[2])).sort((u, v) => fwd(u[1] - 60, sk) - fwd(v[1] - 60, sk)).at(-1); // the first corner of a chicane
+      if (!c || sets.some(o => o.corner === c) || plan[k] * 3.6 > 160) continue; // a fast bend (the tunnel) gets none
+      const prev = corners.filter(c2 => c2 !== c && fwd(c2[2], c[1]) < fwd(c[2], c[1])).sort((u, v) => fwd(u[2], c[1]) - fwd(v[2], c[1]))[0];
+      ref = Math.round(c[1] / SS); room = prev ? fwd(prev[2], c[1]) - 5 : 1e9;
+      const n0 = list.length; sets.push({ corner: c, ref: c[1], boards: [] });
+      for (const d of [...DIST].reverse()) { // 50 first, then further back while there is room
+        const i = ix(ref - Math.round(d / SS));
+        if (d > room || trk.onDeck?.(i * SS)) break;
+        sets.at(-1).boards.push(d);
+      }
+      if (sets.at(-1).boards.length < 2) { sets.at(-1).boards = []; continue; }
+      for (const d of sets.at(-1).boards) {
+        const i = ix(ref - Math.round(d / SS)), n = DIST.indexOf(d);
+        let off = Math.min(WD[q][i] + 3, sd.B[i] - 1.3), r = Math.atan2(-Tg[i].x, -Tg[i].z), lift = 0;
+        if (off < WD[q][i] + 1.8) {
+          // no room in front of the barrier: on top of the rail or the tunnel wall, turned 50 degrees towards the road
+          // (it reaches neither the road nor into the wall behind) and lifted clear of the barrier
+          off = sd.B[i] + .15; lift = .35;
+          const ox = Nr[i].x * sd.nsign, oz = Nr[i].z * sd.nsign, fx = -Tg[i].x * .643 - ox * .766, fz = -Tg[i].z * .643 - oz * .766; r = Math.atan2(fx, fz);
+        }
+        const x = P[i].x + Nr[i].x * sd.nsign * off, z = P[i].z + Nr[i].z * sd.nsign * off;
+        list.push({ x, y: gy(x, z) + lift, z, r, n, down: false, t: 0, axis: new T.Vector3(), s: Math.round(i * SS), q });
+      }
+      sets.at(-1).count = list.length - n0;
+      continue;
+    }
     for (const [n, d] of DIST.entries()) {
       const i = ix(k - Math.round(d / SS));
       if (plan[i] < plan[k] + 8 || Math.abs(curv[i]) > .006) continue; // still in the previous corner
@@ -445,7 +477,7 @@ export function makeBoards(trk, plan) {
   list.forEach((b, i) => put(b, i));
   for (const m of [frames, faces]) { m.computeBoundingSphere(); if (m.boundingSphere) m.boundingSphere.radius += 5; }
   root.userData.stops = stops.map(k => Math.round(k * SS)); // lowest planned speed of each corner
-  root.userData.list = list;
+  root.userData.list = list; root.userData.sets = sets;
   // Monster Truck: a board it drives into falls over the way it is going and lies flat until the game ends (or reset()).
   root.knock = (dt, S, dm, hit) => {
     const fx = Math.cos(S.h), fz = -Math.sin(S.h); let dirty = false;

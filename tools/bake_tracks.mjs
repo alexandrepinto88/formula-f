@@ -138,6 +138,16 @@ function measured(id, opts) {
   // heights there still carry a telemetry bump: replaced by a straight line.
   const X = opts.cross && crossing(c, opts.cross), hts = pts.map(p => p[2]);
   if (X) { const [a, b] = opts.cross.fixLow.map(k => Math.round(X.sL / SS) + k); for (let i = a + 1; i < b; i++) hts[ix(i)] = lerp(hts[ix(a)], hts[ix(b)], (i - a) / (b - a)); }
+  // a hairpin on a steep slope (Monaco's Grand Hotel): its two legs run side by side a few metres apart, and the
+  // telemetry's steady descent puts one up to 12 m above the other. The drop inside [a, b] is cut to f of itself and
+  // made up before and after (within [from, to]), so the legs sit at nearly one height and the lap ends unchanged.
+  if (opts.level) {
+    const { from, to, a, b, f } = opts.level, i0 = Math.round(from / SS), n = Math.round(to / SS) - i0, dh = [], u = [], w = [];
+    for (let k = 0; k < n; k++) { const s = (i0 + k + .5) * SS; dh.push(hts[ix(i0 + k + 1)] - hts[ix(i0 + k)]); u.push(sstep(s, from, from + 40) * (1 - sstep(s, to - 40, to))); w.push(sstep(s, a - 20, a + 20) * (1 - sstep(s, b - 20, b + 20))); }
+    let D = 0, A = 0, Bc = 0; for (let k = 0; k < n; k++) { D += dh[k]; A += dh[k] * (1 - u[k] + u[k] * f * w[k]); Bc += dh[k] * u[k] * (1 - w[k]); }
+    const M = (D - A) / Bc; let h = hts[ix(i0)];
+    for (let k = 0; k < n; k++) { h += dh[k] * (1 - u[k] + u[k] * (f * w[k] + M * (1 - w[k]))); hts[ix(i0 + k + 1)] = h; }
+  }
   const inDeck = i => X && i * SS >= X.span[0] - 1e-6 && (i + 1) * SS <= X.span[1] + 1e-6;
   const road = blur(hts, 2), rl = pts.map(p => p[5]);
   const xs = P.map(p => p.x), zs = P.map(p => p.z), CAP = 60, FC = opts.fieldCell;
@@ -177,6 +187,19 @@ function measured(id, opts) {
     const deep = (x, z, h) => inside(x, z) && dRoad(x, z) > o.keep ? Math.min(h, o.y - 3) : h;
     const base = height, baseFar = lean; height = (x, z) => deep(x, z, base(x, z)); lean = (x, z) => deep(x, z, baseFar(x, z));
     sea = { poly: poly.map(([x, z]) => [r2(x), r2(z)]), quay: quay.length, y: o.y };
+  }
+  // flat street (Monaco's hairpin and the Mirabeaus): where stretches of road on a steep slope run side by side, the
+  // leaning ground tilts each one towards the others. There, across the road and a few metres beyond, the ground is
+  // the road's own height (level from edge to edge); further out it blends back, like a bank between two streets.
+  if (opts.flat) {
+    const fl = buildField(c, { ox: Math.floor(bb[0] - CAP - 4), oz: Math.floor(bb[2] - CAP - 4), cell: FC, cap: CAP, shift: opts.shift, gw: Math.ceil((bb[1] - bb[0] + 2 * CAP + 8) / FC) + 1, gh: Math.ceil((bb[3] - bb[2] + 2 * CAP + 8) / FC) + 1 });
+    const rs = s => { const a = s / SS, i = Math.floor(a); return lerp(road[ix(i)], road[ix(i + 1)], a - i); };
+    const wS = s => Math.max(0, ...opts.flat.map(([a, b]) => sstep(s, a - 40, a) * (1 - sstep(s, b, b + 40))));
+    const base = height; height = (x, z) => {
+      const h = base(x, z), a = fl.at(x, z); if (a.d >= CAP - 1) return h;
+      const w = wS(a.s); if (w <= 0) return h;
+      const half = WD[a.side][a.k]; return lerp(h, rs(a.s), w * (1 - sstep(a.d, half + 5, half + 10)));
+    };
   }
   const heights = bakeHeights(height, lean, X0, Z0, HC, CX, CZ, [90, 220, 420, 750, 1300, 2200]);
   if (X) {
@@ -256,7 +279,7 @@ function measured(id, opts) {
       wd: WD.map(a => a.map(r3)), road: road.map(r3), rl: rl.map(r2), kerb, grav: sides.map(s => s.grav.map(r3)), B: sides.map(s => s.B.map(r3)), bar: sides.map(s => s.bar),
       field, heights, pit, corners, mapInside: opts.mapInside || [],
       grid: opts.grid, practice: { s: TL - 8.5, off: opts.practiceOff ?? 3.2 },
-      water: sea ? [{ poly: sea.poly, quay: sea.quay, y: sea.y }] : [], ...(opts.ground ? { ground: opts.ground } : {}), ...(opts.walls ? { walls: opts.walls } : {}), pitSigns: { lim: [rp.speed_limit_start_s, rp.speed_limit_end_s], box: opts.pitBoards || [(rp.entry_s - 30 + TL) % TL, (rp.entry_s - 100 + TL) % TL], off: [19.2, 15.5] },
+      water: sea ? [{ poly: sea.poly, quay: sea.quay, y: sea.y }] : [], ...(opts.ground ? { ground: opts.ground } : {}), ...(opts.walls ? { walls: opts.walls } : {}), ...(opts.boards ? { boards: opts.boards } : {}), pitSigns: { lim: [rp.speed_limit_start_s, rp.speed_limit_end_s], box: opts.pitBoards || [(rp.entry_s - 30 + TL) % TL, (rp.entry_s - 100 + TL) % TL], off: [19.2, 15.5] },
       ...(X ? { cross: { span: X.span, x: r3(X.x), z: r3(X.z), r: X.r, sL: r2(X.sL), sU: r2(X.sU), angle: r2(X.angle) } } : {}),
       scenery: scen, horizon: opts.horizon,
     },
@@ -365,7 +388,7 @@ function monacoScenery(R) {
     else if (/^grandstand_/.test(id)) out.push({ type: 'stand', s: e.s, side: sd, edge: edge(e, D), len: L, depth: D, h: H });
   }
   out.push({ type: 'pitbuilding', s: 3211, len: 220, depth: 8, h: 8 }); // the garages, 3101 to 5, backs to the straight
-  out.push({ type: 'cityfill', n: 420 }); // plain blocks wherever there is room, so the streets look like a town
+  out.push({ type: 'cityfill', n: 340, trees: 260, skip: [[2815, 2945, 0]] }); // plain blocks wherever there is room, so the streets look like a town
   return out;
 }
 
@@ -413,7 +436,7 @@ const RECIPES = {
       'escape road': [-1, 12, 2], totals: null,
     },
     names: { 6: 'Grand Hotel Hairpin' }, // the hairpin's current name is a hotel chain's
-    grid: { finish: 0, start: 0, slots: 22 }, mapInside: [], ground: 'city', walls: 'slide', railsAtEdge: true,
+    grid: { finish: 0, start: 0, slots: 22 }, mapInside: [], ground: 'city', walls: 'slide', boards: 'street', railsAtEdge: true, level: { from: 960, to: 1460, a: 1135, b: 1315, f: .25 }, flat: [[1090, 1360]],
     sea: { from: 1500, to: 2880, off: [[1500, 26], [1880, 50], [2050, 11]], y: -.4, keep: 10.5, far: [[240, 360], [440, 415], [480, 650], [700, 2600], [2600, 2600], [2600, -1500], [1100, -1500], [850, -640]] }, // past Rascasse: round the rock (palace), then out to sea
     scenery: monacoScenery,
     horizon: { hills: { n: 22, r: 1900, h: [120, 260], arc: [Math.PI * .55, Math.PI * 1.45] }, city: { n: 140, r: 900, w: 700, h: 30 }, clouds: 12 },
