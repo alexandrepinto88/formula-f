@@ -34,7 +34,7 @@ export function makeMap(trk, plan, paintOf) {
   { const w = Math.max(...NAMES.map(n => n.label.length)); for (const b of list.querySelectorAll('b')) b.style.minWidth = (w * .62 + .6) + 'em'; }
   const inside = trk.g.mapInside || [], spots = CORNERS.map((c, i) => ({ k: atS((c[1] + c[2]) / 2), o: (c[3] > 0 ? 1 : -1) * (inside.includes(i + 1) ? -1 : 1) })); // numbers sit outside the bend, except where they would collide
   let mScale = 1;
-  function draw(S, k, namesOn, quiet, holo) {
+  function draw(S, k, namesOn, quiet, holo, rivals) {
     mg.setTransform(1, 0, 0, 1, 0, 0); mg.clearRect(0, 0, mc.width, mc.height); mg.drawImage(mbase, 0, 0); mg.scale(MR, MR); mg.lineCap = 'round'; mg.lineWidth = 4.6;
     for (let j = 0; j < 90; j += 2) { mg.strokeStyle = heat(ix(k + j + 1)); mg.beginPath(); mg.moveTo(...mp(P[ix(k + j)])); mg.lineTo(...mp(P[ix(k + j + 2)])); mg.stroke(); }
     const here = CORNERS.findIndex(c => S.s < c[2]), cur = here < 0 ? 0 : here;
@@ -44,11 +44,13 @@ export function makeMap(trk, plan, paintOf) {
       [...list.children].forEach((li, i) => li.classList.toggle('on', cur + 1 >= NAMES[i].from && cur + 1 <= NAMES[i].to)); mg.lineWidth = 4.6;
     }
     if (holo) { const [u, v] = mp({ x: holo.x, z: holo.z }); mg.beginPath(); mg.arc(u, v, 5, 0, 7); mg.fillStyle = holo.colour; mg.strokeStyle = '#15171c'; mg.lineWidth = 1.5; mg.fill(); mg.stroke(); }
+    if (rivals) { mg.lineWidth = 1; mg.strokeStyle = '#15171c'; for (const r of rivals) { const [u, v] = mp(r); mg.beginPath(); mg.arc(u, v, 3.4, 0, 7); mg.fillStyle = r.colour; mg.fill(); mg.stroke(); } }
     const [x, y] = mp(S); mg.save(); mg.translate(x, y); mg.rotate(th - S.h); mg.beginPath(); mg.moveTo(10, 0); mg.lineTo(-6, 6.5); mg.lineTo(-3, 0); mg.lineTo(-6, -6.5); mg.closePath(); mg.fillStyle = paintOf(); mg.strokeStyle = '#fff'; mg.lineWidth = 2; mg.stroke(); mg.fill(); mg.restore();
     const wrong = S.v > 4 && Math.cos(S.h - headOf(k)) < -.3; let c = CORNERS.find(c => S.s < c[2]) || CORNERS[0], d = c[1] - S.s; if (d < -500) d += TL;
     $('nx').textContent = wrong ? 'Contramão!' : (namesOn && c[0] ? c[4] + '. ' : '') + cornerName(c);
     $('nd').textContent = wrong ? 'Dê meia-volta' : d > 0 ? `em ${Math.round(d / 10) * 10} m` : 'agora';
     $('na').style.transform = wrong ? 'rotate(180deg)' : c[3] > 0 ? '' : 'scaleX(-1)'; $('next').style.color = wrong ? '#ff8088' : heat(atS((c[1] + c[2]) / 2 % TL));
   }
-  return { draw, setScale: s => { mScale = s; } };
+  // against the traffic: moving forwards (or autopilot off) with the nose the wrong way round
+  return { draw, wrongWay: (S, k) => S.v > 4 && !S.pit && Math.cos(S.h - headOf(k)) < -.3, setScale: s => { mScale = s; } };
 }

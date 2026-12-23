@@ -1,0 +1,76 @@
+// Race ("Corrida"): the grid, five red lights, laps, live positions, light contact, finish and the result table.
+// The same interface as practice, so the world and the HUD treat both alike.
+import { clamp } from '../util.js';
+import { gridSlot } from '../engine/rivals.js';
+
+const MEDALS = ['ouro', 'prata', 'bronze'];
+
+// put(s): puts the car back on the road at a lap position. on: { lights(n), go(), last(), finish(result) }, for the HUD
+export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud, lamps, put, on, rnd = Math.random }) {
+  const { TL, WD, headOf, Nr } = trk, slot = gridSlot(trk, dims, rivals.cars.length), rel = rivals.rel;
+  const pl = { s: 0, lat: 0, v: 0, on: true, dh: 0, nx: 0, nz: 0, n: 999 };
+  let phase = 'grid', t = 0, lit = 0, out = 0, clock = 0, prog = slot.p, prev = 0, good = 0, done = 0, helped = false, thudT = -9, result = null, warned = false, pos = rivals.cars.length + 1;
+  const setLamps = n => { if (lamps) lamps.forEach((m, i) => { m.emissiveIntensity = i < n * 2 ? 3.2 : 0; }); };
+  const lapNow = () => clamp(Math.floor(prog / TL) + 1, 1, laps);
+  const ahead = r => r.done && phase !== 'done' || r.p > prog;
+
+  function reset() { // on the grid, before the first step (the world has just put the car on its slot)
+    prev = good = ((slot.p % TL) + TL) % TL; prog = slot.p; S.hold = true; S.lapOn = false; S.lapT = S.last = S.best = 0; S.tow = S.aim = 0; S.cap = Infinity; out = 6.6 + .7 + rnd() * 1.6; setLamps(0);
+  }
+  function finish() {
+    phase = 'done'; const mine = clock - Math.max(0, prog - laps * TL) / Math.max(1, S.v);
+    const rows = [{ num: number(), me: true, t: mine }, ...rivals.cars.map(c => ({ num: c.num, colour: c.colour, t: rivals.finishTime(c, clock) }))];
+    for (const r of rows) if (!r.me && r.t < mine && !rivals.cars.find(c => c.num === r.num).done) r.t = mine + .05; // still racing: it cannot be ahead
+    rows.sort((a, b) => a.t - b.t); rows.forEach((r, i) => { r.pos = i + 1; r.gap = r.t - rows[0].t; });
+    pos = rows.find(r => r.me).pos; result = { rows, pos, laps, helped, medal: valid && !helped ? MEDALS[pos - 1] || null : null, best: S.best };
+    S.auto = true; S.robot = true; on.finish(result);
+  }
+  // the autopilot in a race: keeps its distance to the car in front and goes round it where there is room
+  let aim = 0;
+  function follow(dt, k) {
+    S.cap = Infinity; if (!S.auto || !pl.on) { S.aim = aim = 0; return; }
+    const W = 2 * dims.halfWidth, L = 2 * dims.halfLength, R = WD[0][k] - W / 2 - .3, Lf = -(WD[1][k] - W / 2 - .3); let b = null, bd = 45, want = 0;
+    for (const r of rivals.cars) { const d = rel(r.s - pl.s); if (d > -L - 1 && d < bd && Math.abs(r.lat - (d < L + 1 ? pl.lat : want)) < W + (d < L + 1 ? 1.2 : .3)) { b = r; bd = d; } }
+    if (b) { const r = b.lat + W + .6, l = b.lat - W - .6, side = bd < L + 1 ? pl.lat > b.lat : r <= R && (l < Lf || Math.abs(r - pl.lat) < Math.abs(l - pl.lat)); want = side ? Math.min(R, r) : l >= Lf || bd < L + 1 ? Math.max(Lf, l) : pl.lat; }
+    aim += clamp(want - aim, -3 * dt, 3 * dt); S.aim = aim;
+    for (const r of rivals.cars) { const d = rel(r.s - pl.s), gap = d - L; if (d > 0 && gap < 60 && Math.abs(r.lat - pl.lat) < W + .2) S.cap = Math.min(S.cap, gap < 1.5 ? Math.max(0, r.v - 1) : Math.sqrt(r.v ** 2 + 16 * (gap - 1.5))); }
+  }
+  function update(dt, now) {
+    const a = now, k = a.k, h = headOf(k);
+    if (phase === 'grid') {
+      if (dt) { t += dt; S.drag = S.t; const n = clamp(Math.floor(t - 1.6), 0, 5); if (n !== lit) { lit = n; setLamps(n); on.lights(n); } if (t >= out) { phase = 'race'; S.hold = false; S.drag = -9; S.lapOn = true; setLamps(0); on.go(); } }
+      S.s = a.s;
+    } else {
+      clock += dt; S.lapT += phase === 'race' ? dt : 0;
+      const jump = rel(a.s - prev);
+      if (Math.abs(jump) > Math.max(60, Math.abs(S.v) * dt * 4) && !S.pit) { // it came out on another part of the lap: a short cut (or a long way back)
+        put(good); prev = good; say('Você cortou o caminho e voltou para a pista.');
+      } else { prog += jump; prev = a.s; S.s = a.s; if (a.d < WD[a.side][k] + 1.5) good = a.s; }
+      if (S.auto && phase === 'race') helped = true;
+      const full = Math.floor(prog / TL);
+      if (phase === 'race' && full > done) {
+        const over = Math.min(dt, (prog - full * TL) / Math.max(1, S.v)); done = full; S.last = S.lapT - over; S.lastBot = false; if (full > 1 || slot.p < 0) S.best = S.best ? Math.min(S.best, S.last) : S.last; S.lapT = over;
+        if (done >= laps) finish(); else if (done === laps - 1 && !warned) { warned = true; on.last(); }
+      }
+    }
+    S.ped = 0;
+    Object.assign(pl, { s: S.s, lat: a.side ? -a.d : a.d, dh: S.h - h, v: S.v * Math.cos(S.h - h), nx: Nr[k].x, nz: Nr[k].z, on: !S.pit && !S.exitRoad && a.d < WD[a.side][k] + 6 });
+    if (phase === 'grid') return;
+    rivals.step(dt, clock, pl);
+    const bump = rivals.touch(S, pl, dt); if (bump && S.t - thudT > .3) { thudT = S.t; thud(bump); }
+    S.tow = rivals.tow(pl);
+    // the autopilot keeps its distance too
+    follow(dt, k);
+    if (phase === 'race') pos = 1 + rivals.cars.filter(ahead).length;
+  }
+  return {
+    race: true, update, reset, ghostStep() { }, slot,
+    ghost: null, delta: null, holoOn: false, toggleHolo: () => false, ped: [],
+    get phase() { return phase; }, get pos() { return pos; }, get lap() { return lapNow(); }, get clock() { return clock; }, get prog() { return prog; }, get result() { return result; }, get helped() { return helped; },
+    laps, total: rivals.cars.length + 1, rivals,
+    taken: n => rivals.cars.some(c => c.num === n),
+    // the car just in front: its number and how far ahead, in seconds at the player's speed
+    next() { let b = null; for (const r of rivals.cars) if (!r.done && r.p > prog && (!b || r.p < b.p)) b = r; return b && { num: b.num, gap: (b.p - prog) / Math.max(12, S.v) }; },
+    skipLights() { t = out - .02; }, // for the checks
+  };
+}

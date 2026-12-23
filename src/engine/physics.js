@@ -32,15 +32,15 @@ export function makePhysics(trk, veh, dims) {
     const lim = Math.min(SM, Math.atan(LB * G / Math.max(1, S.v * S.v)));
     if (S.pit) { /* the pit lane drives the car */ }
     else if (S.auto) {
-      const L = 6 + S.v * .3, q = ix(k + Math.round(L / SS)), of = S.exitRoad ? laneD(pu(q * SS)) * ps : 0, p = { x: P[q].x + Nr[q].x * of, z: P[q].z + Nr[q].z * of }, er = wrap(Math.atan2(-(p.z - S.z), p.x - S.x) - S.h), D2 = Math.hypot(p.x - S.x, p.z - S.z);
-      const pl = S.exitRoad ? planX : plan, vt = Math.min(pl[k], pl[ix(k + 1)]); gas = S.v < vt ? 1 : 0; brk = S.v > vt + 1 ? 1 : 0;
+      const L = 6 + S.v * .3, q = ix(k + Math.round(L / SS)), of = S.exitRoad ? laneD(pu(q * SS)) * ps : S.aim || 0 /* races: metres to the right, to go round a slower car */, p = { x: P[q].x + Nr[q].x * of, z: P[q].z + Nr[q].z * of }, er = wrap(Math.atan2(-(p.z - S.z), p.x - S.x) - S.h), D2 = Math.hypot(p.x - S.x, p.z - S.z);
+      const pl = S.exitRoad ? planX : plan, vt = Math.min(pl[k], pl[ix(k + 1)], S.cap ?? Infinity); gas = S.v < vt ? 1 : 0; brk = S.v > vt + 1 ? 1 : 0;
       S.steer += clamp(clamp(Math.atan(2 * LB * Math.sin(er) / D2), -lim, lim) - S.steer, -2.5 * dt, 2.5 * dt);
     } else { const want = turn * lim, r = Math.max(lim, .02) * (turn && Math.sign(turn) !== -Math.sign(S.steer) ? 3.6 : 7) * dt; S.steer += clamp(want - S.steer, -r, r); }
     const gy = (x, z) => trk.gyAt(x, z, S.s), f0x = Math.cos(S.h), f0z = -Math.sin(S.h), yF = gy(S.x + f0x * AXL, S.z + f0z * AXL), yB = gy(S.x - f0x * AXL, S.z - f0z * AXL), slope = (yF - yB) / (2 * AXL), av = Math.abs(S.v);
     let acc = 0;
     if (S.pit) { acc = hooks.pitMove(dt); gas = acc > 1 ? 1 : 0; brk = acc < -3 ? 1 : 0; }
     else {
-      if (gas) acc += S.v < 0 ? E.reverse : Math.min(E.maxAcc, E.power / Math.max(1, av)) * (off ? E.offroad : 1); if (brk) acc -= S.v > .3 ? (b0 + b1 * S.v * S.v) * mu : (S.v > -(E.reverseTop ?? 8) ? 7 : 0); acc -= veh.drag * S.v * av; if (!gas && !brk) acc -= clamp(S.v * 2, -veh.coast, veh.coast);
+      if (gas) acc += S.v < 0 ? E.reverse : Math.min(E.maxAcc, E.power / Math.max(1, av)) * (off ? E.offroad : 1); if (brk) acc -= S.v > .3 ? (b0 + b1 * S.v * S.v) * mu : (S.v > -(E.reverseTop ?? 8) ? 7 : 0); acc -= veh.drag * S.v * av * (1 - (S.tow || 0)); /* tow: slipstream, races only */ if (!gas && !brk) acc -= clamp(S.v * 2, -veh.coast, veh.coast);
       if (onGravel) acc -= clamp(S.v * 3, -1, 1) * (veh.gravelDrag[0] + av * veh.gravelDrag[1]); else if (off) acc -= clamp(S.v * 3, -1, 1) * (veh.grassDrag[0] + av * veh.grassDrag[1]); if (gas || brk || av > 1) acc -= 9.8 * slope;
       const v0 = S.v; S.v += acc * dt; if (brk && v0 > .3 && S.v < 0) S.v = 0; if (!gas && !brk && v0 * S.v <= 0) S.v = 0;
       S.h += S.v / LB * Math.tan(S.steer) * dt; S.x += Math.cos(S.h) * S.v * dt; S.z -= Math.sin(S.h) * S.v * dt;

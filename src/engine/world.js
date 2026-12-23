@@ -16,6 +16,7 @@ import { makePhysics } from './physics.js';
 import { makeCamera } from './camera.js';
 import { makeSound } from './sound.js';
 import { makeGhostMesh } from './ghost.js';
+import { makeRivalCars } from './rivalcars.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
@@ -56,6 +57,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   const sound = makeSound(vehData.sound || 'f1', soundOpts);
   // old cars to crush, for the Monster Truck only
   const junk = veh.kind === 'truck' ? makeJunk(trk, rnd, phys.plan) : null; if (junk) scene.add(junk.mesh);
+  let rivalCars = null; // races only
   let ghostMesh = null; // built after the car has its colours
 
   let snap = true, joy = 0, crewT = null;
@@ -68,13 +70,14 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
     rules: null, // set by the game: { update(dt, now, gas, brk), after() }
     snap() { snap = true; },
     place,
-    reset() { const p = trk.g.practice; place(atS(p.s), p.off); clearPit(); Object.assign(S, { lapOn: false, half: false, lapT: 0, yaw: S.h + .75 }); snap = true; world.rules?.reset?.(); ev.onPitChange(); },
-    toTrack() { if (S.pit) return; place(at(S.x, S.z, S.s).k); clearPit(); snap = true; ev.onPitChange(); },
+    spot: null, // a race's grid slot { s, off }, instead of practice's starting place
+    reset() { const p = world.spot || trk.g.practice; place(atS(p.s), p.off); if (world.spot) { const c = trk.ctr(p.s); S.x = c.x + c.nx * p.off; S.z = c.z + c.nz * p.off; } clearPit(); Object.assign(S, { lapOn: false, half: false, lapT: 0, yaw: S.h + (world.spot ? Math.PI + .35 : .75) }); snap = true; world.rules?.reset?.(); ev.onPitChange(); },
+    toTrack(s) { if (S.pit || S.hold) return; place(s == null ? at(S.x, S.z, S.s).k : atS(s)); clearPit(); snap = true; ev.onPitChange(); },
     setAuto(v) { if (v && !S.pit && !S.exitRoad && (at(S.x, S.z, S.s).d > 9 || Math.cos(S.h - headOf(at(S.x, S.z, S.s).k)) < .5)) world.toTrack(); S.auto = v; if (v) S.robot = true; },
     // box button: stopped, go straight to the lane; moving, call the box for the next pass
     box() {
-      if (S.pit) return;
-      if (Math.abs(S.v) < 2) { place(atS(PIT.in - 70)); snap = true; S.yaw = S.h + Math.PI; S.lapOn = false; S.half = false; world.rules?.reset?.(); pit.enterPit(S, -70, 42); }
+      if (S.pit || S.hold) return;
+      if (Math.abs(S.v) < 2 && !world.spot) { /* in a race there is no short way to the box */ place(atS(PIT.in - 70)); snap = true; S.yaw = S.h + Math.PI; S.lapOn = false; S.half = false; world.rules?.reset?.(); pit.enterPit(S, -70, 42); }
       else S.call = !S.call;
       ev.onPitChange();
     },
@@ -90,7 +93,8 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   const qc = new T.Quaternion(), bm = new T.Matrix4();
 
   world.step = dt => {
-    const r = phys.step(S, K, dt, hooks), now = at(S.x, S.z, S.s);
+    const h0 = S.hold && [S.x, S.z, S.h], r = phys.step(S, K, dt, hooks); if (h0) { [S.x, S.z, S.h] = h0; S.v = 0; } // on the grid: the engine revs, the car waits for the lights
+    const now = at(S.x, S.z, S.s);
     world.rules?.update(dt, now, r.gas, r.brk); S.s = now.s; // the lap position is also the hint for the next step's lookups (crossover)
     // car on the ground
     const f = V(Math.cos(S.h), 0, -Math.sin(S.h)), rr = V(-f.z, 0, f.x), h4 = (a, b) => trk.gyAt(S.x + f.x * a + rr.x * b, S.z + f.z * a + rr.z * b, S.s);
@@ -145,7 +149,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
     camera.update(dt, { car, qc, slope: r.slope, a, off: r.off, gy: (x, z) => trk.gyAt(x, z, S.s), bay, pitSign: PIT.sign * (PIT.back ? -1 : 1), ceil: trk.ceilAt && ((x, z) => trk.ceilAt(x, z, S.s)), steering: K.left || K.right, snap });
     // the sun's direction (x east, y up, z south): south-east and about 50 degrees up, unless the track says otherwise
     const cy = car.position.y, sd = trk.g.sun || SUN; sun.position.set(S.x + sd[0], cy + sd[1], S.z + sd[2]); sun.target.position.set(S.x, cy, S.z); snap = false;
-    world.rules?.after?.();
+    world.rules?.after?.(); rivalCars?.draw(cam, dt);
     return { now, ...r };
   };
 
@@ -163,6 +167,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   world.size = () => { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   world.draw = () => renderer.render(scene, cam);
   world.buildGhost = () => { ghostMesh = makeGhostMesh(veh, trk.gyAt); scene.add(ghostMesh.holo); return ghostMesh; };
+  world.addRivals = rivals => { rivalCars = world.rivalCars = makeRivalCars({ trk, rivals, dims: DM, kind: veh.kind, lite, calm }); scene.add(rivalCars.group); };
   world.dispose = () => {
     camera.dispose(); sound.close();
     scene.traverse(o => { o.geometry?.dispose(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { for (const k in x) if (x[k]?.isTexture) x[k].dispose(); x.dispose(); }); });

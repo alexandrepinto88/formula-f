@@ -116,6 +116,17 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
 #next{display:flex;gap:10px;align-items:center;border-top:1px solid #ffffff30;margin-top:8px;padding-top:10px;color:var(--sun)}
 #next svg{width:34px;height:34px;flex:none;fill:currentColor}#next p{margin:0;color:#fff;font-size:14px;font-weight:500}#next b{display:block;font-size:16px;line-height:1.15;font-weight:800}
 #pit{position:fixed;left:50%;top:74px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:16px;padding:8px 20px 8px 9px;pointer-events:none;white-space:nowrap}#pit[hidden]{display:none}#pit.on{background:#1747d1}#pit>b{width:46px;height:46px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-size:28px;font-weight:900}#pit p{margin:0;font-size:15px;font-weight:500}#pit strong{display:block;font-size:20px;line-height:1.1;font-weight:900;font-style:italic}
+/* race: position and lap, start lights, wrong-way sign, result */
+#rpos{position:fixed;left:16px;top:74px;display:flex;gap:12px;align-items:center;background:#15171cd9;color:#fff;border-radius:16px;padding:8px 16px 8px 14px;pointer-events:none;font-variant-numeric:tabular-nums}#rpos b{font-size:46px;line-height:1;font-weight:900;font-style:italic;color:var(--sun);min-width:66px}#rpos p{margin:0;font-size:14px;font-weight:500;line-height:1.25}#rpos span,#rpos strong{display:block}#rpos strong{font-size:17px;font-weight:800}#rpos[hidden],#lamps[hidden],#flash[hidden],#wrong[hidden],#result[hidden]{display:none}
+.racing #rst,.racing #holo{display:none}
+#lamps{position:fixed;left:50%;top:150px;transform:translateX(-50%);display:flex;gap:12px;background:var(--ink);border-radius:20px;padding:14px 18px;pointer-events:none}#lamps i{width:44px;height:44px;border-radius:50%;background:#3a1316}#lamps i.on{background:#ff1626;box-shadow:0 0 18px #ff1626}
+#flash{position:fixed;left:50%;top:150px;transform:translateX(-50%);background:var(--sun);color:var(--ink);font-size:34px;font-weight:900;font-style:italic;border-radius:16px;padding:8px 24px;pointer-events:none;white-space:nowrap}
+#wrong{position:fixed;left:50%;top:128px;transform:translateX(-50%);z-index:5;text-align:center;border-radius:16px;padding:10px 28px 12px;border:5px solid #fff;background:var(--red);color:#fff;pointer-events:none;white-space:nowrap;box-shadow:0 4px 18px #0006;animation:wrong 1s steps(1) infinite}#wrong b{display:block;font-size:44px;line-height:1.05;font-weight:900;font-style:italic;text-transform:uppercase}#wrong span{font-size:17px;font-weight:700}
+@keyframes wrong{50%{background:#fff;color:var(--red);border-color:var(--red)}}@media(prefers-reduced-motion:reduce){#wrong{animation:none}}
+#result{position:fixed;inset:0;z-index:18;display:grid;place-items:center;background:#15171c8c;padding:12px}#result .box{background:#fff;color:var(--ink);border-radius:18px;padding:18px 20px;width:min(440px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;box-shadow:0 10px 40px #0006}#result h2{margin:0;font-size:28px;font-weight:900;font-style:italic}#result p{margin:4px 0 10px;font-size:15px;font-weight:500}
+#result .tab{overflow:auto;min-height:60px;touch-action:pan-y;overscroll-behavior:contain}#result table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}#result td{padding:5px 6px;border-bottom:1px solid #15171c1a}#result td:first-child{font-weight:800}#result td:last-child{text-align:right}#result td i{display:block;width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px #15171c33}#result .me{background:var(--sun);font-weight:800}
+#result .row{display:flex;gap:10px;margin-top:12px}#result .row button{flex:1;padding:12px 8px;font-size:16px}#resAgain{background:var(--ink);color:#fff}#resOut{box-shadow:inset 0 0 0 2px var(--red);color:var(--red)}
+#askAgain{width:100%;margin-top:10px;padding:12px 10px;font-size:17px;box-shadow:inset 0 0 0 2px var(--ink)}#askAgain[hidden]{display:none}
 /* short computer windows: smaller map and pedals so they never meet */
 @media(min-width:761px) and (max-height:760px){#game aside{width:150px;padding:10px}#map{width:126px;height:185px}#next svg{width:26px;height:26px}#next b{font-size:14.5px}#next p{font-size:13px}.pad button{width:64px;height:64px}#go{width:76px;height:88px}}
 /* phones: small chips on top, everything else tucked to the edges */
@@ -132,6 +143,13 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
  #tip{font-size:12.5px;padding:5px 11px;border-radius:9px;width:max-content}
  #pit{padding:4px 11px 4px 5px;gap:7px;border-radius:11px}#pit>b{width:28px;height:28px;font-size:16px;flex:none}#pit p{font-size:11.5px}#pit strong{font-size:14px}
 }
+@media(max-height:520px),(max-width:760px){
+ #rpos{left:var(--l);top:calc(var(--t) + 40px);padding:4px 10px 4px 8px;gap:8px;border-radius:11px}#rpos b{font-size:27px;min-width:40px}#rpos p{font-size:10.5px}#rpos strong{font-size:12.5px}
+ #lamps{top:92px;padding:9px 12px;gap:8px;border-radius:14px}#lamps i{width:28px;height:28px}#flash{top:92px;font-size:23px;padding:5px 16px}
+ #wrong{top:92px;padding:6px 16px 7px;border-width:4px}#wrong b{font-size:27px}#wrong span{font-size:13px}
+ #result .box{padding:12px 14px}#result h2{font-size:22px}#result p{font-size:13px;margin:2px 0 6px}#result table{font-size:14px}#result .row{margin-top:8px}
+}
+@media(max-width:760px) and (min-height:521px){#wrong,#lamps,#flash{top:auto;bottom:38%}body:not(.quiet) #rpos{display:none}} /* upright phones: below the map; the open menu covers the position box */
 /* car moving: get out of the way */
 @media(max-height:520px),(max-width:760px){
  .quiet #game header,.quiet #game nav{justify-content:flex-start}.quiet #game nav>*{display:none}.quiet #game nav>#menu{display:block;opacity:.8}
@@ -219,6 +237,11 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
 <aside aria-label="Mapa da pista"><div id="mm"><ol id="turns" hidden></ol><canvas id="map" role="img" aria-label="Mapa da pista com a posição do carro" title="Mostrar ou esconder as curvas"></canvas></div>
 <div id="next"><svg id="na" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3 2 10l8 7v-4.500h4a4 4 0 0 1 4 4V21h4v-4.500a8 8 0 0 0-8-8h-4z"/></svg><p><b id="nx"></b><span id="nd"></span></p></div><button id="names" aria-pressed="false" aria-keyshortcuts="N">Ver curvas<kbd>N</kbd></button></aside>
 <div id="pit" hidden role="status"><b id="pa">A</b><p><strong id="pb"></strong><span id="pc"></span></p></div>
+<div id="rpos" hidden><b id="rp">22º</b><p><span id="rn">de 22</span><strong id="rl">Volta 1/3</strong><span id="rq"></span></p></div>
+<div id="lamps" hidden role="status" aria-label="Luzes da largada"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="flash" hidden role="status"></div>
+<div id="wrong" hidden role="alert"><b>Contramão</b><span>Dê meia-volta</span></div>
+<div id="result" hidden role="dialog" aria-modal="true" aria-labelledby="resT"><div class="box"><h2 id="resT"></h2><p id="resS"></p><div class="tab"><table><tbody id="resB"></tbody></table></div><div class="row"><button id="resAgain">Correr de novo</button><button id="resOut">Sair da pista</button></div></div></div>
 <div class="pad" id="L">
  <button data-k="left" aria-label="Virar à esquerda"><svg viewBox="0 0 24 24"><path d="M16 3 5 12l11 9z"/></svg></button>
  <button data-k="right" aria-label="Virar à direita"><svg viewBox="0 0 24 24"><path d="m8 3 11 9-11 9z"/></svg></button></div>
@@ -227,6 +250,7 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
 <div id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askT" hidden><div class="box">
  <p id="askT">Pausado</p>
  <div class="row"><button id="askNo">Continuar</button><button id="askYes">Sair da pista</button></div>
+ <button id="askAgain" hidden>Recomeçar a corrida</button>
 </div></div>
 <div class="pad" id="R"><button data-k="down">Freio e ré</button><button data-k="up" id="go">Acelera</button></div>
 </section>

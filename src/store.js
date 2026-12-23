@@ -26,6 +26,8 @@ export const store = {
   set(k, v) { data.settings[k] = v; save(); },
   best(key) { return +data.best[key] || 0; },
   setBest(key, t) { data.best[key] = +t.toFixed(3); save(); },
+  // a better trophy replaces a worse one, never the reverse; returns true when this one is new or better
+  setTrophy(key, medal) { const R = ['bronze', 'prata', 'ouro']; if (R.indexOf(medal) <= R.indexOf(data.trophies[key])) return false; data.trophies[key] = medal; save(); return true; },
   ghost(key) { try { return JSON.parse(raw.get('ff2.ghost.' + key) || 'null'); } catch { return null; } },
   setGhost(key, g) { return raw.set('ff2.ghost.' + key, JSON.stringify(g)); },
   // read-only access to version 1's keys

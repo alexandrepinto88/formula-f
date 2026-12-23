@@ -12,7 +12,7 @@ import { fmt2 } from './util.js';
 window.ff = { version: 2 };
 
 // what can be chosen in this stage of the build; the rest shows "em breve"
-const READY = { vehicle: ['f1', 'truck'], mode: ['treino'], light: ['dia'], weather: ['seco'] };
+const READY = { vehicle: ['f1', 'truck'], mode: ['treino', 'corrida'], light: ['dia'], weather: ['seco'] };
 // ?motor=gravado: the Monster Truck plays the recorded (tractor) engine, so the owner can compare it; not saved
 const SOUND = { recorded: new URLSearchParams(location.search).get('motor') === 'gravado' };
 const DEFAULTS = { vehicle: 'f1', level: 'medio', mode: 'treino', light: 'dia', weather: 'seco', kind: 'valendo', rivals: 21, laps: 3 };
@@ -64,7 +64,7 @@ async function play(t, test = false) {
   if (busy) return; busy = true;
   const load = $('load'); load.hidden = false; load.textContent = 'Aquecendo os pneus…';
   try {
-    const g = await startGame({ track: t, settings: { ...settings }, store, test, soundOpts: SOUND, onExit: () => { if (history.state?.s === 'game') history.back(); else { leave(); home(); } } });
+    const g = await startGame({ track: t, settings: { ...settings }, store, test, soundOpts: SOUND, onAgain: () => { if (busy) return; leave(); play(t, test); }, onExit: () => { if (history.state?.s === 'game') history.back(); else { leave(); home(); } } });
     // the back button was pressed while it loaded: drop it
     if (history.state?.s !== 'game') { g.dispose(); load.hidden = true; return; }
     game = g; show('game'); load.hidden = true; $('c').focus({ preventScroll: true });
@@ -92,6 +92,8 @@ addEventListener('popstate', e => {
   catch { $('load').hidden = false; $('load').textContent = 'Não consegui carregar as pistas. Confira a internet e recarregue a página.'; return; }
   const q = new URLSearchParams(location.search), direct = tracks.find(t => t.id === q.get('pista'));
   if (direct && READY.vehicle.includes(q.get('veiculo'))) settings.vehicle = q.get('veiculo'); // for the checks, not saved
+  if (direct) settings.mode = q.get('modo') === 'corrida' ? 'corrida' : 'treino';
+  if (direct && settings.mode === 'corrida') { settings.kind = q.has('rivais') || q.has('voltas') ? 'personalizada' : 'valendo'; settings.rivals = Math.min(21, Math.max(1, +q.get('rivais') || 21)); settings.laps = Math.min(99, Math.max(1, +q.get('voltas') || 3)); if (OPTIONS.level.includes(q.get('nivel'))) settings.level = q.get('nivel'); settings.seed = +q.get('sorte') || 0; }
   if (direct) { history.replaceState({ s: 'home' }, '', location.pathname); history.pushState({ s: 'game', t: direct.id }, ''); show('game'); play(direct, q.has('teste')); return; }
   history.replaceState({ s: 'home' }, ''); home();
 })();

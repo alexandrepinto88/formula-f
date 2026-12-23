@@ -1,31 +1,48 @@
-// Puts a game together: loads the chosen track, builds the world (engine), plugs in the rules (practice for now)
+// Puts a game together: loads the chosen track, builds the world (engine), plugs in the rules (practice or race)
 // and the game screen's HUD, and runs the loop. The layers themselves never reach upwards.
-import { $ } from './util.js';
+import { $, makeRnd } from './util.js';
 import { makeWorld } from './engine/world.js';
 import { makeLoop } from './engine/loop.js';
 import { makePractice } from './rules/practice.js';
+import { makeRace } from './rules/race.js';
+import { makeField } from './rules/difficulty.js';
+import { makePace } from './engine/pace.js';
+import { makeRivals } from './engine/rivals.js';
 import { makeHud } from './screens/hud.js';
 
 const cache = new Map();
 const getJSON = url => { if (!cache.has(url)) cache.set(url, fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }).catch(e => { cache.delete(url); throw e; })); return cache.get(url); };
 
-export async function startGame({ track, settings, store, onExit, test = false, soundOpts = {} }) {
+export async function startGame({ track, settings, store, onExit, onAgain, test = false, soundOpts = {} }) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const [trackData, vehData] = await Promise.all([getJSON('data/tracks/' + track.file), getJSON(`data/vehicles/${settings.vehicle}.json`)]);
+  const racing = settings.mode === 'corrida';
+  const [trackData, vehData, D] = await Promise.all([getJSON('data/tracks/' + track.file), getJSON(`data/vehicles/${settings.vehicle}.json`), racing ? getJSON('data/difficulty.json') : null]);
   if (!trackData.game) throw Object.assign(new Error('track not baked'), { notReady: true });
   $('game').hidden = false;
   const world = makeWorld({ canvas: $('c'), trackData, vehData, calm, soundOpts });
   const key = `${settings.vehicle}.${track.id}.${settings.weather}`;
   const ghostProxy = { get holo() { return world.ghostMesh()?.holo || { visible: false }; }, show: (...a) => world.ghostMesh()?.show(...a) };
-  const rules = makePractice({ trk: world.trk, S: world.S, key, store, say: m => rules.say?.(m), party: () => world.sound.party(), ghostMesh: ghostProxy, calm });
+  let hudOn = {}; // what the race tells the HUD, plugged in below
+  const rules = racing ? race() : makePractice({ trk: world.trk, S: world.S, key, store, say: m => rules.say?.(m), party: () => world.sound.party(), ghostMesh: ghostProxy, calm });
+  function race() {
+    const valid = settings.kind === 'valendo', count = valid ? D.race.full : settings.rivals, laps = valid ? D.race.laps[settings.vehicle] : settings.laps, { trk, S } = world, dims = world.veh.dims;
+    const number = () => +store.setting('num', +(store.v1('num') ?? 7) || 7), pace = makePace(trk, vehData, dims.halfWidth, D.levels[settings.level].line), rnd = test ? makeRnd(settings.seed || 5) : Math.random;
+    const { L, field } = makeField({ D, level: settings.level, pace, count, taken: number(), rnd }), rivals = makeRivals({ trk, veh: vehData, dims, pace, field, L, laps, rnd });
+    world.addRivals(rivals);
+    const r = makeRace({ trk, S, dims, rivals, laps, number, valid, rnd, say: m => rules.say?.(m), thud: sp => world.sound.thud(sp), lamps: world.scen.root.userData.startLights, put: s => world.toTrack(s),
+      on: { lights: n => hudOn.lights?.(n), go: () => { hudOn.go?.(); world.sound.party(); }, last: () => hudOn.last?.(), finish: res => { if (res.medal) res.isNew = store.setTrophy(`${settings.vehicle}.${track.id}.${settings.level}`, res.medal); world.sound.party(); hudOn.finish?.(res); } } });
+    world.spot = { s: ((r.slot.p % trk.TL) + trk.TL) % trk.TL, off: r.slot.lat };
+    return r;
+  }
   world.rules = { update: rules.update, after: rules.ghostStep, reset: rules.reset };
   let exiting = false;
   let paused = false;
   // leaving the pause box is a tap or a key: a good moment to rebuild sound a phone left silent in the background
-  const hud = makeHud(world, rules, store, { calm, onExit: () => { if (!exiting) { exiting = true; onExit(); } }, pause: v => { paused = v; if (v) world.sound.suspend(); else if (stale) { stale = false; world.sound.revive(); } else world.sound.resume(); } });
+  const hud = makeHud(world, rules, store, { calm, onAgain, level: settings.level, valid: settings.kind === 'valendo', onExit: () => { if (!exiting) { exiting = true; onExit(); } }, pause: v => { paused = v; if (v) world.sound.suspend(); else if (stale) { stale = false; world.sound.revive(); } else world.sound.resume(); } });
+  hudOn = hud.race;
   const step = dt => { const r = world.step(dt); hud.update(dt, r.now); return r; };
   world.reset(); world.veh.state.waveT = 3.2;
-  step(0); world.buildGhost(); step(0); world.draw();
+  step(0); if (!racing) world.buildGhost(); step(0); world.draw();
   const sizeUp = () => world.size(); addEventListener('resize', sizeUp);
   // frames slower than about 22 per second for a few seconds lower the quality step by step
   const loop = makeLoop(dt => { step(paused ? 0 : dt); world.draw(); if (dt && !paused) world.quality(dt * 1000); });

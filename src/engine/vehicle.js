@@ -18,7 +18,7 @@ const hermite = (s, x, k) => {
   return (2 * t3 - 3 * t2 + 1) * a[k] + (t3 - 2 * t2 + t) * h * m0 + (-2 * t3 + 3 * t2) * b[k] + (t3 - t2) * h * m1;
 };
 // section: [x, halfWidth, yBottom, yTop, squareness, zCentre]
-function loft(s, { R = 56, N = 70, mod } = {}) {
+export function loft(s, { R = 56, N = 70, mod } = {}) {
   const pos = [], col = [], idx = [], x0 = s[0][0], x1 = s.at(-1)[0], red = new T.Color('#ffffff'), dark = new T.Color('#08090a');
   for (let i = 0; i <= N; i++) {
     const x = lerp(x0, x1, i / N), [w, b, t, n] = [1, 2, 3, 4].map(k => hermite(s, x, k)), zc = s[0].length > 5 ? hermite(s, x, 5) : 0;

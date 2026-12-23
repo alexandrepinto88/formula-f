@@ -99,7 +99,8 @@ function interlagosV1() {
       sun: [9, 17, -11], // southern hemisphere: the sun is to the north (north-east), not the south-east of the other four
       wd: WD.map(a => a.map(r3)), road: road.map(r3), kerb, grav: sides.map(s => s.grav.map(r3)), B: sides.map(s => s.B.map(r3)), bar: sides.map(s => s.bar),
       field, heights, pit, corners, mapInside: [1, 7, 10, 11, 13],
-      grid: { finish: 0, start: 0, slots: 10 }, practice: { s: TL - 8.5, off: 3.2 },
+      rl: rd('data/tracks/interlagos.json').points.map(p => r2(p[5])), // the measured racing line: same timing line, same curvature, point for point
+      grid: { finish: 0, start: 0, slots: 22 }, practice: { s: TL - 8.5, off: 3.2 },
       water: [{ x: LAKE.x, z: LAKE.z, a: LAKE.a, b: LAKE.b, y: LAKE.y }],
       pitSigns: { lim: [3985, 215], box: [3850, 3780], off: [19.2, 15.5] },
       scenery: [
