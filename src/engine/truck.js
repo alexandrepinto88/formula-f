@@ -28,8 +28,9 @@ export function makeTruck(M, lite = false) {
   const shellG = new T.ExtrudeGeometry(sh, { depth: 2.3, bevelEnabled: true, bevelSize: .07, bevelThickness: .07, bevelSegments: 2, curveSegments: 4 }); shellG.translate(0, 0, -1.15);
   add(shellG, M.paint, [0, 0, 0]);
   // a white band along each side, and the bed's tailgate edge
-  for (const s of [-1, 1]) { const b = add(new T.BoxGeometry(5.4, .16, .02), M.accent, [0, 2.12, s * 1.235]); b.castShadow = false; }
-  add(new T.BoxGeometry(.06, .12, 2.36), M.accent, [-2.99, 2.42, 0], body, false);
+  // the bands stand 1.6 cm proud of the shell (its sides at z = ±1.22, its back at x = -3.02), so the two never fight on screen
+  for (const s of [-1, 1]) { const b = add(new T.BoxGeometry(5.4, .16, .016), M.accent, [0, 2.12, s * 1.228]); b.castShadow = false; }
+  add(new T.BoxGeometry(.06, .12, 2.36), M.accent, [-3.05, 2.42, 0], body, false);
   // cab: roof, pillars, back wall, dashboard, a dark floor; glass in front, at the back and on the right
   const W2 = 1.13, A = [1.12, 2.66], R = [.5, 3.38]; // windscreen bottom and top (x, y)
   add(new T.BoxGeometry(1.55, .1, 2.3), M.paint, [-.22, 3.42, 0]);
@@ -112,8 +113,8 @@ export function makeTruck(M, lite = false) {
 
   // ---------- number on both doors and on the roof
   const nc = document.createElement('canvas'); nc.width = nc.height = 256; const nt = new T.CanvasTexture(nc); nt.colorSpace = T.SRGBColorSpace; nt.anisotropy = 8;
-  const nm = new T.MeshStandardMaterial({ map: nt, transparent: true, roughness: .4, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
-  for (const s of [-1, 1]) { const d = add(new T.PlaneGeometry(.95, .95), nm, [.05, 2.15, s * 1.24], body, false); if (s < 0) d.rotation.y = Math.PI; }
+  const nm = new T.MeshStandardMaterial({ map: nt, transparent: true, roughness: .4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, depthWrite: false });
+  for (const s of [-1, 1]) { const d = add(new T.PlaneGeometry(.95, .95), nm, [.05, 2.15, s * 1.25], body, false) /* 1.4 cm outside the band */; if (s < 0) d.rotation.y = Math.PI; }
   { const d = add(new T.PlaneGeometry(.8, .8), nm, [-.5, 3.5, 0], body, false); d.rotation.set(-Math.PI / 2, 0, Math.PI / 2); }
   let num = 7, paint = 0;
   const drawNum = () => { const g = nc.getContext('2d'); g.clearRect(0, 0, 256, 256); g.beginPath(); g.arc(128, 128, 118, 0, 7); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = 10; g.strokeStyle = '#15171c'; g.stroke(); g.font = 'italic 900 150px Saira,"Arial Black",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#15171c'; g.fillText(num, 124, 136, 200); nt.needsUpdate = true; };

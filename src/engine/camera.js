@@ -28,6 +28,7 @@ export function makeCamera(canvas, S, calm, C) { // C: the vehicle's camera numb
     else if (idle && !calm && !c.steering) S.yaw += .16 * dt;
     if (S.onboard) { camP.set(C.onboard[0], C.onboard[1] + shake, 0).applyQuaternion(camQ).add(car.position); camY = lerp(camY, clamp(S.steer * (1 + a * .03), -.5, .5), 1 - Math.exp(-6 * dt)); camT.set(C.target[0], C.target[1] + shake * 1.7, -camY * C.target[0] / 2).applyQuaternion(camQ).add(car.position); cam.position.copy(camP); cam.up.set(0, 1, 0).applyQuaternion(camQ).lerp(UP, .5).normalize(); cam.lookAt(camT); cam.fov = asp < 1 ? 82 : 66; }
     else { const d = S.dist * fit + (moving ? a * .02 : 0), co = Math.cos(S.pitch); cam.up.set(0, 1, 0); cam.position.set(S.x + Math.cos(S.yaw) * co * d, cy + C.base + shake + Math.sin(S.pitch) * d - (moving ? camS * d * .7 * Math.cos(S.yaw - S.h - Math.PI) : 0), S.z - Math.sin(S.yaw) * co * d); cam.position.y = Math.max(cam.position.y, gy(cam.position.x, cam.position.z) + .35); cam.lookAt(S.x, cy + C.look + shake * 2.2, S.z); cam.fov = 42 + (calm ? 0 : a * .17); }
+    cam.near = S.onboard ? .12 : .35; // further out when the camera is outside the car: sharper depth, less flicker far away
     cam.updateProjectionMatrix();
   }
   return { cam, update, touching: () => pts.size > 0, dispose: () => on.forEach(f => f()) };

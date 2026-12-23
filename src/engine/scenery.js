@@ -5,6 +5,7 @@ import { clamp, lerp } from '../util.js';
 import { std, canvasTex } from './materials.js';
 import { mesh } from './vehicle.js';
 import { mergeStatic } from './batch.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const D = new T.Object3D(), C = new T.Color();
 export function inst(geo, mat, list, parent) {
@@ -120,8 +121,9 @@ export function makeScenery(trk, M, rnd) {
       let x = 0, zz = s * span / 2, a = s * Math.PI / 2; const seg = 12;
       for (let k = 0; k < 14; k++) {
         a -= s * .035; const nx = x + Math.cos(a) * seg * .5, nz = zz + Math.sin(a) * seg * .5;
-        const sl = mesh(new T.BoxGeometry(seg + .6, .8, deck), concrete, [nx, h + .3, nz], grp, false); sl.rotation.set(0, -a, 0); sl.rotateX(s * .5);
-        const em = mesh(new T.BoxGeometry(seg + .6, h + 1, deck * 1.25), grassM, [nx, h / 2 - .6, nz], grp, false); em.rotation.y = -a;
+        const odd = (k & 1) * .12; // as for the banking beside the road: overlapping neighbours never share a plane
+        const sl = mesh(new T.BoxGeometry(seg + .6, .8 + odd, deck + odd * 3), concrete, [nx, h + .3 + odd * .3, nz], grp, false); sl.rotation.set(0, -a, 0); sl.rotateX(s * .5);
+        const em = mesh(new T.BoxGeometry(seg + .6, h + 1 + odd, deck * 1.25 + odd * 3), grassM, [nx, h / 2 - .6 + odd * .5, nz], grp, false); em.rotation.y = -a;
         x = nx + Math.cos(a) * seg * .5; zz = nz + Math.sin(a) * seg * .5;
       }
       mesh(new T.BoxGeometry(deck, .9, .3), M.metal, [0, h + 1.9, s * (span / 2 - .3)], grp, false);
@@ -130,12 +132,16 @@ export function makeScenery(trk, M, rnd) {
   }
 
   function banking(o) { // stretch of the old oval seen beside the road: a tilted concrete strip on an embankment
+    let k = 0;
     for (const p of pieces(o.s, o.len || 150, 20)) {
       let off = maxOver(p.s, p.l, i => WD[o.side][i]) + (o.edge || 10) + (o.depth || 14) / 2;
       off = clearOff(p.s, o.side, off - (o.depth || 14) / 2, p.l, (o.depth || 14) * 1.1, 'banking'); if (off === null) continue; off += (o.depth || 14) / 2;
       const grp = beside(p.s, o.side, off), hh = o.h || 6;
-      const sl = mesh(new T.BoxGeometry(p.l + .5, .8, o.depth || 14), concrete, [0, hh * .55, 0], grp, false); sl.rotation.x = -.5;
-      mesh(new T.BoxGeometry(p.l + .5, hh * .5, (o.depth || 14) * 1.1), grassM, [0, hh * .2, 2], grp, false);
+      // neighbouring pieces overlap by half a metre; every other one is a little thicker and wider, so where they overlap
+      // their faces are never in the same plane (that made the joins flicker)
+      const odd = (k++ & 1) * .12, dp = (o.depth || 14) + odd * 3;
+      const sl = mesh(new T.BoxGeometry(p.l + .5, .8 + odd, dp), concrete, [0, hh * .55 + odd * .3, 0], grp, false); sl.rotation.x = -.5;
+      mesh(new T.BoxGeometry(p.l + .5, hh * .5 + odd, dp * 1.1), grassM, [0, hh * .2 + odd * .5, 2], grp, false);
       foot(p.s, p.l, o.side, off - 9, off + 9);
     }
   }
@@ -218,7 +224,7 @@ export function makeBoards(trk, plan) {
   const W = 256, H = 176, atlas = canvasTex(W * DIST.length, H, c => {
     DIST.forEach((d, k) => { const x = k * W; c.fillStyle = '#15171c'; c.fillRect(x, 0, W, H); c.fillStyle = '#ffffff'; c.fillRect(x + 12, 12, W - 24, H - 24); c.fillStyle = '#15171c'; c.font = '900 118px "Arial Black",Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(d, x + W / 2, H / 2 + 6, W - 40); });
   });
-  const faceM = new T.MeshBasicMaterial({ map: atlas }), backM = std('#2a2d33', { roughness: .8 });
+  const faceM = new T.MeshBasicMaterial({ map: atlas, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }), backM = std('#2a2d33', { roughness: .8 });
   // corners: the point where braking ends (the plan reaches its low), after a fast approach
   const stops = [];
   for (let i = 0; i < N; i++) {
@@ -230,6 +236,7 @@ export function makeBoards(trk, plan) {
     stops.push(i);
   }
   if (stops.length > 1 && (stops[0] + N - stops.at(-1)) * SS < 350) stops.shift();
+  const list = []; // each board: base point on the ground, which way it faces (r), which number (n)
   for (const k0 of stops) {
     let k = k0; while (plan[ix(k - 1)] <= plan[k0] + 4 && k0 - k < 60) k--; // boards count down to where braking ends
     let dir = 0; for (let j = 0; j < 40 && Math.abs(dir) < .004; j++) dir = curv[ix(k + j)]; // the way the first bend turns
@@ -238,14 +245,43 @@ export function makeBoards(trk, plan) {
       const i = ix(k - Math.round(d / SS));
       if (plan[i] < plan[k] + 8 || Math.abs(curv[i]) > .006) continue; // still in the previous corner
       let off = Math.min(WD[q][i] + 3, sd.B[i] - 1.3); if (off < WD[q][i] + 1.8) off = sd.B[i] + 1.6;
-      const x = P[i].x + Nr[i].x * sd.nsign * off, z = P[i].z + Nr[i].z * sd.nsign * off, y = gy(x, z), r = Math.atan2(-Tg[i].x, -Tg[i].z);
-      // the post stops at the board's lower edge and stands behind it, so nothing crosses the number
-      const post = new T.Mesh(new T.BoxGeometry(.14, 1.32, .14), backM); post.position.set(x - Math.sin(r) * .12, y + .66, z - Math.cos(r) * .12); root.add(post);
-      const back = new T.Mesh(new T.BoxGeometry(2.3, 1.6, .06), backM); back.position.set(x, y + 2.1, z); back.rotation.y = r; root.add(back);
-      const face = new T.PlaneGeometry(2.3, 1.6), uv = face.attributes.uv; for (let v = 0; v < uv.count; v++) uv.setX(v, (n + uv.getX(v)) / DIST.length);
-      const f = new T.Mesh(face, faceM); f.position.set(x + Math.sin(r) * .04, y + 2.1, z + Math.cos(r) * .04); f.rotation.y = r; root.add(f);
+      const x = P[i].x + Nr[i].x * sd.nsign * off, z = P[i].z + Nr[i].z * sd.nsign * off;
+      list.push({ x, y: gy(x, z), z, r: Math.atan2(-Tg[i].x, -Tg[i].z), n, down: false, t: 0, axis: new T.Vector3() });
     }
   }
+  // Two instanced meshes, so the Monster Truck can knock boards over one by one at the cost of two draw calls.
+  // Board frame: origin on the ground under the board, +z towards the cars coming. The post stops at the board's lower
+  // edge and stands behind it, so nothing crosses the number; the face sits 2.5 cm in front of the backing board (and is
+  // drawn as if closer still), so far away the two do not flicker.
+  const post = new T.BoxGeometry(.14, 1.32, .14); post.translate(0, .66, -.12);
+  const back = new T.BoxGeometry(2.3, 1.6, .06); back.translate(0, 2.1, -.035);
+  const frame = mergeGeometries([post.toNonIndexed(), back.toNonIndexed()]);
+  const face = new T.PlaneGeometry(2.3, 1.6); face.translate(0, 2.1, .02);
+  face.setAttribute('aIdx', new T.InstancedBufferAttribute(new Float32Array(list.map(b => b.n)), 1));
+  faceM.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aIdx;').replace('#include <uv_vertex>', `#include <uv_vertex>\n  vMapUv.x = (aIdx + vMapUv.x) / ${DIST.length}.;`); };
+  const frames = new T.InstancedMesh(frame, backM, Math.max(1, list.length)), faces = new T.InstancedMesh(face, faceM, Math.max(1, list.length));
+  frames.count = faces.count = list.length; root.add(frames, faces);
+  const D = new T.Object3D(), qa = new T.Quaternion(), qr = new T.Quaternion(), Y = new T.Vector3(0, 1, 0);
+  const put = (b, i, ang = 0) => { D.position.set(b.x, b.y, b.z); D.quaternion.copy(qa.setFromAxisAngle(b.axis, ang)).multiply(qr.setFromAxisAngle(Y, b.r)); D.updateMatrix(); frames.setMatrixAt(i, D.matrix); faces.setMatrixAt(i, D.matrix); };
+  list.forEach((b, i) => put(b, i));
+  for (const m of [frames, faces]) { m.computeBoundingSphere(); if (m.boundingSphere) m.boundingSphere.radius += 5; }
   root.userData.stops = stops.map(k => Math.round(k * SS)); // lowest planned speed of each corner
-  return mergeStatic(root);
+  root.userData.list = list;
+  // Monster Truck: a board it drives into falls over the way it is going and lies flat until the game ends (or reset()).
+  root.knock = (dt, S, dm, hit) => {
+    const fx = Math.cos(S.h), fz = -Math.sin(S.h); let dirty = false;
+    list.forEach((b, i) => {
+      if (!b.down && Math.abs(S.v) > 1) {
+        const dx = b.x - S.x, dz = b.z - S.z, lx = dx * fx + dz * fz, lz = -dx * fz + dz * fx;
+        if (Math.abs(lx) < dm.halfLength + .3 && Math.abs(lz) < dm.halfWidth + 1.2) { b.down = true; b.t = 0; const d = Math.sign(S.v); b.axis.set(fz * d, 0, -fx * d); /* up x forward */ hit(Math.abs(S.v)); }
+      }
+      if (b.down && b.t < 1.2) { // falls like a pole (faster and faster), then a little bounce on the ground
+        b.t += dt; const T0 = .42, flat = Math.PI / 2 - .03, u = b.t - T0;
+        put(b, i, u < 0 ? flat * (b.t / T0) ** 2 : flat - .06 * Math.abs(Math.sin(u * 18)) * Math.exp(-u * 7)); dirty = true;
+      }
+    });
+    if (dirty) frames.instanceMatrix.needsUpdate = faces.instanceMatrix.needsUpdate = true;
+  };
+  root.reset = () => { list.forEach((b, i) => { b.down = false; b.t = 0; b.axis.set(0, 1, 0); put(b, i); }); frames.instanceMatrix.needsUpdate = faces.instanceMatrix.needsUpdate = true; };
+  return root;
 }

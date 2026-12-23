@@ -124,6 +124,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
     for (const w of veh.wheels) { w.spin.rotation.z -= S.v * dt / DM.WR; if (w.front) w.steer.rotation.y = S.steer; }
     if (r.off && a > 5 && rnd() < dt * 40) puffs.puff(S.x + f.x * (DM.rear - .18) + rr.x * (rnd() < .5 ? DM.halfTrack : -DM.halfTrack), S.z + f.z * (DM.rear - .18) + rr.z * (rnd() < .5 ? DM.halfTrack : -DM.halfTrack), r.onGravel ? '#d8c09a' : '#9fae78');
     if (junk) junk.step(dt, S, tyres, sp => { S.v *= .97; S.heaveV += .6; S.rollV += (rnd() - .5) * .8; S.vy = Math.max(S.vy, 2.6 + Math.min(2.4, sp * .06)); sound.crunch(sp); });
+    if (junk && dt) { const hit = sp => sound.thud(Math.min(sp, 15)); pit.knockSigns(dt, S, DM, hit); boards.knock(dt, S, DM, hit); } // the truck knocks signs and boards over
     M.rain.emissiveIntensity = r.brk ? 4 : Math.sin(S.t * 14) > 0 ? 1.6 : .2;
     veh.state.waveT = Math.max(0, veh.state.waveT - dt); car.updateMatrixWorld(true); veh.pose(clamp(S.steer * (1 + a * .02), -vehData.steerMax, vehData.steerMax), S.t);
     scen.cheer.uCar.value.set(S.x, S.z); scen.cheer.uT.value = calm ? 0 : S.t;

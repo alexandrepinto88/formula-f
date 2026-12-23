@@ -86,6 +86,13 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
 #game nav button{padding:8px 10px}
 #game nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 #out{background:var(--red);color:#fff}
+/* "leave?" check: a stray Esc, Enter or Space keeps you on the track; leaving takes a deliberate click */
+#ask{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#15171c8c;padding:16px}#ask[hidden]{display:none}
+#ask .box{background:#fff;border-radius:18px;padding:22px 24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 10px 40px #0006}
+#ask p{margin:0 0 18px;font-size:22px;font-weight:900;font-style:italic;color:var(--ink);line-height:1.15}
+#ask .row{display:flex;gap:10px;justify-content:center}#ask .row button{flex:1;padding:12px 10px;font-size:17px}
+#askNo{background:var(--ink);color:#fff}#askYes{background:#fff;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+#ask button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .num{display:flex;align-items:center;background:#fff;border-radius:12px;box-shadow:0 2px 0 #0003}
 .num button{box-shadow:none;width:44px;font-size:22px;padding:0}
 .num output{width:34px;text-align:center;font-weight:900;font-style:italic;font-size:24px;color:var(--red)}
@@ -211,6 +218,10 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
  <button data-k="right" aria-label="Virar à direita"><svg viewBox="0 0 24 24"><path d="m8 3 11 9-11 9z"/></svg></button></div>
 <div id="hud"><canvas id="rpm" role="img" aria-label="Conta-giros e marcha"></canvas><b><span id="kmh">0</span><small>km/h</small></b><div id="times"><p>Volta<i id="t1">–</i></p><p><span id="t2n">Última</span><i id="t2">–</i></p><p>Melhor<i id="t3">–</i></p><p id="t4c" hidden>Holograma<i id="t4">–</i></p></div></div>
 <div id="tip">Setas dirigem, letras dos botões são atalhos. Arraste pra girar o carro.</div>
+<div id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askT" hidden><div class="box">
+ <p id="askT">Tem certeza que deseja sair?</p>
+ <div class="row"><button id="askNo">Não, continuar</button><button id="askYes">Sim, sair</button></div>
+</div></div>
 <div class="pad" id="R"><button data-k="down">Freio e ré</button><button data-k="up" id="go">Acelera</button></div>
 </section>
 

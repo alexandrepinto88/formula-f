@@ -30,9 +30,18 @@ export function makePit(trk, M, veh, beside, drive = { wheelbase: LB, steerMax: 
     const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals(); const o = new T.Mesh(geo, std('#fff', { vertexColors: true })); o.castShadow = o.receiveShadow = true; root.add(o);
   }
   // signs: speed limit at both limiter lines, BOX arrows before the entry
+  const signs = [], backs = {};
   {
     const kmh = Math.round(PIT.lim * 3.6), arrow = PIT.q ? '←' : '→';
-    const sign = (s, off, draw) => { const grp = beside(s, PIT.q, off), t = canvasTex(256, 256, draw); mesh(new T.CylinderGeometry(.05, .05, 2.6, 8), M.white, [0, 1.1, 0], grp); const p = mesh(new T.PlaneGeometry(1.5, 1.5), new T.MeshStandardMaterial({ map: t, roughness: .6, side: T.DoubleSide, transparent: true }), [PIT.q ? .06 : -.06, 2.7, 0], grp); p.rotation.y = PIT.q ? Math.PI / 2 : -Math.PI / 2; }; // facing the cars that come towards it, on either side
+    const sign = (s, off, draw) => {
+      const grp = beside(s, PIT.q, off), t = canvasTex(256, 256, draw); mesh(new T.CylinderGeometry(.05, .05, 2.6, 8), M.white, [0, 1.1, 0], grp);
+      // the face stands 5 cm clear of the post, facing the cars that come towards it, on either side; behind it a plain
+      // grey back of the same shape (a two-sided face showed its number mirrored from behind)
+      const f = PIT.q ? 1 : -1, shape = draw === box ? 'rect' : 'disc', bt = backs[shape] ??= canvasTex(256, 256, c => { c.fillStyle = '#9aa0a8'; if (shape === 'rect') c.fillRect(0, 40, 256, 176); else { c.beginPath(); c.arc(128, 128, 122, 0, 7); c.fill(); } });
+      const p = mesh(new T.PlaneGeometry(1.5, 1.5), new T.MeshStandardMaterial({ map: t, roughness: .6, transparent: true }), [f * .1, 2.7, 0], grp); p.rotation.y = f * Math.PI / 2;
+      const pb = mesh(new T.PlaneGeometry(1.5, 1.5), new T.MeshStandardMaterial({ map: bt, roughness: .8, transparent: true }), [f * .09, 2.7, 0], grp); pb.rotation.y = -f * Math.PI / 2;
+      signs.push({ grp, q0: grp.quaternion.clone(), down: false, t: 0, axis: new T.Vector3() });
+    };
     const lim = out => c => { c.beginPath(); c.arc(128, 128, 122, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 26; c.strokeStyle = out ? '#15171c' : '#d90d1e'; c.beginPath(); c.arc(128, 128, 108, 0, 7); c.stroke(); c.fillStyle = '#15171c'; c.font = '900 118px "Arial Black",Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(kmh, 128, 136); if (out) { c.lineWidth = 16; c.beginPath(); c.moveTo(48, 208); c.lineTo(208, 48); c.stroke(); } };
     const box = c => { c.fillStyle = '#1747d1'; c.fillRect(0, 40, 256, 176); c.fillStyle = '#fff'; c.font = '900 78px "Arial Black",Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BOX', 128, 100); c.font = '900 90px Arial'; c.fillText(arrow, 128, 172); };
     const S = g.pitSigns; sign(S.lim[0], S.off[0], lim(false)); sign(S.lim[1], S.off[0], lim(true)); for (const s of S.box) sign(s, S.off[1], box);
@@ -128,5 +137,24 @@ export function makePit(trk, M, veh, beside, drive = { wheelbase: LB, steerMax: 
   }
   pitG.userData.keep = true; mergeStatic(root); pitG.userData.keep = false;
   const resetColours = () => { matNew.color.set(COMP[(comp + 1) % COMP.length][1]); matOld.color.set(COMP[comp][1]); };
-  return { root, pitG, crew, crewStep, enterPit, pitMove, comp: () => comp, resetColours, boxS };
+  // Monster Truck only: a sign it drives over tips over away from it and lies flat; it stays down until the game ends
+  // (or resetSigns()). dm: the vehicle's size; hit(speed): sound.
+  const qa = new T.Quaternion();
+  function knockSigns(dt, S, dm, hit) {
+    const fx = Math.cos(S.h), fz = -Math.sin(S.h);
+    for (const g of signs) {
+      const p = g.grp.position;
+      if (!g.down && Math.abs(S.v) > 1) {
+        const dx = p.x - S.x, dz = p.z - S.z, lx = dx * fx + dz * fz, lz = -dx * fz + dz * fx;
+        if (Math.abs(lx) < dm.halfLength + .2 && Math.abs(lz) < dm.halfWidth + .8) { g.down = true; g.t = 0; const d = Math.sign(S.v); g.axis.set(fz * d, 0, -fx * d); /* up x forward: the top falls the way the truck is going */ hit(Math.abs(S.v)); }
+      }
+      if (g.down && g.t < 1.2) { // falls like a pole (faster and faster), then a little bounce on the ground
+        g.t += dt; const T0 = .42, flat = Math.PI / 2 - .02, u = g.t - T0;
+        const ang = u < 0 ? flat * (g.t / T0) ** 2 : flat - .06 * Math.abs(Math.sin(u * 18)) * Math.exp(-u * 7);
+        g.grp.quaternion.copy(qa.setFromAxisAngle(g.axis, ang)).multiply(g.q0);
+      }
+    }
+  }
+  const resetSigns = () => { for (const g of signs) { g.down = false; g.t = 0; g.grp.quaternion.copy(g.q0); } };
+  return { root, pitG, crew, crewStep, enterPit, pitMove, comp: () => comp, resetColours, boxS, knockSigns, resetSigns, signs };
 }

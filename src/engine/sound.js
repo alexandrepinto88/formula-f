@@ -19,8 +19,8 @@ function makeAudio(c) {
   return A;
 }
 
-// Monster Truck sound. The engine is synthesised: a low V8 diesel rumble (firing pulses with an uneven lope) and a
-// turbo that spools up with the throttle and whistles. The only free engine recordings found were small two-cylinder
+// Monster Truck sound. The engine is synthesised: a low V8 diesel rumble (firing pulses with an uneven lope). It had a
+// turbo whistle too, removed: the owner heard it as a shrill beep. The only free engine recordings found were small two-cylinder
 // tractors, so the recorded engine (a tractor loop, CC BY 4.0, see README) is only used with ?motor=gravado, for the
 // owner to compare. Air hiss on lift-off and the crunch of old cars are recordings (CC0), with a synthesised thump.
 const load = (c, url) => fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && c.state !== 'closed' ? c.decodeAudioData(b) : null).catch(() => null);
@@ -32,7 +32,6 @@ function makeDiesel(c, out, recorded) {
   const lope = G(1, sh); const lfo = O('sine', 12, G(.28, lope.gain));
   const osc = [[ 'sawtooth', 1, .5], ['square', .5, .32], ['sawtooth', 2.01, .16], ['triangle', .25, .3]].map(([t, m, v]) => [O(t, 50, G(v, lope)), m]);
   const rumble = c.createBufferSource(); rumble.buffer = noise(2, () => 1); rumble.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 160; bp.Q.value = 1.2; const rg = G(.18, lp); rumble.connect(bp).connect(rg); rumble.start();
-  const tw = c.createBiquadFilter(); tw.type = 'bandpass'; tw.Q.value = 9; tw.frequency.value = 2400; const tg = G(0, out); tw.connect(tg); const turbo = O('sine', 2400, tw), turbo2 = O('sine', 3610, tw);
   const hissBuf = noise(.9, u => (1 - u) ** 2.2), crunchBuf = noise(.5, u => (1 - u) ** 3);
   // recordings: loaded in the background; until they arrive (or if they fail) the synthesised versions play
   const rec = { hiss: [], crash: null, metal: null, glass: null, engine: null };
@@ -51,9 +50,8 @@ function makeDiesel(c, out, recorded) {
       lp.frequency.setTargetAtTime(gas ? 300 + 900 * S.r : 260, t, .08);
       const mix = rec.engine ? .45 : 1; g.gain.setTargetAtTime(on ? (gas ? .3 : .19) * mix : 0, t, .06); // with the recording, the synth only adds the low end
       if (rec.engine) { const u = clamp(S.r, 0, 1) /* how far up the revs are in this gear */; rec.engine.playbackRate.setTargetAtTime(.78 + .95 * u, t, .05); elp.frequency.setTargetAtTime(gas ? 1400 + 3200 * u : 1100, t, .08); eg.gain.setTargetAtTime(on ? (gas ? .55 : .38) : 0, t, .06); }
+      // boost: how hard the engine has been working lately; a hard lift lets the air out with a hiss
       boost += ((gas ? .25 + .75 * S.r : 0) - boost) * (1 - Math.exp(-(gas ? 1.6 : 3.5) * dt));
-      turbo.frequency.setTargetAtTime(1400 + 3600 * boost, t, .05); turbo2.frequency.setTargetAtTime((1400 + 3600 * boost) * 1.505, t, .05); tw.frequency.setTargetAtTime(1400 + 3600 * boost, t, .05);
-      tg.gain.setTargetAtTime(on ? .045 * boost * boost : 0, t, .05);
       // a hiss when the throttle is let go after being held a while, at most one every 1.5 s (the autopilot flicks the pedal)
       if (on && gasWas && !gas && held > .5 && t - lastHiss > 1.5 && boost > .35 && Math.abs(S.v) > 6) { this.hiss(boost); lastHiss = t; }
       held = gas ? held + dt : 0; gasWas = gas;

@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** stages 0, 1 and 2 done and published, with the owner's first round of feedback on stage 2 applied (see below). Waiting for his opinion and his go-ahead for stage 3 (Interlagos, Spa, Suzuka, Monaco, one at a time). He has not listened to the truck's sound yet.
+**Now:** stages 0, 1 and 2 done and published, with two rounds of the owner's feedback on stage 2 applied (see below). Waiting for his opinion and his go-ahead for stage 3 (Interlagos, Spa, Suzuka, Monaco, one at a time).
 
 ## Done
 
@@ -48,6 +48,14 @@ He finds it fun. He notes the truck is very big (it fills much of Monza's width)
 - More old cars, mostly where a truck that goes straight on at a corner ends up: for each corner where the autopilot brakes by 25 km/h or more, up to 6 cars in the run-off on the outside, the spots closest to the straight-on line first (at least 4.5 m off the road, 3 m short of the barrier, beside that part of the lap only), plus up to 10 in front of tyre walls; at most 52, at least 4.6 m apart. Monza now has 46 (6 at the Variante del Rettifilo), Interlagos 52.
 - The truck now rides over the cars and hops: each tyre climbs onto a car (a 0.8 m ramp up to 0.85 m, 0.5 m once flattened), which tilts and lifts the truck, and each crush throws it up 2.6 to 5 m/s (about 0.25 to 0.9 m high, gravity 14 m/s²); on landing the body squashes down and a thump plays. Crushing now starts when a tyre (or the truck's middle) reaches the car's outline. Visual only; the hologram does not hop.
 
+### Owner's feedback on stage 2 (second round), applied
+He likes the hop and the extra cars. He notes that the truck loses so little speed off the road that cutting corners pays, unlike the F1; kept as a feature.
+- Flicker ("an old TV out of tune") where two surfaces shared a plane. Fixed: the truck's tailgate band (it shared the shell's back face; now 6 cm proud) and side bands (now 1.6 cm proud); the door numbers, which sat 5 mm inside the side band and slipped behind it when seen straight from the side (now 1.4 cm outside the band, drawn as if closer still); the braking boards' faces (now 2.5 cm in front of the backing board, drawn as if closer still); the old banking beside Monza's main straight, which he took for an empty stand, and the banking at the bridge (neighbouring pieces overlap by half a metre and shared planes there; every other piece is now 12 cm thicker and 36 cm deeper). The camera's near limit is now 0.35 m outside the car (0.12 m in the driver's view, as before), which sharpens depth far away for everything.
+- The truck's shrill beep that rose with the throttle was the synthesised turbo whistle: removed. The engine is the rumble alone.
+- The truck knocks over what it drives into: the braking boards (300 to 50) and the pit signs (80, end of 80, BOX). They fall over the way the truck is going, bounce once and lie flat until the game ends (`reset()` / `resetSigns()` are there for the end of a race). The boards are now two instanced meshes (same two draw calls as before). At Monza the 80 signs stand beyond the pit lane, out of the truck's reach; the boards and the BOX signs on the track side are where it can get to them. Owner chose "both kinds".
+- The pit signs now have a plain grey back; a two-sided face showed "08" from behind (seen when the idle camera turns round the car).
+- Leaving asks first ("Tem certeza que deseja sair?", "Não, continuar" focused): Esc, Enter, Space or a tap outside the box keep playing; only a deliberate click on "Sim, sair" leaves. The game is paused, sound included, while the question is open. The browser's back button still leaves at once.
+
 ## Decisions
 - Fifth track: Suzuka.
 - Trophies only in "Valendo": 22 vehicles, player starts last, default laps.
@@ -78,6 +86,10 @@ He finds it fun. He notes the truck is very big (it fills much of Monza's width)
 
 ## Next (stage 3, after the owner's go-ahead)
 Interlagos, Spa, Suzuka, Monaco, in that order, one at a time, each published for the owner to approve. Both vehicles on each. Interlagos keeps version 1's geometry (decision above). Watch: distance-field memory and load time at Spa, the map box for Suzuka (wide), Monaco widths and walls, where the old cars land on each track, pit signs on either side.
+
+## Backlog from the owner (for later stages)
+- Races (stage 5): every car has its own number, never repeated in a race. The player picks a number before going on track (it can still change during a lap); no rival gets that number.
+- Races with Monster Trucks: maybe about 10 trucks instead of 22, since the truck is huge (his suggestion; decide with him in stage 5).
 
 ## Open questions
 - Monaco with 22 Monster Trucks: does it jam?

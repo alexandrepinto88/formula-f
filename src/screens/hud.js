@@ -3,7 +3,8 @@
 import { clamp, fmt, fmt2, $ } from '../util.js';
 import { makeMap } from './map.js';
 
-export function makeHud(world, rules, store, { calm, onExit }) {
+// pause(on): freezes the game while the "leave?" check is open
+export function makeHud(world, rules, store, { calm, onExit, pause = () => { } }) {
   const { S, K, trk, veh, sound, PAINTS, COMP, STOP } = world, { PIT } = trk, on = [];
   const listen = (el, ev, f, o) => { el.addEventListener(ev, f, o); on.push(() => el.removeEventListener(ev, f, o)); };
   const click = (id, f) => listen($(id), 'click', e => { f(e); if (e.detail || e.pointerType) $('c').focus({ preventScroll: true }); });
@@ -25,7 +26,7 @@ export function makeHud(world, rules, store, { calm, onExit }) {
   const press = (k, v) => { K[k] = v; document.querySelector(`[data-k=${k}]`).classList.toggle('on', !!v); if (v) { if (S.auto) setAuto(false); $('tip').style.opacity = 0; } };
   const CUTS = { n: 'names', v: 'cor', b: 'box', q: 'eng', t: 'fan', h: 'holo', e: 'wave', r: 'trk', f: 'auto', c: 'cam', g: 'rst', escape: 'out' };
   const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down', ' ': 'down' };
-  listen(window, 'keydown', e => { const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
+  listen(window, 'keydown', e => { if (!$('ask').hidden) { if (e.key === 'Escape') { e.preventDefault(); stay(); } return; } const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
   listen(window, 'keyup', e => { const k = keys[e.key]; if (k && K[k]) press(k, 0); });
   listen(window, 'blur', () => Object.keys(K).forEach(k => press(k, 0)));
   document.querySelectorAll('#game [data-k]').forEach(b => {
@@ -41,7 +42,13 @@ export function makeHud(world, rules, store, { calm, onExit }) {
   click('cam', () => { S.onboard = !S.onboard; $('cam').setAttribute('aria-pressed', S.onboard); });
   for (const k of ['eng', 'fan']) click(k, () => { const v = sound.toggle(k); $(k).setAttribute('aria-pressed', !!v); });
   click('box', () => { if (S.pit) return; $('tip').style.opacity = 0; world.box(); });
-  click('out', () => onExit());
+  // Sair (or Esc) first asks; "Não" has the focus, so Enter, Space or another Esc keep playing
+  const stay = () => { $('ask').hidden = true; pause(false); $('c').focus({ preventScroll: true }); };
+  listen($('out'), 'click', () => { if (!$('ask').hidden) return; Object.keys(K).forEach(k => press(k, 0)); pause(true); $('ask').hidden = false; $('askNo').focus({ preventScroll: true }); });
+  listen($('askNo'), 'click', stay);
+  listen($('askYes'), 'click', () => { $('ask').hidden = true; onExit(); });
+  on.push(() => { $('ask').hidden = true; }); // never left open for the next game
+  listen($('ask'), 'pointerdown', e => { if (e.target === $('ask')) stay(); }); // a tap outside the box: keep playing
   world.ev.onPitChange = () => { $('box').setAttribute('aria-pressed', !!(S.pit || S.call)); };
   const holoBtn = () => $('holo').setAttribute('aria-pressed', rules.holoOn);
   holoBtn(); click('holo', () => { const v = rules.toggleHolo(); holoBtn(); if (v) say(rules.ghost ? 'Holograma: verde acelera, branco solta, vermelho freia.' : 'Feche uma volta completa e ela vira o holograma.'); });

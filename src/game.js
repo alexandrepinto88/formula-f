@@ -20,14 +20,15 @@ export async function startGame({ track, settings, store, onExit, test = false, 
   const rules = makePractice({ trk: world.trk, S: world.S, key, store, say: m => rules.say?.(m), party: () => world.sound.party(), ghostMesh: ghostProxy, calm });
   world.rules = { update: rules.update, after: rules.ghostStep, reset: rules.reset };
   let exiting = false;
-  const hud = makeHud(world, rules, store, { calm, onExit: () => { if (!exiting) { exiting = true; onExit(); } } });
+  let paused = false;
+  const hud = makeHud(world, rules, store, { calm, onExit: () => { if (!exiting) { exiting = true; onExit(); } }, pause: v => { paused = v; v ? world.sound.suspend() : world.sound.resume(); } });
   const step = dt => { const r = world.step(dt); hud.update(dt, r.now); return r; };
   world.reset(); world.veh.state.waveT = 3.2;
   step(0); world.buildGhost(); step(0); world.draw();
   const sizeUp = () => world.size(); addEventListener('resize', sizeUp);
   // frames slower than about 22 per second for a few seconds lower the quality step by step
-  const loop = makeLoop(dt => { step(dt); world.draw(); if (dt) world.quality(dt * 1000); });
-  loop.onPause = () => world.sound.suspend(); loop.onResume = () => world.sound.resume();
+  const loop = makeLoop(dt => { step(paused ? 0 : dt); world.draw(); if (dt && !paused) world.quality(dt * 1000); });
+  loop.onPause = () => world.sound.suspend(); loop.onResume = () => { if (!paused) world.sound.resume(); };
   if (!test) loop.start();
   const game = {
     world, rules, hud, loop, step,
