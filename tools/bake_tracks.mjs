@@ -5,7 +5,7 @@
 // Interlagos keeps version 1's own geometry and hand-made relief, read from legacy/v1-interlagos/index.html.
 import * as T from 'three';
 import fs from 'node:fs';
-import { centreLine, buildField, pitLane, heightGrid } from '../src/engine/track.js';
+import { centreLine, buildField, pitLane, heightGrid, claimLane } from '../src/engine/track.js';
 import { clamp, lerp, sstep } from '../src/util.js';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -96,6 +96,7 @@ function interlagosV1() {
     meta: { id: 'interlagos', name: 'Interlagos', length_m: r2(TL), note: 'Version 1 geometry and hand-made relief, kept so lap times stay comparable. The measured version is interlagos.json.' },
     game: {
       id: 'interlagos', name: 'Interlagos', banner: 'INTERLAGOS', length: TL, n: N, dir: 'anticlockwise', xz,
+      sun: [9, 17, -11], // southern hemisphere: the sun is to the north (north-east), not the south-east of the other four
       wd: WD.map(a => a.map(r3)), road: road.map(r3), kerb, grav: sides.map(s => s.grav.map(r3)), B: sides.map(s => s.B.map(r3)), bar: sides.map(s => s.bar),
       field, heights, pit, corners, mapInside: [1, 7, 10, 11, 13],
       grid: { finish: 0, start: 0, slots: 10 }, practice: { s: TL - 8.5, off: 3.2 },
@@ -116,6 +117,17 @@ function interlagosV1() {
 const TYPE = { // run-off type -> ground code (1 gravel, -1 paved, 0 grass), barrier distance past the edge, barrier kind (1 rail, 2 rail and tyres, 3 wall)
   grass: [0, 9, 1], gravel: [1, 24, 2], asphalt: [-1, 26, 2], wall: [0, 2.4, 3], tyre_barrier: [null, 42, 2],
 };
+// a run-off type the kit has no entry for: the track's own table first (opts.edgeTypes), then types joined with "+"
+// (Suzuka: "grass+gravel+tyre_barrier"): the ground is gravel, else paved, else grass; a tyre wall adds 6 m in front
+// of the barrier; a wall right behind grass or paving stands close. null: nothing to build for that range.
+function edgeSpec(type, table) {
+  if (table && type in table) return table[type];
+  if (type === 'pit_wall') return [0, 2.4, 3];
+  const p = type.split('+'); if (p.length < 2) return null;
+  const gravel = p.includes('gravel'), paved = p.includes('asphalt'), grass = p.includes('grass'), tyre = p.includes('tyre_barrier'), wall = p.includes('wall'), rail = p.includes('guardrail');
+  let d = gravel ? 24 : paved ? (grass ? 12 : 26) : 9; if (wall && !gravel) d = paved ? 6 : 4; if (tyre) d += 6;
+  return [gravel ? 1 : paved ? -1 : 0, d, tyre ? 2 : wall ? 3 : rail ? 1 : gravel || paved ? 2 : 1];
+}
 function measured(id, opts) {
   const G = rd(`data/tracks/${id}.json`), R = rd(`docs/research/${id}.json`);
   const TL = G.length_m, pts = G.points, xz = pts.flatMap(p => [r3(p[0]), r3(-p[1])]);
@@ -131,7 +143,7 @@ function measured(id, opts) {
   const xs = P.map(p => p.x), zs = P.map(p => p.z), CAP = 60, FC = opts.fieldCell;
   const bb = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
   // ground heights: the road from telemetry, the land around it leaning on the road
-  const lean = leanFn(P, road), HC = opts.heightCell, M = 70;
+  let lean = leanFn(P, road); const HC = opts.heightCell, M = 70;
   const X0 = Math.floor(bb[0] - M), Z0 = Math.floor(bb[2] - M), CX = Math.ceil((bb[1] + M - X0) / HC), CZ = Math.ceil((bb[3] + M - Z0) / HC);
   let height = lean;
   if (X) {
@@ -149,6 +161,23 @@ function measured(id, opts) {
       return lerp(h, lean(x, z), sstep(Math.sqrt(r2), 100, 125));
     };
   }
+  // sea (Monaco): the harbour and the open sea beyond it, a polygon from the quay (an offset line beside the road)
+  // out to far points; the ground inside is carved under the water, out to the horizon
+  let sea = null;
+  if (opts.sea) {
+    const o = opts.sea, quay = [], offAt = s => { let v = o.off[0][1]; for (const [a, d] of o.off) if (s >= a) v = d; return v; };
+    for (let s0 = o.from; s0 <= o.to; s0 += 2) {
+      const p = c.ctr(s0), d = -offAt(s0), q = [p.x + p.nx * d, p.z + p.nz * d], l = quay.at(-1), b = c.ctr(s0 - 2); // left of the road
+      if (l && (q[0] - l[0]) * (p.x - b.x) + (q[1] - l[1]) * (p.z - b.z) <= 0) continue; // no folds on tight bends
+      quay.push(q);
+    }
+    const poly = [...quay, ...o.far], inside = (x, z) => { let k = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) k = !k; } return k; };
+    // only ground points clear of the road are lowered, so no ground cell under the road leans down to the water
+    const dRoad = (x, z) => { let m = 1e9; for (const p of P) m = Math.min(m, (p.x - x) ** 2 + (p.z - z) ** 2); return Math.sqrt(m); };
+    const deep = (x, z, h) => inside(x, z) && dRoad(x, z) > o.keep ? Math.min(h, o.y - 3) : h;
+    const base = height, baseFar = lean; height = (x, z) => deep(x, z, base(x, z)); lean = (x, z) => deep(x, z, baseFar(x, z));
+    sea = { poly: poly.map(([x, z]) => [r2(x), r2(z)]), quay: quay.length, y: o.y };
+  }
   const heights = bakeHeights(height, lean, X0, Z0, HC, CX, CZ, [90, 220, 420, 750, 1300, 2200]);
   if (X) {
     // the upper road's deck: wherever the ground under it (as drawn, cell by cell) has dropped below the road
@@ -160,7 +189,7 @@ function measured(id, opts) {
   }
   const field = { ox: Math.floor(bb[0] - CAP - 4), oz: Math.floor(bb[2] - CAP - 4), cell: FC, cap: CAP, shift: opts.shift, ...(X ? { skip: X.span } : {}) };
   field.gw = Math.ceil((bb[1] + CAP + 4 - field.ox) / FC); field.gh = Math.ceil((bb[3] + CAP + 4 - field.oz) / FC);
-  const { at } = buildField(c, field);
+  const fo = buildField(c, field), { at } = fo;
   // pit lane from the research file. Lane and garage offsets follow version 1, which fit a real pit lane well.
   const rp = { ...R.pit }; rp.entry_s ??= rp.entry?.s; rp.exit_s ??= rp.exit?.s; // newer research files nest these
   rp.garages = { from: rp.garages.from ?? rp.garages.from_s, to: rp.garages.to ?? rp.garages.to_s };
@@ -169,8 +198,10 @@ function measured(id, opts) {
   if (opts.pitExit != null) rp.exit_s = opts.pitExit; // where the game's lane must rejoin earlier than the real road
   const q0 = rp.side === 'right' ? 0 : 1, rel = s => (s - rp.entry_s + TL) % TL;
   const boxS = opts.boxS;
-  const pit = { ...(opts.pitExtra || {}), q: q0, in: rp.entry_s, l1: rel(rp.speed_limit_start_s), box: rel(boxS), out: rel(rp.speed_limit_end_s), end: rel(rp.exit_s), off: 15, half: 2.9, wall: 11.5, bay: 19.3, limKmh: opts.pitKmh ?? rp.speed_limit_kmh, garages: [rp.garages.from, rp.garages.to] };
-  const { pu, laneD, inPit, walled, garage, within, PIT } = pitLane(c, pit);
+  const px = opts.pitExtra || {}; // a track's own lane, wall and box offsets (Monaco), version 1's otherwise
+  const pit = { ...px, q: q0, in: rp.entry_s, l1: rel(rp.speed_limit_start_s), box: rel(boxS), out: rel(rp.speed_limit_end_s), end: rel(rp.exit_s), off: px.off ?? 15, half: 2.9, wall: px.wall ?? 11.5, bay: px.bay ?? 19.3, limKmh: opts.pitKmh ?? rp.speed_limit_kmh, garages: [rp.garages.from, rp.garages.to] };
+  const pl = pitLane(c, pit), { pu, laneD, inPit, walled, garage, within, PIT } = pl;
+  if (pit.claim) claimLane(c, fo, pl); // the lane is nearer another road than its own: its cells go to the pit stretch
   const kerb = grow(curv.map(k => Math.abs(k) > .0055 ? 1 : 0), 3, 3);
   // run-off per side from the research ranges (later ranges win)
   const kind = [0, 1].map(() => new Array(N).fill('grass'));
@@ -178,7 +209,12 @@ function measured(id, opts) {
   // newer research files give the run-off width and the barrier for each range; older ones only the type
   const wide = [0, 1].map(() => new Array(N).fill(null)), bk = [0, 1].map(() => new Array(N).fill(null));
   const BK = b => !b ? null : /tyre/.test(b) ? 2 : /wall/.test(b) ? 3 : /rail/.test(b) ? 1 : /none/.test(b) ? 0 : null;
+  // types the kit does not know ("grass+gravel+tyre_barrier", Monaco's "guard rail") get their own entry, in the same
+  // shape as TYPE; ranges whose type gives nothing to build ("totals") are left out
+  const spec = k => TYPE[k] || custom[k] || TYPE.grass, custom = {};
   for (const e of R.edges) {
+    if (!TYPE[e.type] && e.type !== 'tyre_barrier' && !(e.type in custom)) custom[e.type] = edgeSpec(e.type, opts.edgeTypes);
+    if (custom[e.type] === null) continue;
     const qs = e.side === 'both' ? [0, 1] : e.side === 'right' ? [0] : [1];
     for (let i = 0; i < N; i++) if (within(i * SS, e.from, e.to)) for (const q of qs) {
       if (e.type === 'tyre_barrier') extra[q][i] = 'tyre_barrier'; else kind[q][i] = e.type;
@@ -186,21 +222,27 @@ function measured(id, opts) {
     }
   }
   const sides = [0, 1].map(q => {
-    const code = kind[q].map((k, i) => q === PIT.q && walled(i) || inDeck(i) ? -1 : (TYPE[k] || TYPE.grass)[0]);
-    const want = kind[q].map((k, i) => WD[q][i] + (wide[q][i] ?? (extra[q][i] ? TYPE.tyre_barrier[1] : (TYPE[k] || TYPE.grass)[1])));
+    const code = kind[q].map((k, i) => q === PIT.q && walled(i) || inDeck(i) ? -1 : spec(k)[0]);
+    const want = kind[q].map((k, i) => WD[q][i] + (wide[q][i] ?? (extra[q][i] ? TYPE.tyre_barrier[1] : spec(k)[1])));
     // on the deck: a wall each side, paved up to it; nothing else on the track counts there (the road below is lower)
     for (let i = 0; i < N; i++) if (inDeck(i)) { kind[q][i] = 'deck'; want[i] = WD[q][i] + 2.4; }
     const lim = limitBarrier(c, at, q, want);
     let B = lim.map((b, i) => inDeck(i) ? want[i] : b);
+    // rails right at the edge (Monaco): where another part of the track is close the rail still stands, at the edge,
+    // never on the road (the inside of a hairpin, where the road comes back on itself, cut it short)
+    if (opts.railsAtEdge) B = B.map((b, i) => Math.max(b, WD[q][i] + .15));
     if (q === PIT.q) B = B.map((b, i) => inPit(i) ? Math.max(b, laneD(pu(i * SS)) + PIT.half + 3.6) : b);
     B = smoothB(c, B);
+    if (opts.railsAtEdge) B = B.map((b, i) => Math.max(b, WD[q][i] + .15)); // (smoothing can pull it back in)
+    // nor may smoothing pull the pit side's barrier into the lane where it leaves or rejoins (Monaco's short ramps)
+    if (q === PIT.q) B = B.map((b, i) => inPit(i) && laneD(pu(i * SS)) > 1 ? Math.max(b, laneD(pu(i * SS)) + PIT.half + .6) : b);
     const bar = kind[q].map((k, i) => {
       if (q === PIT.q && garage(i)) return 0;
       if (k === 'deck') return 3;
-      if (B[i] < WD[q][i] + 1.8) return 0; // another part of the track is right there
+      if (B[i] < WD[q][i] + 1.8 && want[i] - WD[q][i] >= 1.8 && !opts.railsAtEdge) return 0; // another part of the track is right there (not a rail meant to be at the edge)
       if (bk[q][i] != null) return bk[q][i];
       if (extra[q][i]) return 2;
-      return (TYPE[k] || TYPE.grass)[2];
+      return spec(k)[2];
     });
     return { grav: blur(code, 1), B, bar };
   });
@@ -214,7 +256,7 @@ function measured(id, opts) {
       wd: WD.map(a => a.map(r3)), road: road.map(r3), rl: rl.map(r2), kerb, grav: sides.map(s => s.grav.map(r3)), B: sides.map(s => s.B.map(r3)), bar: sides.map(s => s.bar),
       field, heights, pit, corners, mapInside: opts.mapInside || [],
       grid: opts.grid, practice: { s: TL - 8.5, off: opts.practiceOff ?? 3.2 },
-      water: [], pitSigns: { lim: [rp.speed_limit_start_s, rp.speed_limit_end_s], box: opts.pitBoards || [(rp.entry_s - 30 + TL) % TL, (rp.entry_s - 100 + TL) % TL], off: [19.2, 15.5] },
+      water: sea ? [{ poly: sea.poly, quay: sea.quay, y: sea.y }] : [], ...(opts.ground ? { ground: opts.ground } : {}), ...(opts.walls ? { walls: opts.walls } : {}), pitSigns: { lim: [rp.speed_limit_start_s, rp.speed_limit_end_s], box: opts.pitBoards || [(rp.entry_s - 30 + TL) % TL, (rp.entry_s - 100 + TL) % TL], off: [19.2, 15.5] },
       ...(X ? { cross: { span: X.span, x: r3(X.x), z: r3(X.z), r: X.r, sL: r2(X.sL), sU: r2(X.sU), angle: r2(X.angle) } } : {}),
       scenery: scen, horizon: opts.horizon,
     },
@@ -298,6 +340,35 @@ function suzukaScenery(R) {
   return out;
 }
 
+// Monaco: research items mapped to the scenery kit (sizes [length, depth, height], offsets to the middle of the item)
+function monacoScenery(R) {
+  const out = [{ type: 'banner', s: 1.2, text: 'MONACO' }, { type: 'lights', s: 14 }, { type: 'tunnel', from: 1496, to: 1849, h: 6.4, slots: [1750, 1849] }];
+  const edge = (e, D) => Math.max(2, r2(e.offset_m - D / 2 - 5));
+  for (const e of R.scenery) {
+    const sd = e.side === 'right' ? 0 : e.side === 'left' ? 1 : e.side, [L, D, H] = e.size_m || [], id = e.id, at = { s: e.s, side: sd, off: e.offset_m, len: L, depth: D, h: H };
+    if (id === 'casino') out.push({ type: 'casino', ...at });
+    else if (id === 'casino_square') out.push({ type: 'square', ...at }, { type: 'sportscars', s: e.s, side: sd, off: e.offset_m, n: 4 });
+    else if (id === 'casino_gardens') out.push({ type: 'lawn', ...at });
+    else if (id === 'hotel_de_paris') out.push({ type: 'facade', ...at, look: 'grand' });
+    else if (id === 'cafe_de_paris') out.push({ type: 'facade', ...at, look: 'cafe' });
+    else if (id === 'fairmont_hotel') out.push({ type: 'facade', ...at, look: 'stepped' });
+    else if (id === 'old_mirabeau_block') out.push({ type: 'facade', ...at, look: 'tower' });
+    else if (id === 'sainte_devote_chapel') out.push({ type: 'chapel', ...at });
+    else if (id === 'yachts') out.push({ type: 'yachts', from: 2160, to: 2420, n: 12, side: sd, off: e.offset_m, len: D, width: L, h: H });
+    else if (id === 'yacht_club') out.push({ type: 'facade', ...at, look: 'ship' });
+    else if (id === 'swimming_pool') out.push({ type: 'pool', ...at, off: 22 }); // the research's 36 m reaches the pit lane behind it
+    else if (id === 'rascasse_bar') out.push({ type: 'facade', ...at, look: 'bar' });
+    else if (id === 'palace_rock') out.push({ type: 'rock', ...at });
+    else if (id === 'hillside_towers') for (const [k, s0] of [270, 330, 400, 470, 540, 620].entries()) out.push({ type: 'facade', s: s0, side: sd, off: e.offset_m + (k % 2) * 6, len: L, depth: D, h: 30 + (k * 7) % 31, look: 'tower' });
+    else if (id === 'start_straight_buildings') for (const s0 of [3080, 3150, 3220, 3290, 30]) out.push({ type: 'facade', s: s0, side: sd, off: e.offset_m, len: L, depth: D, h: H - 2 + (s0 % 5), look: 'plain' });
+    else if (id === 'palm_trees') out.push({ type: 'palms', from: 871, to: 1017, side: 'both', off: e.offset_m, every: 14 }, { type: 'palms', from: 3060, to: 3300, side: 1, off: 13, every: 18 }, { type: 'palms', from: 2560, to: 2700, side: 0, off: 20, every: 16 });
+    else if (/^grandstand_/.test(id)) out.push({ type: 'stand', s: e.s, side: sd, edge: edge(e, D), len: L, depth: D, h: H });
+  }
+  out.push({ type: 'pitbuilding', s: 3211, len: 220, depth: 8, h: 8 }); // the garages, 3101 to 5, backs to the straight
+  out.push({ type: 'cityfill', n: 420 }); // plain blocks wherever there is room, so the streets look like a town
+  return out;
+}
+
 const RECIPES = {
   'interlagos-v1': interlagosV1,
   monza: () => measured('monza', {
@@ -328,6 +399,24 @@ const RECIPES = {
     names: { 7: '', 16: 'Chicane', 17: 'Chicane' }, grid: { finish: 0, start: 296, slots: 22 }, mapInside: [],
     scenery: suzukaScenery,
     horizon: { hills: { n: 24, r: 2200, h: [60, 150] }, city: { n: 80, r: 1600, w: 600, h: 22 }, clouds: 14 },
+  }),
+  // Monaco: rails right at the edge, a few tyre and paved run-offs. The pit is the other way round: from the straight,
+  // a wall, the garages with their backs to the road, the box in front of their doors, then the lane (offsets from the
+  // research file). The lane leaves after Antony Noghes (the research's entry is in that tight right-hander, tighter
+  // than the lane's offset) and rejoins before Sainte Devote. 60 km/h. The harbour and the sea are carved from the ground.
+  monaco: () => measured('monaco', {
+    name: 'Mônaco', banner: 'MONACO', fieldCell: 2, heightCell: 4 /* steep streets, and a quay 11 m from the road: finer ground */, shift: 1650, boxS: 3200, pitEntry: 2995, pitLimits: [3080, 15], pitExit: 150,
+    pitExtra: { ramp: 60, off: 27, bay: 21.5, wall: 6.7, back: true, claim: true }, pitBoards: [2948, 2922],
+    edgeTypes: {
+      'guard rail': [-1, .2, 1], 'tunnel wall behind guard rail': [-1, .2, 1], 'guard rail on the pavement': [-1, 2.5, 1], 'pit exit road': [-1, .2, 1],
+      'tyre barrier': [-1, 3, 2], 'TecPro barrier': [-1, 2.5, 2], 'TecPro barrier with short escape area': [-1, 8, 2], 'small paved run-off with TecPro barrier': [-1, 5, 2],
+      'escape road': [-1, 12, 2], totals: null,
+    },
+    names: { 6: 'Grand Hotel Hairpin' }, // the hairpin's current name is a hotel chain's
+    grid: { finish: 0, start: 0, slots: 22 }, mapInside: [], ground: 'city', walls: 'slide', railsAtEdge: true,
+    sea: { from: 1500, to: 2880, off: [[1500, 26], [1880, 50], [2050, 11]], y: -.4, keep: 10.5, far: [[240, 360], [440, 415], [480, 650], [700, 2600], [2600, 2600], [2600, -1500], [1100, -1500], [850, -640]] }, // past Rascasse: round the rock (palace), then out to sea
+    scenery: monacoScenery,
+    horizon: { hills: { n: 22, r: 1900, h: [120, 260], arc: [Math.PI * .55, Math.PI * 1.45] }, city: { n: 140, r: 900, w: 700, h: 30 }, clouds: 12 },
   }),
 };
 

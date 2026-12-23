@@ -33,6 +33,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   const scene = new T.Scene(); scene.background = new T.Color('#8fcdf2'); scene.fog = new T.Fog('#b5def5', 350, 1900);
   const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55; pm.dispose();
   scene.add(new T.HemisphereLight('#dff2ff', '#5c8a3a', 1));
+  const SUN = [9, 17, 11];
   const sun = new T.DirectionalLight('#fff3dc', 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 60 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035;
   scene.add(sun, sun.target);
@@ -141,8 +142,9 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
     bars.step(dt, S, car.position.y, sp => sound.thud(sp), puffs.puff, DM); puffs.step(dt); phys.revs(S, r.gas, dt); sound.engine(S, r.gas, dt);
     const [n, p] = world.nearestStand(); sound.crowd(dt, n, p, cam);
     const bay = S.pit && (S.pit.ph === 'stop' || S.pit.ph === 'in' && PIT.box - S.pit.u < 75);
-    camera.update(dt, { car, qc, slope: r.slope, a, off: r.off, gy: (x, z) => trk.gyAt(x, z, S.s), bay, pitSign: PIT.sign, steering: K.left || K.right, snap });
-    const cy = car.position.y; sun.position.set(S.x + 9, cy + 17, S.z + 11); sun.target.position.set(S.x, cy, S.z); snap = false;
+    camera.update(dt, { car, qc, slope: r.slope, a, off: r.off, gy: (x, z) => trk.gyAt(x, z, S.s), bay, pitSign: PIT.sign * (PIT.back ? -1 : 1), ceil: trk.ceilAt && ((x, z) => trk.ceilAt(x, z, S.s)), steering: K.left || K.right, snap });
+    // the sun's direction (x east, y up, z south): south-east and about 50 degrees up, unless the track says otherwise
+    const cy = car.position.y, sd = trk.g.sun || SUN; sun.position.set(S.x + sd[0], cy + sd[1], S.z + sd[2]); sun.target.position.set(S.x, cy, S.z); snap = false;
     world.rules?.after?.();
     return { now, ...r };
   };

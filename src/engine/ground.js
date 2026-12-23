@@ -42,7 +42,7 @@ float rel(float s,float a){return mod(s-a+LAP*.5,LAP)-LAP*.5;}
 float sOf(vec4 t){return t.g<0.?-1.-t.g:t.g;}
 ` + s.fragmentShader.replace('#include <color_fragment>', `
  vec3 n1=texture2D(tN,vXZ*.035).rgb,n2=texture2D(tN,vXZ*.0021).rgb,n3=texture2D(tN,vXZ*.007).rgb;
- vec3 col=mix(C(84.,146.,48.),C(112.,170.,62.),n3.r*.55+n2.g*.45)*(.86+.28*n1.r);
+ vec3 col=${trk.g.ground === 'city' ? 'mix(C(170.,164.,153.),C(196.,189.,176.),n3.r*.55+n2.g*.45)*(.9+.18*n1.r)' : 'mix(C(84.,146.,48.),C(112.,170.,62.),n3.r*.55+n2.g*.45)*(.86+.28*n1.r)'};
  vec2 u=(vXZ-vec2(${f1(OX)},${f1(OZ)}))/${f1(C)}-.5;
  ${deck ? `{float d=vDS.x,s=vDS.y,lft=vDS.z;` : `if(u.x>1.&&u.y>1.&&u.x<${GW - 3}.&&u.y<${GH - 3}.){
   ivec2 i=ivec2(floor(u));vec2 f=fract(u);
@@ -66,7 +66,7 @@ float sOf(vec4 t){return t.g<0.?-1.-t.g:t.g;}
    if(abs(lft-${PIT.q}.)<.5&&q.y>2.){float l=abs(d-q.x)-q.y,bs=rel(s,${f1(boxS)});
     if(q.z>.5){vec3 ap=C(176.,180.,184.)*(.92+.14*n1.r);float bx=abs(mod(bs+4.,8.)-4.);ap=mix(ap,C(245.,245.,245.),band(bx,3.92,4.08,ps));
      float ex=abs(bs),ez=abs(d-${f1(PIT.bay)});if(ex<4.&&ez<1.6)ap=mix(ap,C(255.,205.,0.),max(band(ex,3.2,3.45,ps)*step(ez,1.45),band(ez,1.22,1.42,px)*step(ex,3.45)));
-     col=mix(col,ap,band(d,q.x+q.y-.1,${f1(PIT.bay + 3.9)},px));}
+     col=mix(col,ap,${PIT.back ? `band(d,${f1(PIT.bay - 3.9)},q.x-q.y+.1,px)` : `band(d,q.x+q.y-.1,${f1(PIT.bay + 3.9)},px)`});} /* the apron: beyond the lane, or (garages backing onto the track) between the garages and the lane */
     vec3 la=C(70.,73.,80.)*(.88+.2*n1.g);la=mix(la,C(245.,245.,245.),band(l,-.3,-.12,px)*min(1.,.4/px));
     for(int i=0;i<2;i++){float o=rel(s,i==0?${f1(limA)}:${f1(limB)});la=mix(la,C(245.,245.,245.),band(o,0.,.6,ps));la=mix(la,C(222.,24.,34.),band(o,.6,1.2,ps));}
     col=mix(col,la,clamp(-l/px+.5,0.,1.));}
@@ -94,6 +94,10 @@ float sOf(vec4 t){return t.g<0.?-1.-t.g:t.g;}
     const deck = new T.Mesh(deckGeometry(trk), dm); deck.receiveShadow = deck.castShadow = true; group.add(deck);
   }
   for (const w of g.water || []) {
+    if (w.poly) { // a harbour and the sea beyond it, out to the horizon
+      const sh = new T.Shape(w.poly.map(([x, z]) => new T.Vector2(x, -z))), o = new T.Mesh(new T.ShapeGeometry(sh), new T.MeshStandardMaterial({ color: '#1f6f9c', roughness: .1, metalness: .35 }));
+      o.rotation.x = -Math.PI / 2; o.position.y = w.y; o.receiveShadow = true; group.add(o); continue;
+    }
     const o = new T.Mesh(new T.CircleGeometry(1, 64), new T.MeshStandardMaterial({ color: '#2f8fc4', roughness: .12, metalness: .3 }));
     o.rotation.x = -Math.PI / 2; o.scale.set(w.a * 1.06, w.b * 1.06, 1); o.position.set(w.x, w.y - .1, w.z); o.receiveShadow = true; group.add(o);
   }

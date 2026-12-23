@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { clamp, lerp } from '../util.js';
 import { makeCrossover } from './crossover.js';
+import { makeCityKit } from './city.js';
 import { std, canvasTex } from './materials.js';
 import { mesh } from './vehicle.js';
 import { mergeStatic } from './batch.js';
@@ -14,6 +15,8 @@ export function inst(geo, mat, list, parent) {
   list.forEach((o, i) => { D.position.set(...o.p); D.scale.set(...o.s); D.rotation.set(o.rx || 0, o.r || 0, o.rz || 0); D.updateMatrix(); m.setMatrixAt(i, D.matrix); if (o.c) m.setColorAt(i, C.set(o.c)); });
   m.computeBoundingSphere(); parent.add(m); return m;
 }
+
+export const inPoly = (poly, x, z) => { let k = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) k = !k; } return k; };
 
 export function makeScenery(trk, M, rnd) {
   const { P, Tg, Nr, N, SS, TL, atS, ix, side, WD, gy, at, PIT, g, CAP } = trk;
@@ -84,14 +87,17 @@ export function makeScenery(trk, M, rnd) {
   // version 1's pit building block: 73 m, garage doors, glass band, roof cones
   // The player's own garage (behind the box) has its doors open and an inside, so the camera can go in and still see
   // the car: the building's faces only show from outside, the inside walls only from inside.
-  const boxS = (PIT.in + PIT.box) % TL, bi = atS(boxS), boxW = new T.Vector3(P[bi].x + Nr[bi].x * PIT.sign * (PIT.bay + 3.9), 0, P[bi].z + Nr[bi].z * PIT.sign * (PIT.bay + 3.9));
+  const door = PIT.back ? PIT.bay - 3.9 : PIT.bay + 3.9; // the garage doors' line (garages backing onto the track: between it and the box)
+  const boxS = (PIT.in + PIT.box) % TL, bi = atS(boxS), boxW = new T.Vector3(P[bi].x + Nr[bi].x * PIT.sign * door, 0, P[bi].z + Nr[bi].z * PIT.sign * door);
   // one-sided on purpose (the kit's materials are two-sided by default): from inside the garage the building's walls
   // and the dark doorways disappear, and the inside walls only show from inside
   const one = { side: T.FrontSide }, darkM = std('#1c1d21', { roughness: 1, ...one }), roomM = std('#d9dce1', { roughness: .9, ...one }), floorM = std('#8d9198', { roughness: .8, ...one });
   const blockM = std('#f4f4f2', { roughness: .35, ...one }), glassBandM = std('#5d8fb5', { roughness: .15, metalness: .5, ...one });
   let opened = false;
-  function pitBlock(s, q, off, len = 73) {
-    const grp = beside(s, q, off), body = mesh(new T.BoxGeometry(len, 12, 14), M.white, [0, 2, 7], grp, false);
+  // D deep, H tall; back: the block stands on the track side of `off` with its doors facing away from the track
+  function pitBlock(s, q, off, len = 73, { D = 14, H = 8, back = false } = {}) {
+    const grp = beside(s, q, off); if (back) grp.rotation.y += Math.PI;
+    const body = mesh(new T.BoxGeometry(len, H + 4, D), M.white, [0, H / 2 - 2, D / 2], grp, false);
     grp.updateMatrixWorld(true); const open = [];
     const n = Math.round(len / 8); for (let i = 0; i < n; i++) {
       const x = -len / 2 + 4 + i * 8, w = grp.localToWorld(new T.Vector3(x, 0, 0)).setY(0);
@@ -102,10 +108,10 @@ export function makeScenery(trk, M, rnd) {
     if (open.length) {
       opened = true; body.material = blockM; const a = Math.min(...open) - 3.6, b = Math.max(...open) + 3.6, W = b - a, c = (a + b) / 2, face = (g, m, p, ry, rx = 0) => { const o = mesh(g, m, p, grp, false); o.rotation.set(rx, ry, 0); };
       for (const x of open) { face(new T.PlaneGeometry(6.4, 3.6), darkM, [x, 2, -.05], Math.PI); mesh(new T.BoxGeometry(6.4, .45, .35), M.rim, [x, 4.05, -.12], grp, false); } // the dark way in, the door rolled up
-      face(new T.PlaneGeometry(W, 13.6), roomM, [c, 4, 13.8], Math.PI); // back wall
-      for (const [x, ry] of [[a + .2, Math.PI / 2], [b - .2, -Math.PI / 2]]) face(new T.PlaneGeometry(13.6, 5.6), roomM, [x, 2.6, 7], ry); // side walls
-      face(new T.PlaneGeometry(W, 13.6), roomM, [c, 5.3, 7], 0, Math.PI / 2); // ceiling
-      face(new T.PlaneGeometry(W, 13.6), floorM, [c, .03, 7], 0, -Math.PI / 2); // floor
+      face(new T.PlaneGeometry(W, H + 4), roomM, [c, H / 2 - 2, D - .2], Math.PI); // back wall
+      for (const [x, ry] of [[a + .2, Math.PI / 2], [b - .2, -Math.PI / 2]]) face(new T.PlaneGeometry(D - .4, 5.6), roomM, [x, 2.6, D / 2], ry); // side walls
+      face(new T.PlaneGeometry(W, D - .4), roomM, [c, 5.3, D / 2], 0, Math.PI / 2); // ceiling
+      face(new T.PlaneGeometry(W, D - .4), floorM, [c, .03, D / 2], 0, -Math.PI / 2); // floor
     }
     return grp;
   }
@@ -192,7 +198,7 @@ export function makeScenery(trk, M, rnd) {
   const okTree = (x, z, clear) => {
     const a = at(x, z); if (a.d < side[a.side].B[a.k] + clear) return false;
     for (const f of footprints) if (a.side === f.q && within(a.s, f.s0, f.s1) && a.d >= f.o0 - 3 && a.d <= f.o1 + 3) return false;
-    for (const w of g.water || []) if (Math.hypot((x - w.x) / w.a, (z - w.z) / w.b) < 1.25) return false;
+    for (const w of g.water || []) if (w.poly ? inPoly(w.poly, x, z) : Math.hypot((x - w.x) / w.a, (z - w.z) / w.b) < 1.25) return false;
     for (const [bx, bz, r] of blockers) if ((x - bx) ** 2 + (z - bz) ** 2 < r * r) return false;
     return true;
   };
@@ -219,11 +225,11 @@ export function makeScenery(trk, M, rnd) {
     }
   }
 
-  function horizon(h) {
+  function horizon(h) { // hills.arc: only that stretch of the circle has land (Monaco: the sea is on the other side)
     const xs = P.map(p => p.x), zs = P.map(p => p.z), mid = h.mid || [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
     const leaf = new T.IcosahedronGeometry(1, 1);
-    if (h.hills) inst(new T.SphereGeometry(1, 24, 12), std('#fff', { roughness: 1 }), [...Array(h.hills.n)].map((_, i) => { const a = i / h.hills.n * 6.283, r = h.hills.r + rnd() * 150; return { p: [mid[0] + Math.cos(a) * r, -10, mid[1] + Math.sin(a) * r], s: [260 + rnd() * 90, h.hills.h[0] + rnd() * (h.hills.h[1] - h.hills.h[0]), 200], r: -a, c: i & 1 ? '#5fa653' : '#72b55c' }; }), root);
-    if (h.city) inst(new T.BoxGeometry(1, 1, 1), std('#fff', { roughness: .8 }), [...Array(h.city.n)].map(() => { const a = rnd() * 6.283, r = h.city.r + rnd() * h.city.w, x = mid[0] + Math.cos(a) * r, z = mid[1] + Math.sin(a) * r, hh = (24 + rnd() * rnd() * h.city.h) * (.45 + .55 * Math.abs(Math.sin(a * 2.3))); return { p: [x, 8 + hh / 2, z], s: [14 + rnd() * 16, hh + 30, 14 + rnd() * 16], r: rnd() * 3, c: ['#e9e4da', '#d8dde3', '#c9d3de', '#f3efe6', '#d9c7b4', '#b9c6d2'][rnd() * 6 | 0] }; }), root);
+    if (h.hills) inst(new T.SphereGeometry(1, 24, 12), std('#fff', { roughness: 1 }), [...Array(h.hills.n)].map((_, i) => { const a = h.hills.arc ? lerp(...h.hills.arc, i / (h.hills.n - 1)) : i / h.hills.n * 6.283, r = h.hills.r + rnd() * 150; return { p: [mid[0] + Math.cos(a) * r, -10, mid[1] + Math.sin(a) * r], s: [260 + rnd() * 90, h.hills.h[0] + rnd() * (h.hills.h[1] - h.hills.h[0]), 200], r: -a, c: i & 1 ? '#5fa653' : '#72b55c' }; }), root);
+    if (h.city) inst(new T.BoxGeometry(1, 1, 1), std('#fff', { roughness: .8 }), [...Array(h.city.n)].map(() => { const a = h.hills?.arc ? lerp(...h.hills.arc, rnd()) : rnd() * 6.283, r = h.city.r + rnd() * h.city.w, x = mid[0] + Math.cos(a) * r, z = mid[1] + Math.sin(a) * r, hh = (24 + rnd() * rnd() * h.city.h) * (.45 + .55 * Math.abs(Math.sin(a * 2.3))); return { p: [x, 8 + hh / 2, z], s: [14 + rnd() * 16, hh + 30, 14 + rnd() * 16], r: rnd() * 3, c: ['#e9e4da', '#d8dde3', '#c9d3de', '#f3efe6', '#d9c7b4', '#b9c6d2'][rnd() * 6 | 0] }; }), root);
     if (h.clouds) inst(leaf, new T.MeshBasicMaterial({ color: '#fff', fog: false }), [...Array(h.clouds)].flatMap((_, i) => { const a = i / h.clouds * 6.283 + .2, r = (h.hills?.r || 1450) * .9, x = mid[0] + Math.cos(a) * r, z = mid[1] + Math.sin(a) * r, y = 380 + rnd() * 200; return [0, 1, 2, 3].map(k => ({ p: [x + (k - 1.5) * 62 * Math.sin(a), y + (k % 2) * 15, z - (k - 1.5) * 62 * Math.cos(a)], s: [52, 24 + (k % 3) * 8, 52] })); }), root);
   }
 
@@ -338,6 +344,8 @@ export function makeScenery(trk, M, rnd) {
 
   // build in this order: things with footprints first, then trees around them
   const list = g.scenery || [];
+  const CITY = ['facade', 'casino', 'square', 'sportscars', 'lawn', 'palms', 'chapel', 'yachts', 'pool', 'rock', 'tunnel', 'cityfill'];
+  const city = list.some(o => CITY.includes(o.type)) ? makeCityKit({ trk, rnd, root, beside, clearOff, fits, foot, blockers, at, gy, trees, inPoly, inst, crowdM, okTree }) : null;
   for (const o of list) {
     if (o.type === 'stand') stand(o);
     else if (o.type === 'pitblock' && o.edge == null) pitBlock(o.s, o.side, o.off);
@@ -345,7 +353,7 @@ export function makeScenery(trk, M, rnd) {
     else if (o.type === 'block') block(o);
     else if (o.type === 'screen') screen(o);
     else if (o.type === 'stream') stream(o);
-    else if (o.type === 'pitbuilding') { const len = o.len || 300; for (const p of pieces(o.s, len, 75)) { pitBlock(p.s, PIT.q, PIT.bay + 3.9, p.l - .5); foot(p.s, p.l, PIT.q, PIT.bay + 2, PIT.bay + 40); } }
+    else if (o.type === 'pitbuilding') { const len = o.len || 300; for (const p of pieces(o.s, len, 75)) { pitBlock(p.s, PIT.q, door, p.l - .5, PIT.back ? { D: o.depth, H: o.h, back: true } : {}); foot(p.s, p.l, PIT.q, PIT.back ? PIT.wall : PIT.bay + 2, PIT.back ? PIT.off + PIT.half + 3 : PIT.bay + 40); } }
     else if (o.type === 'banner') banner(o);
     else if (o.type === 'lights') lights(o);
     else if (o.type === 'footbridge') footbridge(o);
@@ -353,7 +361,9 @@ export function makeScenery(trk, M, rnd) {
     else if (o.type === 'banking') banking(o);
     else if (o.type === 'wheel') wheel(o);
     else if (o.type === 'park') park(o);
+    else if (city && CITY.includes(o.type)) city[o.type](o);
   }
+  if (city) { city.quay(); city.finish(); }
   for (const o of list) { if (o.type === 'woods') woods(o); else if (o.type === 'scatterTrees') scatter(o); }
   if (g.horizon) horizon(g.horizon);
   if (g.cross) root.add(makeCrossover(trk));

@@ -50,7 +50,7 @@ export function makePit(trk, M, veh, beside, drive = { wheelbase: LB, steerMax: 
   }
   // crew and spare tyres at the box
   // the garage side of the box, in its local frame (+z is the car's right): -1 for a pit on the left, +1 on the right
-  const gz = PIT.q ? -1 : 1;
+  const gz = (PIT.q ? -1 : 1) * (PIT.back ? -1 : 1); // garages backing onto the track (Monaco): their doors face the box from the track side
   const pitG = new T.Group(), crew = [], tyresNew = [], tyresOld = [], matNew = std(COMP[1][1]), matOld = std(COMP[0][1]);
   const boxS = (PIT.in + PIT.box) % TL;
   {

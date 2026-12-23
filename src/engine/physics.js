@@ -5,6 +5,7 @@ import { clamp, lerp, wrap } from '../util.js';
 export function makePhysics(trk, veh, dims) {
   const { P, Nr, N, SS, ix, curv, at, side, WD, kerb, PIT, pu, laneD, inPit, walled, headOf, latP, CAP } = trk, ps = PIT.sign;
   const LB = veh.wheelbase, [g0, g1] = veh.grip, SM = veh.steerMax, E = veh.engine, [b0, b1] = veh.brake, AP = veh.autopilot;
+  const SLIDE = trk.g?.walls === 'slide';
   const grip = v => g0 + g1 * v * v;
   const [G0, G1] = PIT.grab || [15, 105];
   // how far the car's centre may go: its side touches the rail or the pit wall (version 1: 0.4 and 1.25 for the F1)
@@ -60,7 +61,11 @@ export function makePhysics(trk, veh, dims) {
       if (!S.pit && b.has[a.k] && over > 0 && a.d < CAP - 1) {
         const nx = Nr[a.k].x * b.nsign, nz = Nr[a.k].z * b.nsign, inc = (Math.cos(S.h) * nx - Math.sin(S.h) * nz) * Math.sign(S.v);
         const m = Math.min(over, (Math.abs(S.v) + 12) * dt); S.x -= nx * m; S.z -= nz * m;
-        if (inc > 0) { if (Math.abs(S.v) > 6) hooks.thud(Math.abs(S.v)); if (inc > .55) S.v *= -.22; else { S.v *= 1 - Math.min(.9, inc * 4 * dt + inc * .25); const tan = headOf(a.k) + (Math.cos(S.h - headOf(a.k)) < 0 ? Math.PI : 0); S.h += wrap(tan - S.h) * Math.min(1, 6 * dt); } }
+        // version 1: a steep hit bounces the car back, a glancing one scrapes it to a crawl. Monaco ("slide"): rails all
+        // round, so a hit slows the car and turns it along the rail instead, and it carries on
+        if (inc > 0) { if (Math.abs(S.v) > 6 && (!SLIDE || inc > .15 && S.t - (S.thudT || -9) > .25)) { hooks.thud(Math.abs(S.v)); S.thudT = S.t; } const tan = headOf(a.k) + (Math.cos(S.h - headOf(a.k)) < 0 ? Math.PI : 0);
+          if (SLIDE) { S.v *= 1 - Math.min(.9, inc * 6 * dt); S.h += wrap(tan - S.h) * Math.min(1, 10 * dt); }
+          else if (inc > .55) S.v *= -.22; else { S.v *= 1 - Math.min(.9, inc * 4 * dt + inc * .25); S.h += wrap(tan - S.h) * Math.min(1, 6 * dt); } }
       }
     }
     return { gas, brk, acc, off, onGravel, slope };

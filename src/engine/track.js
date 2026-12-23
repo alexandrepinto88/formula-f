@@ -61,6 +61,28 @@ export function heightGrid(h) {
   return { xs, zs, all, HF, gy, X0, Z0, CELL, CX, CZ };
 }
 
+// A pit lane closer to another part of the track than to its own (Monaco: the start straight and the harbour road are
+// 47 m apart, the lane runs between them): the cells round the lane are given to the pit stretch, unless they are on or
+// next to that other road (under 9 m from it). Then the ground paints the lane, and cars and trees there know where
+// they are. The bake does the same, so barriers agree.
+export function claimLane(c, fo, pl) {
+  const { P, N, SS, TL, ix } = c, { F, OX, OZ, GW, GH, C, SHIFT } = fo, { PIT, pu, laneD, inPit } = pl;
+  const best = new Map();
+  for (let i = 0; i < N; i++) {
+    if (!inPit(i)) continue; const R = laneD(pu(i * SS)) + PIT.half + 6; if (R < 14) continue; // past the paving beside the lane
+    const a = P[i], b = P[ix(i + 1)], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz;
+    const x0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - R - OX) / C)), x1 = Math.min(GW - 1, Math.ceil((Math.max(a.x, b.x) + R - OX) / C));
+    const z0 = Math.max(0, Math.floor((Math.min(a.z, b.z) - R - OZ) / C)), z1 = Math.min(GH - 1, Math.ceil((Math.max(a.z, b.z) + R - OZ) / C));
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+      const px = (x + .5) * C + OX - a.x, pz = (z + .5) * C + OZ - a.z, t = clamp((px * dx + pz * dz) / l2, 0, 1), d = Math.hypot(px - t * dx, pz - t * dz);
+      if (d > R || (dx * pz - dz * px > 0 ? 0 : 1) !== PIT.q) continue;
+      const o = (z * GW + x) * 2, cur = best.get(o); if (!cur || d < cur[0]) best.set(o, [d, ((i + t) * SS - SHIFT + TL) % TL]);
+    }
+  }
+  // only cells another part of the lap owns (more than 100 m away along it), not ones this stretch already has
+  for (const [o, [d, s]] of best) { const g = F[o + 1], so = g < 0 ? -1 - g : g, far = Math.abs(((so - s) % TL + TL * 1.5) % TL - TL / 2) > 100; if (F[o] >= 9 && F[o] < d - 1e-6 && far) { F[o] = d; F[o + 1] = PIT.q ? -1 - s : s; } }
+}
+
 // Pit lane. u is the distance along the lap from the pit entry; lane offsets are metres from the centre line towards the pit side.
 export function pitLane(c, pit) {
   const { TL, SS } = c, PIT = { ...pit, lim: pit.limKmh / 3.6 }, ss = sstep;
@@ -79,6 +101,7 @@ export function pitLane(c, pit) {
 export function buildTrack(g) {
   const c = centreLine(g.xz, g.length);
   const { N, SS } = c, field = buildField(c, g.field), hg = heightGrid(g.heights), pl = pitLane(c, g.pit);
+  if (g.pit.claim) claimLane(c, field, pl);
   const WD = g.wd, kerb = g.kerb;
   const side = [0, 1].map(q => {
     const B = g.B[q], grav = g.grav[q], bar = g.bar[q]; // bar: 0 none, 1 rail, 2 rail and tyres, 3 wall
@@ -88,7 +111,9 @@ export function buildTrack(g) {
   const latP = a => (a.side === pl.PIT.q ? a.d : -a.d);
   const CORNERS = g.corners; // [name or null, from, to, dir (+1 left), number]
   const cx = crossover(c, g, field.at, hg.gy);
-  return { ...c, ...field, ...pl, ...cx, gy: hg.gy, hg, WD, kerb, side, latP, CORNERS, g, id: g.id, name: g.name, field };
+  // tunnels (Monaco): the camera stays under the ceiling while the car is inside
+  const tun = (g.scenery || []).filter(o => o.type === 'tunnel'), ceilAt = tun.length ? (x, z, s) => { for (const t of tun) if (s > t.from - 8 && s < t.to + 4) return hg.gy(x, z) + (t.h || 6.4) - .45; return Infinity; } : null;
+  return { ...c, ...field, ...pl, ...cx, ceilAt, gy: hg.gy, hg, WD, kerb, side, latP, CORNERS, g, id: g.id, name: g.name, field };
 }
 
 // Crossover (Suzuka's figure of eight): one road passes over the other on a bridge. The ground, its painted road and the
