@@ -21,16 +21,18 @@ export async function startGame({ track, settings, store, onExit, test = false, 
   world.rules = { update: rules.update, after: rules.ghostStep, reset: rules.reset };
   let exiting = false;
   let paused = false;
-  const hud = makeHud(world, rules, store, { calm, onExit: () => { if (!exiting) { exiting = true; onExit(); } }, pause: v => { paused = v; v ? world.sound.suspend() : world.sound.resume(); } });
+  // leaving the pause box is a tap or a key: a good moment to rebuild sound a phone left silent in the background
+  const hud = makeHud(world, rules, store, { calm, onExit: () => { if (!exiting) { exiting = true; onExit(); } }, pause: v => { paused = v; if (v) world.sound.suspend(); else if (stale) { stale = false; world.sound.revive(); } else world.sound.resume(); } });
   const step = dt => { const r = world.step(dt); hud.update(dt, r.now); return r; };
   world.reset(); world.veh.state.waveT = 3.2;
   step(0); world.buildGhost(); step(0); world.draw();
   const sizeUp = () => world.size(); addEventListener('resize', sizeUp);
   // frames slower than about 22 per second for a few seconds lower the quality step by step
   const loop = makeLoop(dt => { step(paused ? 0 : dt); world.draw(); if (dt && !paused) world.quality(dt * 1000); });
-  // back from the background: resume, and on the first touch or key rebuild the sound (phones can leave it silent)
+  // back from the background: the pause box opens; leaving it (or else the first touch or key) rebuilds the sound,
+  // which phones can leave silent
   let stale = false; const revive = () => { if (!stale || paused) return; stale = false; world.sound.revive(); };
-  loop.onPause = () => world.sound.suspend(); loop.onResume = () => { stale = true; if (!paused) world.sound.resume(); };
+  loop.onPause = () => world.sound.suspend(); loop.onResume = () => { stale = true; hud.hold(); }; // back from another app: paused, waiting for the player
   for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, revive, true);
   if (!test) loop.start();
   const game = {

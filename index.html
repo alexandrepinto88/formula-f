@@ -203,7 +203,7 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
 <header><h1 id="g-name">Monza</h1>
 <nav>
  <button id="menu" aria-label="Abrir o menu">Menu</button>
- <button id="out" title="Sair da pista" aria-keyshortcuts="Escape">Sair<kbd>Esc</kbd></button>
+ <button id="out" title="Pausa" aria-keyshortcuts="P Escape">Pausa<kbd>P</kbd></button>
  <button id="cam" aria-pressed="false" title="Visão do piloto" aria-keyshortcuts="C">Piloto<kbd>C</kbd></button>
  <button id="auto" aria-pressed="false" title="Anda sozinho" aria-keyshortcuts="F">Automático<kbd>F</kbd></button>
  <button id="wave" title="Dar tchau" aria-keyshortcuts="E">Tchau<kbd>E</kbd></button>
@@ -225,8 +225,8 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
 <div id="hud"><canvas id="rpm" role="img" aria-label="Conta-giros e marcha"></canvas><b><span id="kmh">0</span><small>km/h</small></b><div id="times"><p>Volta<i id="t1">–</i></p><p><span id="t2n">Última</span><i id="t2">–</i></p><p>Melhor<i id="t3">–</i></p><p id="t4c" hidden>Holograma<i id="t4">–</i></p></div></div>
 <div id="tip">Setas dirigem, letras dos botões são atalhos. Arraste pra girar o carro.</div>
 <div id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askT" hidden><div class="box">
- <p id="askT">Tem certeza que deseja sair?</p>
- <div class="row"><button id="askNo">Não, continuar</button><button id="askYes">Sim, sair</button></div>
+ <p id="askT">Pausado</p>
+ <div class="row"><button id="askNo">Continuar</button><button id="askYes">Sair da pista</button></div>
 </div></div>
 <div class="pad" id="R"><button data-k="down">Freio e ré</button><button data-k="up" id="go">Acelera</button></div>
 </section>

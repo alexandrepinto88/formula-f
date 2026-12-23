@@ -3,7 +3,7 @@
 import { clamp, fmt, fmt2, $ } from '../util.js';
 import { makeMap } from './map.js';
 
-// pause(on): freezes the game while the "leave?" check is open
+// pause(on): freezes the game while the pause box is open
 export function makeHud(world, rules, store, { calm, onExit, pause = () => { } }) {
   const { S, K, trk, veh, sound, PAINTS, COMP, STOP } = world, { PIT } = trk, on = [];
   const listen = (el, ev, f, o) => { el.addEventListener(ev, f, o); on.push(() => el.removeEventListener(ev, f, o)); };
@@ -34,9 +34,9 @@ export function makeHud(world, rules, store, { calm, onExit, pause = () => { } }
 
   // pedals and steering
   const press = (k, v) => { K[k] = v; document.querySelector(`[data-k=${k}]`).classList.toggle('on', !!v); if (v) { if (S.auto) setAuto(false); $('tip').style.opacity = 0; } };
-  const CUTS = { n: 'names', v: 'cor', b: 'box', q: 'eng', t: 'fan', h: 'holo', e: 'wave', r: 'trk', f: 'auto', c: 'cam', g: 'rst', escape: 'out' };
+  const CUTS = { n: 'names', v: 'cor', b: 'box', q: 'eng', t: 'fan', h: 'holo', e: 'wave', r: 'trk', f: 'auto', c: 'cam', g: 'rst', p: 'out', escape: 'out' };
   const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down', ' ': 'down' };
-  listen(window, 'keydown', e => { if (!$('ask').hidden) { if (e.key === 'Escape') { e.preventDefault(); stay(); } return; } const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
+  listen(window, 'keydown', e => { if (!$('ask').hidden) { if (e.key === 'Escape' || e.key.toLowerCase() === 'p') { e.preventDefault(); stay(); } return; } const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
   listen(window, 'keyup', e => { const k = keys[e.key]; if (k && K[k]) press(k, 0); });
   listen(window, 'blur', () => Object.keys(K).forEach(k => press(k, 0)));
   document.querySelectorAll('#game [data-k]').forEach(b => {
@@ -52,9 +52,12 @@ export function makeHud(world, rules, store, { calm, onExit, pause = () => { } }
   click('cam', () => { S.onboard = !S.onboard; $('cam').setAttribute('aria-pressed', S.onboard); });
   for (const k of ['eng', 'fan']) click(k, () => { const v = sound.toggle(k); $(k).setAttribute('aria-pressed', !!v); });
   click('box', () => { if (S.pit) return; $('tip').style.opacity = 0; world.box(); });
-  // Sair (or Esc) first asks; "Não" has the focus, so Enter, Space or another Esc keep playing
+  // Pausa (P or Esc) freezes the game, lap time included; "Continuar" has the focus, so Enter, Space, P, Esc or a tap
+  // outside the box keep playing, and leaving takes a deliberate "Sair da pista". It also opens by itself when the
+  // player comes back from another app, so the car does not drive on before they are ready.
   const stay = () => { $('ask').hidden = true; pause(false); $('c').focus({ preventScroll: true }); };
-  listen($('out'), 'click', () => { if (!$('ask').hidden) return; Object.keys(K).forEach(k => press(k, 0)); pause(true); $('ask').hidden = false; $('askNo').focus({ preventScroll: true }); });
+  const hold = () => { if (!$('ask').hidden) return; Object.keys(K).forEach(k => press(k, 0)); pause(true); $('ask').hidden = false; $('askNo').focus({ preventScroll: true }); };
+  listen($('out'), 'click', hold);
   listen($('askNo'), 'click', stay);
   listen($('askYes'), 'click', () => { $('ask').hidden = true; onExit(); });
   on.push(() => { $('ask').hidden = true; }); // never left open for the next game
@@ -93,23 +96,27 @@ export function makeHud(world, rules, store, { calm, onExit, pause = () => { } }
   }
   function hush(dt) { uiT += dt; const q = isSmall() && uiT > 3 && (Math.abs(S.v) > 3 || !!S.pit); if (q !== quiet) { quiet = q; document.body.classList.toggle('quiet', q); seat(); } }
   const wake = () => { uiT = 0; hush(0); };
-  let mT = 0;
+  let mT = 0, kT = 0, gT = 0, gapShown = null, lapPrev = 0; const gaps = [];
   function setNames() { $('names').setAttribute('aria-pressed', namesOn); $('names').firstChild.textContent = namesOn ? 'Esconder curvas' : 'Ver curvas'; $('turns').hidden = !namesOn; document.querySelector('#game aside').classList.toggle('open', namesOn); store.set('names', namesOn); seat(); mT = 0; }
   listen(document.querySelector('#game header'), 'pointerdown', () => { if (!quiet) uiT = 0; }, true); click('menu', wake);
   const toggleNames = () => { if (quiet) return wake(); uiT = 0; namesOn = !namesOn; setNames(); };
   click('names', toggleNames); click('map', toggleNames); setNames(); listen(window, 'resize', seat); document.fonts?.ready.then(seat);
 
   function update(dt, now) {
-    $('kmh').textContent = Math.round(Math.abs(S.v) * 3.6); dial(); pitPanel();
+    if ((kT -= dt) <= 0 || !dt) { kT = .1; $('kmh').textContent = Math.round(Math.abs(S.v) * 3.6); } dial(); pitPanel(); // speed: ten times a second, calm to read
     if ((mT -= dt) <= 0 || !dt) { mT = .05; const gm = world.ghostMesh(); map.draw(S, now.k, namesOn, quiet, gm && gm.holo.visible ? { x: gm.holo.position.x, z: gm.holo.position.z, colour: gm.colour() } : null); }
     hush(dt);
-    const e = $('t4'), d = rules.delta; $('t4c').hidden = !rules.ghost || !rules.holoOn;
+    // gap to the hologram: the average of the last 3 s, written once a second, so the hundredths do not race
+    const e = $('t4'), d0 = rules.delta; $('t4c').hidden = !rules.ghost || !rules.holoOn;
+    if (d0 === null || S.lapT < lapPrev) { gaps.length = 0; gapShown = null; } lapPrev = S.lapT;
+    if (d0 !== null && dt) { gaps.push([S.t, d0]); while (S.t - gaps[0][0] > 3) gaps.shift(); if ((gT -= dt) <= 0 || gapShown === null) { gT = 1; gapShown = gaps.reduce((a, g) => a + g[1], 0) / gaps.length; } }
+    const d = d0 === null ? null : gapShown ?? d0;
     if (d === null) { e.textContent = '–'; e.style.color = ''; } else { e.textContent = (d < 0 ? '−' : '+') + Math.abs(d).toFixed(2).replace('.', ','); e.style.color = d < 0 ? '#5df08a' : '#ff8088'; }
     $('t1').textContent = S.lapOn ? fmt(S.lapT) : '–'; $('t2').textContent = S.last ? fmt2(S.last) : '–'; $('t2n').textContent = S.lastBot ? 'Última (auto)' : 'Última'; $('t3').textContent = S.best ? fmt2(S.best) : '–';
     $('auto').setAttribute('aria-pressed', S.auto);
   }
   return {
-    update, say, quiet: () => quiet,
+    update, say, quiet: () => quiet, hold,
     dispose() { on.forEach(f => f()); clearTimeout(say.t); document.body.classList.remove('quiet'); Object.keys(K).forEach(k => { K[k] = 0; document.querySelector(`[data-k=${k}]`)?.classList.remove('on'); }); for (const id of ['eng', 'fan', 'cam', 'auto', 'box']) $(id).setAttribute('aria-pressed', false); $('pit').hidden = true; },
   };
 }

@@ -48,7 +48,12 @@ He finds it fun. He notes the truck is very big (it fills much of Monza's width)
 - More old cars, mostly where a truck that goes straight on at a corner ends up: for each corner where the autopilot brakes by 25 km/h or more, up to 6 cars in the run-off on the outside, the spots closest to the straight-on line first (at least 4.5 m off the road, 3 m short of the barrier, beside that part of the lap only), plus up to 10 in front of tyre walls; at most 52, at least 4.6 m apart. Monza now has 46 (6 at the Variante del Rettifilo), Interlagos 52.
 - The truck now rides over the cars and hops: each tyre climbs onto a car (a 0.8 m ramp up to 0.85 m, 0.5 m once flattened), which tilts and lifts the truck, and each crush throws it up 2.6 to 5 m/s (about 0.25 to 0.9 m high, gravity 14 m/s²); on landing the body squashes down and a thump plays. Crushing now starts when a tyre (or the truck's middle) reaches the car's outline. Visual only; the hologram does not hop.
 
-### Stage 3, track 3: Suzuka
+### Small changes asked after Suzuka (live before Monaco)
+- Pause: the top-bar "Sair" is now "Pausa" (key P, or Esc). The box "Pausado" freezes the game, lap time and sound included, with "Continuar" focused (Enter, Space, P, Esc or a tap outside keep playing) and "Sair da pista". It also opens by itself when the player comes back from another app, so the car does not drive on before they are ready; leaving it rebuilds the sound if the phone left it silent. Owner's choice (instead of a separate pause button).
+- The gap to the hologram shows the average of the last 3 s, written once a second (it raced in hundredths every frame). The speed number is written ten times a second (it changed every frame, tiring to read; the owner mentioned sensitivity to fast flicker). The dial, lap times and revs are unchanged.
+- Holes in the walls: where a guard rail turns into a wall, or back, the barrier mesh left a 5 m gap (the car could not go through it, it hit an invisible wall). Both now run on over that stretch. The owner saw it at the ends of Suzuka's bridge; Monza had 6 such places and Spa 4.
+
+### Stage 3, track 3: Suzuka (approved by the owner: two laps with the F1, the crossover works, nothing odd seen; he will still try to throw the car off the embankment)
 - Baked with `node --import ./tools/three-loader.mjs tools/bake_tracks.mjs suzuka` (recipe `suzuka` and `suzukaScenery`). Open on the home screen, both vehicles.
 - The figure of eight. The back straight (upper road, 4,908 m) crosses over the road after Degner 2 (lower road, 2,531 m) at 60°, 6.3 m higher (the lower road's telemetry had a 1 m bump at the crossing, replaced by a straight line; that gives the SPEC's 5.3 m of clearance under a 1 m deck). How it works:
   - Ground: one surface, so near the crossing it drops to the lower road in a band about 20 m either side of it and keeps the upper road's height elsewhere (each road's ground leaves the other road's nearby points out). Outside 125 m from the crossing it is the usual ground.
@@ -88,7 +93,7 @@ He likes the hop and the extra cars. He notes that the truck loses so little spe
 - The truck's shrill beep that rose with the throttle was the synthesised turbo whistle: removed. The engine is the rumble alone.
 - The truck knocks over what it drives into: the braking boards (300 to 50) and the pit signs (80, end of 80, BOX). They fall over the way the truck is going, bounce once and lie flat until the game ends (`reset()` / `resetSigns()` are there for the end of a race). The boards are now two instanced meshes (same two draw calls as before). At Monza the 80 signs stand beyond the pit lane, out of the truck's reach; the boards and the BOX signs on the track side are where it can get to them. Owner chose "both kinds".
 - The pit signs now have a plain grey back; a two-sided face showed "08" from behind (seen when the idle camera turns round the car).
-- Leaving asks first ("Tem certeza que deseja sair?", "Não, continuar" focused): Esc, Enter, Space or a tap outside the box keep playing; only a deliberate click on "Sim, sair" leaves. The game is paused, sound included, while the question is open. The browser's back button still leaves at once.
+- Leaving asks first ("Tem certeza que deseja sair?", "Não, continuar" focused): Esc, Enter, Space or a tap outside the box keep playing; only a deliberate click on "Sim, sair" leaves. The game is paused, sound included, while the question is open. The browser's back button still leaves at once. (Later replaced by the pause box, see "Small changes asked after Suzuka".)
 
 ## Decisions
 - Fifth track: Suzuka.
@@ -115,7 +120,6 @@ He likes the hop and the extra cars. He notes that the truck loses so little spe
 - Suzuka: the grass banks for fans are the kit's green tiers, which look like green walls from the side. The amusement park is sparse (low pavilions, one coaster); the hotel and the city are background only.
 - Suzuka: the deck's end is where the ground is back within 5 cm of the road: a step of up to 5 cm can exist there at the edges (none felt in the checks). For the first 13 m of the deck the ground under it is 1 to 5 cm lower (never higher); the deck is drawn as if slightly closer, so it should not shimmer, but far away it could.
 - The crossover lookups do not wrap past the timing line: the bake refuses a deck within 50 m of it (fine for Suzuka, 4,865 to 4,945).
-- Where a guard rail turns into a wall (or back) the barrier mesh leaves a 5 m gap; collisions still work there (all tracks, as before).
 - In the pit lane, near the box, draw calls reach about 280 on a phone: the crew is many small animated parts (drawn only within 170 m of the box). Merge them if the owner sees stutter there.
 - GitHub Pages also serves `legacy/v1-interlagos/index.html`, a playable copy of version 1 that writes `f1.*` keys like version 1 itself. Nothing links to it.
 - The distance field is built at load. Spa covers about four times Monza's area: at 2 m it is about 6 MB, but check load time and memory there (stage 3).
@@ -134,8 +138,8 @@ Monaco, the last track of stage 3, published for the owner to approve. Both vehi
 - Home screen: order the track cards by lap time, shortest first (owner's wording: Interlagos first, Spa last for now; Monaco may come before Interlagos; Monza before Suzuka). Use the F1 autopilot laps: Interlagos 1:26.97, Monza 1:36.17, Suzuka 1:51.0, Spa 2:06.77, Monaco to be measured.
 - Home screen (or setup screen): show the player's own best lap on each track card, next to the trophy line, for the vehicle that is picked (F1 or Monster Truck), only where a lap has been recorded.
 - Monster Truck: a higher top speed, about 180 to 190 km/h instead of 160 (one more gear; Monza's long straights are dull at 160), and reverse up to 50 km/h, so he can back up behind the line and start a flying lap quickly. Not realistic, he knows; he wants it. (Asked whether the F1's reverse should change too; the F1's forward handling stays as version 1.)
-- Pause (owner's request): a clear way to stop mid-lap without losing the lap. Today Esc or "Sair" already pauses (the leave question freezes the game and its sound, lap time included), and going to another app freezes it too, but on coming back the car moves on at once. Proposed: one pause box, "Pausado", with "Continuar" (focused) and "Sair da pista", opened by the top-bar button, Esc or P, and opened by itself on coming back from another app. Waiting for the owner: turn "Sair" into "Pausa" (recommended: the bar is already full on phones), or add a separate pause button.
 - Wrong way: today only the map box says "Contramão!", which is easy to miss. The owner wants a big warning at the top middle of the screen, a red and white box that blinks "Contramão" (like in kart racing games).
+- Very nice to have, at the very end (after the last stage is fine): at Suzuka the Monster Truck's driver sits on the right, as in Japan's cars (the F1 is unchanged; the other four countries drive with the wheel on the left).
 
 ## Open questions
 - Monaco with 22 Monster Trucks: does it jam?
