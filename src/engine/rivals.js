@@ -69,7 +69,7 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
         }
         if (lo > hi) { const m = (lo + hi) / 2; lo = hi = m; } // squeezed between two: the middle
         // nose to tail at a standstill for long (a stopped player in a narrow street): go through rather than jam for ever
-        c.wait = c.v < 1.5 && b ? c.wait + dt : 0; if (c.wait > 5) { c.ghost = 4; c.wait = 0; }
+        c.wait = c.v < 1.5 && clock > 8 ? c.wait + dt : 0; if (c.wait > 5) { c.ghost = 4; c.wait = 0; }
       }
       want = clamp(clamp(want, lo, hi), Lf, R);
       const mr = Math.min(4.5, .1 * c.v), lineMove = (mix(pace.line, c.s + 2) - base) / 2 * c.v;

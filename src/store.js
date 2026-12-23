@@ -12,22 +12,30 @@ const raw = {
 };
 
 const fresh = () => ({ v: VERSION, settings: {}, best: {}, trophies: {} });
-let data = fresh();
-try {
-  const d = JSON.parse(raw.get(SAVE) || 'null');
-  const obj = x => x && typeof x === 'object' && !Array.isArray(x);
-  if (obj(d) && d.v === VERSION) for (const k of ['settings', 'best', 'trophies']) if (obj(d[k])) data[k] = d[k];
-} catch { /* broken save: start fresh, keep the broken copy untouched */ }
-
-const save = () => raw.set(SAVE, JSON.stringify(data));
+const RANK = ['bronze', 'prata', 'ouro'];
+let data = fresh(), kept = true; // kept: the last write reached the browser's storage
+// what is saved now, or null (nothing, broken, or storage blocked); odd values are left out, so they cannot break a screen
+function read() {
+  try {
+    const d = JSON.parse(raw.get(SAVE) || 'null'), obj = x => x && typeof x === 'object' && !Array.isArray(x); if (!obj(d) || d.v !== VERSION) return null;
+    const o = fresh(), pick = (k, ok) => { if (obj(d[k])) for (const [n, v] of Object.entries(d[k])) if (ok(v)) o[k][n] = v; };
+    pick('settings', () => true); pick('best', v => +v > 10 && +v < 36000); pick('trophies', v => RANK.includes(v)); return o;
+  } catch { return null; }
+}
+data = read() || data;
+// another tab may have saved since: start every change from what is stored now, not from this tab's old copy
+// (unless this tab's last write failed: then its own copy is the newer one)
+const sync = () => { if (kept) data = read() || data; };
+const change = f => { sync(); const r = f(); kept = raw.set(SAVE, JSON.stringify(data)); return r; };
 
 export const store = {
   setting(k, d) { return k in data.settings ? data.settings[k] : d; },
-  set(k, v) { data.settings[k] = v; save(); },
+  sync,
+  set(k, v) { change(() => { data.settings[k] = v; }); },
   best(key) { return +data.best[key] || 0; },
-  setBest(key, t) { data.best[key] = +t.toFixed(3); save(); },
+  setBest(key, t) { change(() => { const b = +data.best[key] || 0; if (!b || t < b) data.best[key] = +t.toFixed(3); }); },
   // a better trophy replaces a worse one, never the reverse; returns true when this one is new or better
-  setTrophy(key, medal) { const R = ['bronze', 'prata', 'ouro']; if (R.indexOf(medal) <= R.indexOf(data.trophies[key])) return false; data.trophies[key] = medal; save(); return true; },
+  setTrophy(key, medal) { return change(() => { if (RANK.indexOf(medal) <= RANK.indexOf(data.trophies[key])) return false; data.trophies[key] = medal; return true; }); },
   ghost(key) { try { return JSON.parse(raw.get('ff2.ghost.' + key) || 'null'); } catch { return null; } },
   setGhost(key, g) { return raw.set('ff2.ghost.' + key, JSON.stringify(g)); },
   // read-only access to version 1's keys

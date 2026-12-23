@@ -50,7 +50,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   const DM = veh.dims; S.dist = DM.cam.dist; S.rpm = vehData.dial.idle;
   const ground = makeGround(trk, rnd, { night, rain }); scene.add(ground.group);
   const scen = makeScenery(trk, M, rnd, night); scene.add(scen.root);
-  const bars = makeBarriers(trk, rnd); scene.add(bars.root);
+  const bars = makeBarriers(trk, rnd, lite); scene.add(bars.root);
   const puffs = makePuffs(gy, rnd); scene.add(puffs.mesh);
   const pit = makePit(trk, M, veh, scen.beside, { wheelbase: vehData.wheelbase, steerMax: vehData.steerMax, vmax: vehData.vmax ?? Infinity }, rain && vehData.model !== 'truck'); scene.add(pit.root);
   const phys = makePhysics(trk, vehData, DM);

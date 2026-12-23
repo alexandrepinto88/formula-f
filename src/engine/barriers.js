@@ -6,8 +6,8 @@ import { std } from './materials.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
-export function makeBarriers(trk, rnd) {
-  const { P, Nr, N, ix, side, gy, yOf, PIT, garage } = trk, root = new T.Group();
+export function makeBarriers(trk, rnd, lite = false) {
+  const { P, Nr, N, ix, side, gy, yOf, PIT, garage, WD } = trk, root = new T.Group();
   // rails and walls: one strip mesh each
   const strip = (kinds, off, lo, hi, mat) => {
     const pos = [], idx = [];
@@ -36,7 +36,7 @@ export function makeBarriers(trk, rnd) {
     const b = side[q], chunks = new Map(); let lx = 1e9, lz = 1e9, c = 0;
     for (let u = 0; u < N; u += .05) {
       const i = u | 0, j = ix(i + 1), t = u - i; if (b.bar[i] !== 2 || b.bar[j] !== 2 || q === PIT.q && garage(i)) continue;
-      const o = b.nsign * lerp(b.B[i], b.B[j], t), x = lerp(P[i].x, P[j].x, t) + lerp(Nr[i].x, Nr[j].x, t) * o, z = lerp(P[i].z, P[j].z, t) + lerp(Nr[i].z, Nr[j].z, t) * o;
+      const o = b.nsign * Math.max(lerp(b.B[i], b.B[j], t), lerp(WD[q][i], WD[q][j], t) + TR + .3), /* never standing on the road, even where the barrier line runs at its edge (Monaco) */ x = lerp(P[i].x, P[j].x, t) + lerp(Nr[i].x, Nr[j].x, t) * o, z = lerp(P[i].z, P[j].z, t) + lerp(Nr[i].z, Nr[j].z, t) * o;
       if ((x - lx) ** 2 + (z - lz) ** 2 < 1.29 ** 2) continue; lx = x; lz = z; c++; const key = i / 30 | 0; if (!chunks.has(key)) chunks.set(key, []);
       const paint = b.grav[i] > .3 ? (c / 5 & 1 ? ['#d5101f', '#d5101f', '#d5101f'] : ['#f2f2f2', '#f2f2f2', '#f2f2f2']) : ['#26272b', '#26272b', c / 3 & 1 ? '#f2f2f2' : '#26272b'], y = gy(x, z);
       chunks.get(key).push({ x, y, z, paint, tyres: [] });
@@ -58,7 +58,7 @@ export function makeBarriers(trk, rnd) {
 
   // tyre walls far away are tiny on screen: hide whole chunks beyond FAR metres (checked a few times a second)
   // between NEAR and FAR they are plain columns (a chunk with tyres knocked about stays detailed)
-  let farT = 0; const FAR = 360, NEAR = 90;
+  let farT = 0; const FAR = lite ? 260 : 360, NEAR = lite ? 40 : 90; // phones: columns from closer, nothing far off
   const cull = (x, z) => chunkList.forEach((m, k) => {
     const c = m.boundingSphere.center, d = Math.sqrt((c.x - x) ** 2 + (c.z - z) ** 2) - m.boundingSphere.radius + 25, f = farList[k];
     const near = d < NEAR + (m.visible ? 15 : 0) || m.userData.stacks.some(s => s.on); // a little hysteresis, so a chunk does not flip back and forth

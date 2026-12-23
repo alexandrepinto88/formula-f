@@ -1736,8 +1736,6 @@
  ],
  "record": {
   "time": "1:44.701",
-  "driver": "Sergio Pérez",
-  "car": "Red Bull Racing RB20",
   "year": 2024,
   "event": "Belgian Grand Prix",
   "source": "https://en.wikipedia.org/wiki/Circuit_de_Spa-Francorchamps",
@@ -1745,7 +1743,6 @@
   "note": "Both sources agree on time, driver and year; the stored copy of the encyclopedia page dates from 30 Nov 2026, after the 2026 race.",
   "qualifying_reference": {
    "time": "1:40.562",
-   "driver": "Norris",
    "year": 2025,
    "source": "local: tracks/spa.json and tel/spa/NOR_16.json",
    "note": "Fastest lap in the local 2025 telemetry set. Not checked against an official page."

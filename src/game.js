@@ -12,9 +12,9 @@ import { makeRivals } from './engine/rivals.js';
 import { makeHud } from './screens/hud.js';
 
 const cache = new Map();
-const getJSON = url => { if (!cache.has(url)) cache.set(url, fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }).catch(e => { cache.delete(url); throw e; })); return cache.get(url); };
+const getJSON = url => { if (!cache.has(url)) cache.set(url, fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }).catch(e => { cache.delete(url); e.net = true; throw e; })); return cache.get(url); };
 
-export async function startGame({ track, settings, store, onExit, onAgain, test = false, soundOpts = {} }) {
+export async function startGame({ track, settings, store, onExit, onAgain, onLost, test = false, soundOpts = {} }) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const racing = settings.mode === 'corrida';
   const [trackData, dryVeh, D] = await Promise.all([getJSON('data/tracks/' + track.file), getJSON(`data/vehicles/${settings.vehicle}.json`), racing ? getJSON('data/difficulty.json') : null]);
@@ -54,11 +54,12 @@ export async function startGame({ track, settings, store, onExit, onAgain, test 
   let stale = false; const revive = () => { if (!stale || paused) return; stale = false; world.sound.revive(); };
   loop.onPause = () => world.sound.suspend(); loop.onResume = () => { stale = true; hud.hold(); }; // back from another app: paused, waiting for the player
   for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, revive, true);
+  let over = false; $('c').addEventListener('webglcontextlost', e => { e.preventDefault(); if (!over) { over = true; loop.stop(); onLost?.(); } });
   if (!test) loop.start();
   const game = {
     world, rules, hud, loop, step,
     // a lost 3D context cannot be reused: the next game gets a fresh canvas
-    dispose() { for (const ev of ['pointerdown', 'keydown']) removeEventListener(ev, revive, true); loop.dispose(); hud.dispose(); removeEventListener('resize', sizeUp); world.dispose(); const c = $('c'); c.replaceWith(c.cloneNode(false)); $('game').hidden = true; for (const k of hooks) delete window.ff[k]; },
+    dispose() { over = true; for (const ev of ['pointerdown', 'keydown']) removeEventListener(ev, revive, true); loop.dispose(); hud.dispose(); removeEventListener('resize', sizeUp); world.dispose(); const c = $('c'); c.replaceWith(c.cloneNode(false)); $('game').hidden = true; for (const k of hooks) delete window.ff[k]; },
   };
   // hooks for headless checks: step the game without drawing, draw only the frames to look at
   const hooks = ['game', 'S', 'K', 'trk', 'step', 'draw', 'stop', 'start', 'info', 'tBuild'];

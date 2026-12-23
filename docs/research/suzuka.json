@@ -759,15 +759,12 @@
   "type": "race lap record",
   "time": "1:30.965",
   "seconds": 90.965,
-  "driver": "Andrea Kimi Antonelli",
-  "team": "Mercedes",
   "year": 2025,
   "source": "https://en.wikipedia.org/wiki/Suzuka_Circuit (copy dated 23 November 2026, so it still stood after the 2026 race)",
   "source_2": "https://www.f1technical.net/news/28393",
   "fastest_lap_any_session": {
    "time": "1:26.983",
    "seconds": 86.983,
-   "driver": "Max Verstappen",
    "year": 2025,
    "session": "qualifying",
    "source": "https://en.wikipedia.org/wiki/Suzuka_Circuit"
@@ -802,7 +799,7 @@
   {
    "topic": "Lap record",
    "a": "1:30.965, Antonelli, 2025 race (English Wikipedia, f1technical)",
-   "b": "1:27.064, Vettel, 2019 qualifying (Japanese Wikipedia, copy dated April 2025)",
+   "b": "1:27.064, the driver, 2019 qualifying (Japanese Wikipedia, copy dated April 2025)",
    "used": "1:30.965",
    "why": "The second is a qualifying time and has been beaten since."
   },

@@ -37,12 +37,17 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
   const press = (k, v) => { if (v && rules.race && rules.phase === 'done') return; K[k] = v; document.querySelector(`[data-k=${k}]`).classList.toggle('on', !!v); if (v) { if (S.auto) setAuto(false); $('tip').style.opacity = 0; } };
   const CUTS = { n: 'names', v: 'cor', b: 'box', q: 'eng', t: 'fan', h: 'holo', e: 'wave', r: 'trk', f: 'auto', c: 'cam', y: 'tv', l: 'askFly', g: 'rst', p: 'out', escape: 'out' };
   const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down', ' ': 'down' };
-  listen(window, 'keydown', e => { if (!$('result').hidden) { return; } if (!$('ask').hidden) { if (e.key === 'Escape' || e.key.toLowerCase() === 'p') { e.preventDefault(); stay(); } return; } const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
+  listen(window, 'keydown', e => { if (!$('result').hidden) { return; } if (!$('ask').hidden) { const k = e.key.toLowerCase(); if (k === 'escape' || k === 'p') { e.preventDefault(); stay(); } else if (k === 'l' && !$('askFly').hidden && !e.repeat) $('askFly').click(); return; } const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
   listen(window, 'keyup', e => { const k = keys[e.key]; if (k && K[k]) press(k, 0); });
   listen(window, 'blur', () => Object.keys(K).forEach(k => press(k, 0)));
   document.querySelectorAll('#game [data-k]').forEach(b => {
     listen(b, 'pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(b.dataset.k, 1); });
-    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(b, ev, () => press(b.dataset.k, 0));
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(b, ev, () => { press(b.dataset.k, 0); if (b._slid) { b._slid = false; press(b.dataset.k === 'left' ? 'right' : 'left', 0); } });
+    // a finger sliding from one steering arrow to the other steers the other way
+    if (b.dataset.k === 'left' || b.dataset.k === 'right') listen(b, 'pointermove', e => {
+      if (!b.hasPointerCapture(e.pointerId)) return; const o = document.querySelector(`#L [data-k=${b.dataset.k === 'left' ? 'right' : 'left'}]`), r = o.getBoundingClientRect(), on = e.clientX > r.left && e.clientX < r.right;
+      if (on !== !!K[o.dataset.k] || on === !!K[b.dataset.k]) { press(o.dataset.k, on ? 1 : 0); press(b.dataset.k, on ? 0 : 1); b._slid = on; }
+    });
     listen(b, 'contextmenu', e => e.preventDefault());
   });
   const setAuto = v => { world.setAuto(v); $('auto').setAttribute('aria-pressed', S.auto); if (v) $('tip').style.opacity = 0; };
@@ -84,7 +89,7 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
       : !valid ? 'Corrida personalizada não vale troféu.' : res.helped ? 'O automático dirigiu uma parte, então não vale troféu.' : 'Os três primeiros ganham troféu.';
     const tb = $('resB'); tb.textContent = '';
     for (const r of res.rows) { const tr = document.createElement('tr'); if (r.me) tr.className = 'me'; const c = [ord(r.pos), '', r.me ? `${r.num} (você)` : r.num, r.pos === 1 ? fmt(r.t) : '+' + (r.gap < 60 ? r.gap.toFixed(1).replace('.', ',') + ' s' : fmt(r.gap))]; c.forEach((v, i) => { const td = document.createElement('td'); if (i === 1) { const d = document.createElement('i'); d.style.background = r.me ? PAINTS[paint].body : r.colour; td.append(d); } else td.textContent = v; tr.append(td); }); tb.append(tr); }
-    $('result').hidden = false; tb.querySelector('.me')?.scrollIntoView({ block: 'center' }); $('resAgain').focus({ preventScroll: true });
+    $('result').hidden = false; tb.querySelector('.me')?.scrollIntoView({ block: 'center' }); $('resT').focus({ preventScroll: true }); // not on a button: Space is also the brake, and would restart the race before the table is read
   }
   const race = { lights: lampsOn, go: () => { $('lamps').hidden = true; flash('Valendo!'); }, last: () => flash('Última volta'), finish: res => { flash('Bandeirada!'); Object.keys(K).forEach(k => press(k, 0, true)); resT = 2.2; race.res = res; } };
   if (R) { lampsOn(0); on.push(() => { clearTimeout(flash.t); for (const i of ['rpos', 'lamps', 'flash', 'result']) $(i).hidden = true; document.body.classList.remove('racing'); }); listen($('resAgain'), 'click', onAgain); listen($('resOut'), 'click', onExit); }
@@ -116,12 +121,13 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
   }
 
   // phones: while the car is moving the menu folds into one button and the list of turns goes away
-  const isSmall = () => innerHeight < 521 || innerWidth < 761; let quiet = false, uiT = 0, namesOn = store.setting('names', false);
+  const isSmall = () => innerHeight < 601 || innerWidth < 761; let quiet = false, uiT = 0, namesOn = store.setting('names', false);
   const map = makeMap(trk, world.phys.plan, () => PAINTS[paint].map);
   function seat() {
     const a = document.querySelector('#game aside'), small = isSmall(), nr = $('n+').closest('nav').getBoundingClientRect(), top = quiet ? nr.top : nr.bottom + (small ? 6 : 10); a.style.top = top + 'px'; map.setScale(($('map').clientWidth || 170) / 170);
     $('rpos').style.top = small ? '' : Math.max(74, nr.bottom + 10) + 'px'; // the menu can take two rows
-    $('pit').style.top = (namesOn && !quiet && innerWidth < 761 && innerHeight > 520 ? a.getBoundingClientRect().bottom + 6 : top) + 'px';
+    if (R && small) { const k = $('rpos').getBoundingClientRect(); if (k.height) $('pit').style.marginTop = innerHeight < 601 ? Math.max(0, k.bottom + 6 - top) + 'px' : ''; }
+    $('pit').style.top = (namesOn && !quiet && innerWidth < 761 && innerHeight > 600 ? a.getBoundingClientRect().bottom + 6 : top) + 'px';
   }
   function hush(dt) { uiT += dt; const q = isSmall() && uiT > 3 && (Math.abs(S.v) > 3 || !!S.pit); if (q !== quiet) { quiet = q; document.body.classList.toggle('quiet', q); seat(); } }
   const wake = () => { uiT = 0; hush(0); };

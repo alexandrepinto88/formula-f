@@ -34,7 +34,7 @@ const trophyOf = id => store.data.trophies?.[`${settings.vehicle}.${id}.${settin
 const bestOf = id => Object.entries(store.data.best || {}).reduce((b, [k, v]) => k.startsWith(`${settings.vehicle}.${id}.`) && +v > 0 && (!b || +v < b) ? +v : b, 0);
 
 function home() {
-  show('home');
+  store.sync(); show('home');
   renderHome({ tracks, settings, ready: READY, trophyOf, bestOf, onSetting: setSetting, onTrack: t => { history.pushState({ s: 'setup', t: t.id }, ''); setup(t); } });
 }
 // Offer, once per lap time, to bring version 1's best Interlagos lap and its hologram into this game (F1, dry).
@@ -60,18 +60,23 @@ function setup(t) {
   show('setup'); offerV1(t);
   renderSetup({ track: t, settings, ready: READY, onSetting: (k, v) => { setSetting(k, v); offerV1(t); }, onBack: () => { if (history.state?.s === 'setup') history.back(); else { history.replaceState({ s: 'home' }, ''); home(); } }, onStart: () => { if (busy || game) return; history.pushState({ s: 'game', t: t.id }, ''); play(t); } });
 }
+// the browser took the 3D away in the middle of a game (memory running out, most likely)
+function lost() {
+  const load = $('load'), p = document.createElement('p'), b = document.createElement('button'); load.hidden = false; load.innerHTML = '';
+  p.textContent = 'O navegador interrompeu o 3D. Volte e entre na pista de novo.'; b.textContent = 'Voltar'; b.onclick = () => { load.hidden = true; history.back(); }; load.append(p, b);
+}
 async function play(t, test = false) {
   if (busy) return; busy = true;
   const load = $('load'); load.hidden = false; load.textContent = 'Aquecendo os pneus…';
   try {
-    const g = await startGame({ track: t, settings: { ...settings }, store, test, soundOpts: SOUND, onAgain: () => { if (busy) return; leave(); play(t, test); }, onExit: () => { if (history.state?.s === 'game') history.back(); else { leave(); home(); } } });
+    const g = await startGame({ track: t, settings: { ...settings }, store, test, soundOpts: SOUND, onLost: () => { leave(); lost(); }, onAgain: () => { if (busy) return; leave(); play(t, test); }, onExit: () => { if (history.state?.s === 'game') history.back(); else { leave(); home(); } } });
     // the back button was pressed while it loaded: drop it
     if (history.state?.s !== 'game') { g.dispose(); load.hidden = true; return; }
     game = g; show('game'); load.hidden = true; $('c').focus({ preventScroll: true });
   } catch (e) {
     console.error(e); leave();
     load.innerHTML = '';
-    const p = document.createElement('p'); p.textContent = e.notReady ? 'Essa pista ainda não está pronta.' : 'O 3D não abriu neste navegador. Tente recarregar a página ou usar outro navegador.';
+    const p = document.createElement('p'); p.textContent = e.net ? 'Não consegui baixar a pista. Confira a internet e tente de novo.' : e.notReady ? 'Essa pista ainda não está pronta.' : 'O 3D não abriu neste navegador. Tente recarregar a página ou usar outro navegador.';
     const b = document.createElement('button'); b.textContent = 'Voltar'; b.onclick = () => { load.hidden = true; history.back(); };
     load.append(p, b);
   } finally { busy = false; }

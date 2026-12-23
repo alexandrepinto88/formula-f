@@ -925,23 +925,17 @@
  ],
  "record": {
   "time": "1:20.901",
-  "driver": "Lando Norris",
-  "team": "McLaren",
   "year": 2025,
   "avg_kmh": 257.781,
   "source": "https://en.wikipedia.org/wiki/Monza_Circuit",
   "check": "5793 m in 80.901 s gives 257.78 km/h, matching the listed average. The page copy read dates from 7 Dec 2026 and lists nothing faster.",
   "previous": {
    "time": "1:21.046",
-   "driver": "Rubens Barrichello",
-   "team": "Ferrari",
    "year": 2004,
    "source": "https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-trivia-2024-italian-grand-prix.1aWNaICxFMmzFSmKBuOZBg"
   },
   "fastest_qualifying": {
    "time": "1:18.792",
-   "driver": "Max Verstappen",
-   "team": "Red Bull",
    "year": 2025,
    "source": "https://en.wikipedia.org/wiki/Monza_Circuit",
    "note": "Qualifying lap, not a race record. Team from model memory."
@@ -955,15 +949,15 @@
     "source": "https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-trivia-2024-italian-grand-prix.1aWNaICxFMmzFSmKBuOZBg"
    },
    "b": {
-    "claim": "1:20.901, Norris, 2025",
+    "claim": "1:20.901, the driver, 2025",
     "source": "https://en.wikipedia.org/wiki/Monza_Circuit"
    },
-   "resolution": "Both were right when written. The first page is from 2024; the 2025 race time is 0.145 s quicker, so Norris holds it."
+   "resolution": "Both were right when written. The first page is from 2024; the 2025 race time is 0.145 s quicker, so the driver holds it."
   },
   {
    "topic": "race record vs qualifying lap",
    "a": {
-    "claim": "FIA media kit 2025 lists 1:18.887, Hamilton, 2020 as lap record",
+    "claim": "FIA media kit 2025 lists 1:18.887, the driver, 2020 as lap record",
     "source": "https://www.fia.com/sites/default/files/media_kit_-_italian_grand_prix_2025.pdf"
    },
    "b": {
