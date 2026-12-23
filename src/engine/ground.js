@@ -74,7 +74,10 @@ float sOf(vec4 t){return t.g<0.?-1.-t.g:t.g;}
     float g=-sg-6.;float sl=floor(g/8.),lo=g-sl*8.,cx=mod(sl,2.)<.5?3.2:-3.2;
     if(g>0.&&sl<${grid.slots}.)asp=mix(asp,C(245.,245.,245.),max(band(lo,.0,.2,ps)*band(ld,cx-1.6,cx+1.6,px),band(lo,0.,1.3,ps)*(band(ld,cx-1.6,cx-1.42,px)+band(ld,cx+1.42,cx+1.6,px))));
     ${grid.start !== grid.finish ? 'if(sg>0.&&sg<.5)asp=C(245.,245.,245.);' : ''}}
-   if(sf>0.&&sf<2.4)asp=mix(C(18.,18.,20.),C(245.,245.,245.),mod(floor(sf/.6)+floor((ld+30.)/.6),2.));
+   // the chequered line, filtered over each pixel's footprint: far away or at a low angle it fades to grey instead of
+   // shimmering (the unfiltered squares flickered)
+   if(sf>-1.&&sf<3.4){vec2 cq=vec2(sf,ld+30.)/.6,cw=vec2(ps,px)/.6,ci=2.*(abs(fract((cq-.5*cw)*.5)-.5)-abs(fract((cq+.5*cw)*.5)-.5))/cw;
+    asp=mix(asp,mix(C(18.,18.,20.),C(245.,245.,245.),.5-.5*ci.x*ci.y),band(sf,0.,2.4,ps));}
    col=mix(col,asp,clamp(-e/px+.5,0.,1.));}}
  diffuseColor.rgb=col;`);
   };
