@@ -117,12 +117,14 @@ export function makeSound(kind = 'f1', opts = {}) {
     fanfare(calm) {
       if (!au) return; const c = au.c, t0 = c.currentTime + .15; au.g.gain.setTargetAtTime(0, t0, .05); if (au.diesel) au.diesel.set({ rpm: 1, r: 0, v: 0 }, false, 0, false);
       if (ears.fan) { au.pan.pan.value = 0; au.near = 1; au.far.frequency.setTargetAtTime(12000, t0, .1); au.cg.gain.setTargetAtTime(.85, t0, .2); au.burst(1.4); }
-      if (!ears.fan && !ears.eng) return;
+      if (!ears.fan && !ears.eng) return; const all = au.notes = c.createGain(); all.connect(au.out);
       for (const [at, hz, len] of [[0, 392, .14], [.17, 392, .14], [.34, 523.3, .3], [.7, 659.3, .3], [1.06, 784, .95]]) for (const [m, v] of [[1, .16], [1.5, .06]]) {
         const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(), t = t0 + at; o.type = 'sawtooth'; o.frequency.value = hz * m; f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(3000, t + .06);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .03); g.gain.setValueAtTime(v, t + len * .75); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(f).connect(g).connect(au.out); o.start(t); o.stop(t + len + .05);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .03); g.gain.setValueAtTime(v, t + len * .75); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(f).connect(g).connect(all); o.start(t); o.stop(t + len + .05);
       }
     },
+    // every frame of the podium: the switches keep working there, where the race itself stands still
+    podium() { if (!au) return; const t = au.c.currentTime; au.cg.gain.setTargetAtTime(ears.fan ? .85 : 0, t, .1); au.notes?.gain.setTargetAtTime(ears.fan || ears.eng ? 1 : 0, t, .03); },
     gun() {
       if (!au || !ears.eng) return;
       for (let i = 0; i < 2; i++) { const c = au.c, t = c.currentTime + i * .05, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(150 + i * 30, t); o.frequency.linearRampToValueAtTime(520 + i * 60, t + .12); o.frequency.setValueAtTime(500 + i * 60, t + .3); o.frequency.linearRampToValueAtTime(190, t + .42); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .8; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + .03); g.gain.setValueAtTime(.3, t + .32); g.gain.linearRampToValueAtTime(0, t + .44); o.connect(f).connect(g).connect(au.out); o.start(t); o.stop(t + .5); }

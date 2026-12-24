@@ -62,6 +62,18 @@ He finds it fun. He notes the truck is very big (it fills much of Monza's width)
   - Rival trucks can overlap each other for a few seconds in crowded custom races (21 trucks at Monaco).
   - The quality step never goes back up during a game, and simplifies rivals instead of hiding them.
 
+### Tuning with the owner playing (24 December 2026, afternoon)
+He won on hard at the first or second try (Interlagos F1 in the rain, Monaco F1, Interlagos truck at night) and said where the rivals were weak. All of it was measured and confirmed:
+- **Rivals braked where a good driver is flat out** (after Café at Interlagos: 152 km/h in the rain where 237 is possible; the climb after Sainte Dévote; before 130R). Two causes, both in `src/engine/pace.js`: the measured racing line has small wiggles that read as corners (now relaxed to the smoothest line the road allows, about 40 ms at start), and low skill meant less grip everywhere (now `need`, worked out from the best lap, says what is a real corner; elsewhere nobody lifts, at any level). In `rivals.js` a car a little over its pace rolls down instead of braking, and mistakes happen only in real corners. Times per race that a rival loses 18 km/h or more on a flat-out stretch: Interlagos 180 before, 4 now; Monaco 56, 0; Suzuka 193, 15.
+- **Levels** (`data/difficulty.json`): hard 1:16.5 to 1:19.5, medium 1:24 to 1:29, easy 1:45 to 1:55 (F1, dry, Interlagos): faster on hard, less spread everywhere. Trucks have their own skill on hard (`truckSkill`, set by hand). `skill` means something else than before: do not compare numbers with older versions of the file.
+- **Gap in the result table** was too big for rivals still racing (it used the lap's average speed for the last metres; 1.5 times too much on a fast last straight). `finishTime` now goes corner by corner.
+- **Contact:** the car in front gets 35% more speed than the one behind gives (`GIVE`), so bumping sends it away. The owner's limit: do not make it possible to use the car in front as a brake.
+- **Monster Truck grip** 11 (9.5 felt like it did not turn, 12.5 turned too much).
+- **Autopilot in races** keeps to about the best rival's pace (`pacer` in race.js): from second place on easy it ends first or second by 0.2 to 2 s. On medium and hard it is slower than the rivals, as before.
+- **Steering help:** it never lifts or brakes any more (owner's rule): with the throttle held the car runs wide and comes back.
+- **TV camera** (`src/engine/tv.js`, `data/tv.json`, made by `tools/bake_tv.py`): only fixed cameras, from places that really see the car. Before, one blocked look switched to a camera flying behind the car until the next stretch. Checked on five tracks: no moving shot, car hidden 0 to 1.3% of the time. Run the tool again after changing a track.
+- Sound switches (and Q, T) work on the podium and over the result table. "Valendo" shows rivals and laps greyed. When leading, the position box shows the car behind and its gap. Podium lit like the race, lighter gold.
+
 ### Independent QA, first pass (owner's request, before wave 4)
 - Report: `docs/QA_REPORT.md` (0 blockers, 1 major, 11 minor). Fixed: a second open tab erased trophies and records (every change now starts from what is stored); Space restarted the race before the result could be read; Monaco's tyre stacks on the road edge; a rival stopped for good beside a player across the road; damaged saved values; panels overlapping on short windows (the compact layout now starts at 600 px of height); key L in the pause box; network failures reported as 3D failures; sliding a finger between the steering arrows; a message when the browser drops the 3D.
 - Partly: Interlagos on phones went from 431,000 to 407,000 triangles on average (peaks 488,000; budget about 400,000). The ground mesh alone is 166,000 there.
@@ -207,10 +219,14 @@ Asked for or noticed by the owner:
 - Monaco: proper modelled buildings instead of painted boxes; the palms still look odd ("meio esquisito"), left on purpose.
 - Graphics in general (the point of version 3).
 
+- Leaderboard like on television, on computers, with a switch: every position and gap at the left. His idea; he also mentioned a small mirror or a key to look back, with a switch (a mirror draws the scene twice: heavy on phones; a "look back" key is cheap).
+- The cards on the home screen show the trophy of the level chosen on the *next* screen, which he found odd but acceptable (the trophies screen shows them all).
+- Rain: the car drifts all the time instead of gripping and then letting go. He accepts it for a keyboard game.
+
 Known gaps, never asked for but worth deciding with him:
 - Rivals have no engine sound.
 - The two leftovers of the QA (wave 4 section above).
-- Difficulty: on his first races he won medium at Interlagos by 19 s ("bem tranquilo") and came 4th on hard in the rain at the first try (he thinks it can be won). Nothing was changed; `data/difficulty.json` holds the target times and `tools/calibrate_difficulty.mjs` turns them into skills.
+- Difficulty was tuned on 24 December (section above) and waits for his verdict. `data/difficulty.json` holds the target times and `tools/calibrate_difficulty.mjs` turns them into skills.
 - Full physics for rivals near the player (SPEC 6 asked for it; version 2 has rails with offsets and a contact model).
 - Monaco: the autopilot clips the tyres at the Nouvelle Chicane.
 - Interlagos on phones: 407,000 triangles on average, peaks of 488,000 (budget 400,000); the ground mesh alone is 166,000.

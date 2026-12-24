@@ -12,7 +12,7 @@ export const gridSlot = (trk, dims, n) => {
 
 // field: [{ num, colour, plan, skill }] in grid order; pace: from makePace; L: the level in data/difficulty.json
 export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
-  const { TL, N, SS, WD, ix, ctr } = trk, HW = dims.halfWidth, LEN = 2 * dims.halfLength, NEED = 2 * HW + .35, E = veh.engine, [b0, b1] = veh.brake;
+  const { TL, N, SS, WD, ix, ctr } = trk, HW = dims.halfWidth, LEN = 2 * dims.halfLength, SOFT = 11, NEED = 2 * HW + .35, E = veh.engine, [b0, b1] = veh.brake;
   const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd() * .999999)) * Math.cos(6.2832 * rnd());
   const mod = s => ((s % TL) + TL) % TL, rel = d => mod(d + TL / 2) - TL / 2; // along the road, the short way round
   const mix = (a, s) => { const u = s / SS, i = Math.floor(u); return lerp(a[ix(i)], a[ix(i + 1)], u - i); };
@@ -22,7 +22,9 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
   });
   const newLap = c => {
     c.f = c.plan.t / Math.max(c.plan.t * .9, c.plan.t + gauss() * L.vary); c.lap++;
-    c.slip = c.lap <= laps && rnd() < L.mistake ? { s: mod(c.s + TL * (.12 + .76 * rnd())), left: L.cost[0] + rnd() * (L.cost[1] - L.cost[0]), on: false, dir: rnd() < .5 ? -1 : 1 } : null;
+    // a mistake happens in a real corner, never on a straight, and is over in a few seconds (about 30% of its cost is the speed to win back)
+    let s = 0; for (let n = 0; n < 40; n++) { s = mod(c.s + TL * (.12 + .76 * rnd())); if (pace.need[trk.atS(s)] > .6) break; }
+    c.slip = c.lap <= laps && rnd() < L.mistake ? { s, left: .7 * (L.cost[0] + rnd() * (L.cost[1] - L.cost[0])), on: false, dir: rnd() < .5 ? -1 : 1 } : null;
   };
   cars.forEach(newLap);
   function pose(c) {
@@ -43,7 +45,7 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
       c.wob = 0;
       if (c.slip) {
         if (!c.slip.on && Math.abs(rel(c.s - c.slip.s)) < 8 && c.v > 12) c.slip.on = true;
-        if (c.slip.on) { vt *= .62; c.slip.left -= dt * .38; want += c.slip.dir * 2; c.wob = Math.sin(clock * 7) * c.v * .05; if (c.slip.left <= 0) c.slip = null; }
+        if (c.slip.on) { vt *= .5; c.slip.left -= dt * .5; want += c.slip.dir * 2; c.wob = Math.sin(clock * 7) * c.v * .05; if (c.slip.left <= 0) c.slip = null; }
       }
       c.ghost = Math.max(0, c.ghost - dt);
       if (!c.ghost) {
@@ -64,7 +66,7 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
           const tr = b.lat + NEED + .25, tl = b.lat - NEED - .25, fr = free(tr), fl = free(tl);
           const side = c.side > 0 && fr ? 1 : c.side < 0 && fl ? -1 : fr && fl ? (Math.abs(tr - c.lat) < Math.abs(tl - c.lat) ? 1 : -1) : fr ? 1 : fl ? -1 : 0;
           c.side = side; if (side) want = side > 0 ? tr : tl;
-          const gap = bd - LEN; cap = gap < 1 ? Math.max(0, b.v - 1) : Math.sqrt(Math.max(0, b.v) ** 2 + 2 * .6 * b0 * veh.autopilot.gripUse * (gap - 1));
+          const gap = bd - LEN; cap = gap < 1 ? Math.max(0, b.v - 1) : Math.sqrt(Math.max(0, b.v) ** 2 + 2 * SOFT * (gap - 1)); // closes in gently, no stamping on the brakes on a straight
         } else if (!b) {
           // beside or just behind the one being passed: hold the lane until clear of it
           if (c.side) { if (all.some(q => q !== c && Math.abs(q.lat - want) < NEED && rel(q.s - c.s) > -LEN - 1 && rel(q.s - c.s) < LEN + 9)) want = c.lat; else c.side = 0; }
@@ -82,7 +84,10 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
       c.lat = clamp(c.lat + c.lv * dt, Lf, R);
       c.push = Math.max(0, c.push - 3.5 * dt);
       const goal = Math.min(vt + c.push, cap);
-      if (c.v < goal) c.v = Math.min(goal, c.v + (Math.min(E.maxAcc, E.power * c.plan.pw * 1.05 / Math.max(1, c.v)) - veh.drag * c.v * c.v) * dt); else c.v = Math.max(goal, c.v - (b0 + b1 * c.v * c.v) * dt);
+      if (c.v < goal) c.v = Math.min(goal, c.v + (Math.min(E.maxAcc, E.power * c.plan.pw * 1.05 / Math.max(1, c.v)) - veh.drag * c.v * c.v) * dt); else {
+        // brakes only for a corner or a car in front; a little over its own pace on a straight (leaving a slipstream, a new lap) it just rolls down to it
+        const brake = cap < vt || c.slip?.on || mix(c.plan.v, c.s + c.v * .25) < mix(c.plan.v, c.s) - .3; c.v = Math.max(goal, c.v - (brake ? b0 + b1 * c.v * c.v : 3 + veh.drag * c.v * c.v) * dt);
+      }
       // the plan's times are for the driven line, longer or shorter than the centre line it is measured on
       const k = mix(pace.ds, c.s) / SS, dp = c.v * dt / k; c.p += dp; c.s = mod(c.p); c.run += c.v * dt;
       const n = Math.floor(c.p / TL);
@@ -104,7 +109,7 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
   // and rubbing side by side costs next to nothing. S: the player's state; pl as above, plus nx, nz (the road's
   // right-hand normal there), dh (its heading against the road's) and room: how far it may still be pushed to the left
   // and to the right before the rail. Returns the speed of the bump, 0 for none.
-  const HL = dims.halfLength, axes = [[0, 0], [0, 0], [0, 0], [0, 0]];
+  const GIVE = 1.35, HL = dims.halfLength, axes = [[0, 0], [0, 0], [0, 0], [0, 0]];
   function touch(S, pl, dt) {
     if (!pl.on || !dt) return 0; let bump = 0;
     for (const r of cars) {
@@ -121,11 +126,11 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
       const k = trk.atS(r.s), t = trk.Tg[k], q = trk.Nr[k], nt = nx * t.x + nz * t.z, nq = nx * q.x + nz * q.z; // the contact along and across the road
       // speeds along n; the player's car travels where it points, less its slide on a wet road
       const th = S.h - (S.sl || 0), pv = S.v * (Math.cos(th) * nx - Math.sin(th) * nz), rv = r.v * nt + r.lv * nq, into = pv - rv;
-      const j = into > 0 ? Math.min(12, into * .56) : 0; // equal masses, a slight rebound
+      const j = into > 0 ? Math.min(12, into * .56) : 0; // equal masses, a slight rebound. The car in front gets more than the one behind gives (GIVE): bumping sends it away
       if (j) {
         const fwd = Math.cos(S.h) * nx - Math.sin(S.h) * nz, side = Math.sin(S.h) * nx + Math.cos(S.h) * nz;
         S.v -= j * fwd; S.h += clamp(j * side / Math.max(12, Math.abs(S.v)), -.06, .06); // the part across turns the nose away
-        const along = j * nt; if (along > 0) r.push = Math.min(8, Math.max(r.push, 0) + along); else r.v = Math.max(0, r.v + along); // a shove carries it on for a moment
+        const along = j * nt * (nt > 0 ? GIVE : 1); if (along > 0) r.push = Math.min(10, Math.max(r.push, 0) + along); else r.v = Math.max(0, r.v + along); // a shove carries it on for a moment
         if (along > 0) r.v += along; r.lv = clamp(r.lv + j * nq, -5, 5); if (j > .5) bump = Math.max(bump, 1.5 + j * 2.2);
       }
       // apart again at once: half each, or all of it on the one that has room
@@ -138,7 +143,15 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
   }
   // slipstream for the player: how much of the air drag the car in front takes away
   function tow(pl) { let k = 0; if (pl.on && pl.v > 25) for (const r of cars) { const d = rel(r.s - pl.s); if (d > LEN && d < 30 && Math.abs(r.lat - pl.lat) < 1.8) k = Math.max(k, .35 * (1 - (d - LEN) / (30 - LEN))); } return k; }
-  // finishing time of a rival still racing when the player is done: what is left at its own pace
-  const finishTime = (c, clock) => c.done ? c.t : clock + Math.max(.1, (laps * TL - c.p) / TL * c.plan.t * 1.01);
+  // finishing time of a rival still racing when the player is done: the rest of its race at its own pace, corner by corner
+  // (the lap's average speed would make 100 m on the last straight look like twice the time)
+  function finishTime(c, clock) {
+    if (c.done) return c.t; let t = c.slip?.on ? c.slip.left : 0, v = Math.max(3, c.v);
+    for (let p = c.p, end = laps * TL; p < end;) {
+      const d = Math.min(SS, end - p), s = mod(p), m = d * mix(pace.ds, s) / SS, a = Math.min(E.maxAcc, E.power * c.plan.pw * 1.05 / v) - veh.drag * v * v;
+      const w = Math.max(3, Math.min(mix(c.plan.v, s + d) * c.f, Math.sqrt(Math.max(9, v * v + 2 * a * m)))); t += 2 * m / (v + w); v = w; p += d;
+    }
+    return clock + Math.max(.05, t);
+  }
   return { cars, step, touch, tow, finishTime, rel, laps };
 }

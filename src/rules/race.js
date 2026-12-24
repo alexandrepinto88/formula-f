@@ -5,8 +5,9 @@ import { gridSlot } from '../engine/rivals.js';
 
 const MEDALS = ['ouro', 'prata', 'bronze'];
 
+// pacer: the speeds of the best rival, point by point. The autopilot keeps to about that, so on easy it does not run away from everybody
 // put(s): puts the car back on the road at a lap position. on: { lights(n), go(), last(), finish(result) }, for the HUD
-export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud, lamps, put, on, rnd = Math.random }) {
+export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud, lamps, put, on, pacer, rnd = Math.random }) {
   const { TL, WD, headOf, Nr, side } = trk, RAIL = dims.halfWidth - .6, slot = gridSlot(trk, dims, rivals.cars.length), rel = rivals.rel;
   const pl = { s: 0, lat: 0, v: 0, on: true, dh: 0, nx: 0, nz: 0, n: 999, room: [9, 9] };
   let phase = 'grid', t = 0, lit = 0, out = 0, clock = 0, prog = slot.p, prev = 0, good = 0, done = 0, helped = false, thudT = -9, result = null, warned = false, pos = rivals.cars.length + 1;
@@ -29,6 +30,7 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
   let aim = 0;
   function follow(dt, k) {
     S.cap = Infinity; if (!S.auto && !S.help || !pl.on) { S.aim = aim = 0; return; }
+    if (S.auto && pacer && phase === 'race') S.cap = pacer[k] * (pos > 1 ? 1.1 : 1); // catches up a little, but once in front it only just stays there
     const W = 2 * dims.halfWidth, L = 2 * dims.halfLength, R = WD[0][k] - W / 2 - .3, Lf = -(WD[1][k] - W / 2 - .3); let b = null, bd = 45, want = 0;
     for (const r of rivals.cars) { const d = rel(r.s - pl.s); if (d > -L - 1 && d < bd && Math.abs(r.lat - (d < L + 1 ? pl.lat : want)) < W + (d < L + 1 ? 1.2 : .3)) { b = r; bd = d; } }
     if (b) { const r = b.lat + W + .6, l = b.lat - W - .6, side = bd < L + 1 ? pl.lat > b.lat : r <= R && (l < Lf || Math.abs(r - pl.lat) < Math.abs(l - pl.lat)); want = side ? Math.min(R, r) : l >= Lf || bd < L + 1 ? Math.max(Lf, l) : pl.lat; }
@@ -79,6 +81,8 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
     laps, total: rivals.cars.length + 1, rivals,
     taken: n => rivals.cars.some(c => c.num === n),
     // the car just in front: its number and how far ahead, in seconds at the player's speed
+    // the nearest car behind, for when the player leads
+    behind() { let b = null; for (const r of rivals.cars) if (r.p <= prog && (!b || r.p > b.p)) b = r; return b && { num: b.num, gap: (prog - b.p) / Math.max(12, b.v) }; },
     next() { let b = null; for (const r of rivals.cars) if (!r.done && r.p > prog && (!b || r.p < b.p)) b = r; return b && { num: b.num, gap: (b.p - prog) / Math.max(12, S.v) }; },
     skipLights() { t = out - .02; }, // for the checks
   };

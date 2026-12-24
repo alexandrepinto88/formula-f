@@ -18,12 +18,12 @@ const getJSON = url => { if (!cache.has(url)) cache.set(url, fetch(url, { cache:
 export async function startGame({ track, settings, store, onExit, onAgain, onLost, test = false, soundOpts = {} }) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const racing = settings.mode === 'corrida';
-  const [trackData, dryVeh, D] = await Promise.all([getJSON('data/tracks/' + track.file), getJSON(`data/vehicles/${settings.vehicle}.json`), racing ? getJSON('data/difficulty.json') : null]);
+  const [trackData, dryVeh, shots, D] = await Promise.all([getJSON('data/tracks/' + track.file), getJSON(`data/vehicles/${settings.vehicle}.json`), getJSON('data/tv.json').then(t => t[track.id]), racing ? getJSON('data/difficulty.json') : null]);
   if (!trackData.game) throw Object.assign(new Error('track not baked'), { notReady: true });
   $('game').hidden = false;
   const rain = settings.weather === 'chuva', night = settings.light === 'noite', soft = racing && settings.level === 'facil'; // milder rain in easy races
   const vehData = rain ? wetVehicle(dryVeh, soft ? .8 : .7, soft ? .22 : .6) : dryVeh;
-  const world = makeWorld({ night, rain, canvas: $('c'), trackData, vehData, calm, soundOpts });
+  const world = makeWorld({ night, rain, shots, canvas: $('c'), trackData, vehData, calm, soundOpts });
   const key = `${settings.vehicle}.${track.id}.${settings.weather}`;
   const ghostProxy = { get holo() { return world.ghostMesh()?.holo || { visible: false }; }, show: (...a) => world.ghostMesh()?.show(...a) };
   let hudOn = {}; // what the race tells the HUD, plugged in below
@@ -31,9 +31,9 @@ export async function startGame({ track, settings, store, onExit, onAgain, onLos
   function race() {
     const valid = settings.kind === 'valendo', count = valid ? D.race.full[settings.vehicle] : settings.rivals, laps = valid ? D.race.laps[settings.vehicle] : settings.laps, { trk, S } = world, dims = world.veh.dims;
     const number = () => +store.setting('num', +(store.v1('num') ?? 7) || 7), pace = makePace(trk, vehData, dims.halfWidth, D.levels[settings.level].line), rnd = test ? makeRnd(settings.seed || 5) : Math.random;
-    const { L, field } = makeField({ D, level: settings.level, pace, count, taken: number(), rnd }), rivals = makeRivals({ trk, veh: vehData, dims, pace, field, L, laps, rnd });
+    const { L, field } = makeField({ D, level: settings.level, vehicle: settings.vehicle, pace, count, taken: number(), rnd }), rivals = makeRivals({ trk, veh: vehData, dims, pace, field, L, laps, rnd });
     world.addRivals(rivals);
-    const r = makeRace({ trk, S, dims, rivals, laps, number, valid, rnd, say: m => rules.say?.(m), thud: sp => world.sound.thud(sp), lamps: world.scen.root.userData.startLights, put: s => world.toTrack(s),
+    const r = makeRace({ trk, S, dims, rivals, laps, number, valid, rnd, pacer: pace.at(Math.max(...field.map(f => f.skill))).v, say: m => rules.say?.(m), thud: sp => world.sound.thud(sp), lamps: world.scen.root.userData.startLights, put: s => world.toTrack(s),
       on: { lights: n => { hudOn.lights?.(n); world.sound.light(false); }, go: () => { hudOn.go?.(); world.sound.light(true); world.sound.party(); }, last: () => hudOn.last?.(), finish: res => { if (res.medal) res.isNew = store.setTrophy(`${settings.vehicle}.${track.id}.${settings.level}`, res.medal); world.sound.party(); hudOn.finish?.(res); } } });
     world.spot = { s: ((r.slot.p % trk.TL) + trk.TL) % trk.TL, off: r.slot.lat };
     return r;
@@ -45,13 +45,13 @@ export async function startGame({ track, settings, store, onExit, onAgain, onLos
   // the podium takes over the drawing until it is closed; the race stands still behind it
   let pod = null;
   const podium = {
-    open(res, me) { podium.close(); pod = makePodium({ renderer: world.renderer, res, me, vehicle: world.veh.car.clone(), kind: world.veh.kind, night, calm }); world.sound.fanfare(); },
+    open(res, me) { podium.close(); pod = makePodium({ renderer: world.renderer, res, me, vehicle: world.veh.car.clone(), kind: world.veh.kind, night, calm, env: world.scene.environment }); world.sound.fanfare(); },
     close() { pod?.dispose(); pod = null; }, get on() { return !!pod; },
   };
   world.S.help = racing && settings.level === 'facil' && !!settings.help;
   const hud = makeHud(world, rules, store, { podium, calm, test, onAgain, level: settings.level, valid: settings.kind === 'valendo', onExit: () => { if (!exiting) { exiting = true; onExit(); } }, pause: v => { paused = v; if (v) world.sound.suspend(); else if (stale) { stale = false; world.sound.revive(); } else world.sound.resume(); } });
   hudOn = hud.race;
-  const step = dt => { if (pod) { hud.podiumStep(dt); pod?.step(dt); return null; } const r = world.step(dt); hud.update(dt, r.now); return r; };
+  const step = dt => { if (pod) { hud.podiumStep(dt); pod?.step(dt); world.sound.podium(); return null; } const r = world.step(dt); hud.update(dt, r.now); return r; };
   world.reset(); world.veh.state.waveT = 3.2;
   step(0); if (!racing) world.buildGhost(); step(0); world.draw();
   const draw = () => pod ? pod.draw() : world.draw();

@@ -37,7 +37,7 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   const press = (k, v) => { if (v && rules.race && rules.phase === 'done' || S.help && (k === 'left' || k === 'right')) return; K[k] = v; document.querySelector(`[data-k=${k}]`).classList.toggle('on', !!v); if (v) { if (S.auto) setAuto(false); $('tip').style.opacity = 0; } };
   const CUTS = { n: 'names', v: 'cor', b: 'box', q: 'eng', t: 'fan', h: 'holo', e: 'wave', r: 'trk', f: 'auto', c: 'cam', y: 'tv', l: 'askFly', g: 'rst', p: 'out', escape: 'out' };
   const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down', ' ': 'down' };
-  listen(window, 'keydown', e => { if (podium?.on) { if ([' ', 'Enter', 'Escape'].includes(e.key)) { e.preventDefault(); if (!e.repeat && podT > 1) podiumEnd(); } return; } if (!$('result').hidden) { return; } if (!$('ask').hidden) { const k = e.key.toLowerCase(); if (k === 'escape' || k === 'p') { e.preventDefault(); stay(); } else if (k === 'l' && !$('askFly').hidden && !e.repeat) $('askFly').click(); return; } const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
+  listen(window, 'keydown', e => { const snd = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && { q: 'eng', t: 'fan' }[e.key.toLowerCase()]; if (snd && (podium?.on || !$('result').hidden)) { $(snd).click(); return; } if (podium?.on) { if ([' ', 'Enter', 'Escape'].includes(e.key)) { e.preventDefault(); if (!e.repeat && podT > 1) podiumEnd(); } return; } if (!$('result').hidden) { return; } if (!$('ask').hidden) { const k = e.key.toLowerCase(); if (k === 'escape' || k === 'p') { e.preventDefault(); stay(); } else if (k === 'l' && !$('askFly').hidden && !e.repeat) $('askFly').click(); return; } const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
   listen(window, 'keyup', e => { const k = keys[e.key]; if (k && K[k]) press(k, 0); });
   listen(window, 'blur', () => Object.keys(K).forEach(k => press(k, 0)));
   // which pedal or arrow each finger is on: a button stays pressed while any finger is on it
@@ -60,8 +60,10 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   click('cam', () => { S.onboard = !S.onboard; $('cam').setAttribute('aria-pressed', S.onboard); });
   const SND = { eng: 'somMotor', fan: 'somTorcida' };
   for (const k of ['eng', 'fan']) {
-    click(k, () => { const v = !!sound.toggle(k); $(k).setAttribute('aria-pressed', v); store.set(SND[k], v); });
-    if (!test && store.setting(SND[k], true)) $(k).setAttribute('aria-pressed', !!sound.toggle(k)); // on from the start, unless the player turned it off before
+    // the same switch is also on the podium and over the result table
+    const twins = [$(k), ...document.querySelectorAll(`[data-snd=${k}]`)], show = v => twins.forEach(b => b.setAttribute('aria-pressed', v)); show(false);
+    twins.forEach(b => listen(b, 'click', e => { const v = !!sound.toggle(k); show(v); store.set(SND[k], v); if (b === $(k) && (e.detail || e.pointerType)) $('c').focus({ preventScroll: true }); }));
+    if (!test && store.setting(SND[k], true)) show(!!sound.toggle(k)); // on from the start, unless the player turned it off before
   }
   // a browser may hold the sound until the first touch or key inside the game
   for (const ev of ['pointerdown', 'keydown']) listen(window, ev, () => { if (sound.au?.c.state === 'suspended' && $('ask').hidden) sound.resume(); });
@@ -159,7 +161,7 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
     // the wrong way, for half a second or more: a big sign; it goes as soon as the car turns round
     wrT = map.wrongWay(S, now.k) ? wrT + dt : 0; $('wrong').hidden = wrT < .5;
     if (R) {
-      if ((rT -= dt) <= 0 || !dt) { rT = .25; $('rp').textContent = ord(R.pos); $('rn').textContent = `de ${R.total}`; $('rl').textContent = `Volta ${R.lap}/${R.laps}`; const q = R.phase === 'race' && R.next(); $('rq').textContent = q ? `Nº ${q.num} a ${q.gap.toFixed(1).replace('.', ',')} s` : R.phase === 'race' ? 'Você lidera' : ''; }
+      if ((rT -= dt) <= 0 || !dt) { rT = .25; $('rp').textContent = ord(R.pos); $('rn').textContent = `de ${R.total}`; $('rl').textContent = `Volta ${R.lap}/${R.laps}`; const go = R.phase === 'race', q = go && R.next(), b = go && !q && R.behind(), sec = x => x.gap.toFixed(1).replace('.', ','); $('rq').textContent = q ? `Nº ${q.num} a ${sec(q)} s` : b ? `Nº ${b.num} atrás, a ${sec(b)} s` : go && R.pos === 1 ? 'Você lidera' : ''; }
       if (resT && dt && (resT = Math.max(0, resT - dt)) === 0) (race.res.pos < 4 && race.res.rows.length > 2 ? podiumShow : showResult)(race.res);
     }
     hush(dt);

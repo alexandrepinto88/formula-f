@@ -95,11 +95,13 @@ Skill is a setting (grip used, line quality, braking margin), calibrated at Inte
 
 | Level | Line | Fastest to slowest rival, Interlagos |
 |---|---|---|
-| Fácil | centre | about 1:45 to 2:00 |
-| Médio | centre, like version 1's autopilot | about 1:24 to 1:32 |
-| Difícil | real racing line | **1:17 to 1:22** |
+| Fácil | centre | about 1:45 to 1:55 |
+| Médio | centre, like version 1's autopilot | about 1:24 to 1:29 |
+| Difícil | real racing line | **1:16.5 to 1:19.5** |
 
 Rivals are not clones: each has its own pace, each lap varies (about 0.45 s), and there is roughly a 10% chance per lap of a mistake that costs 1.2 to 3.5 s (a slide, a late brake). They overtake each other, leave room and never ram the player on purpose.
+
+(Changed on 24 December 2026 after the owner's races: he won on hard at the second try on two tracks, and found the last cars too far behind. The reasoning below is the original one, for 1:17 to 1:22.)
 
 Why 1:17: the owner's best lap is 1:10.76, but he starts last and must pass 21 cars in three laps. From `tools/race_difficulty_sim.py` (20,000 races, 0.35 s lost per overtake):
 

@@ -3,11 +3,21 @@
 import { clamp } from '../util.js';
 
 // Lateral position of the racing line at every centre-line point, metres to the right of the centre.
-// The track file has it from telemetry (metres to the left); hw: the vehicle's half width, so its wheels stay on the road.
-export function lineOf(trk, hw, kind) {
-  const { N, WD, g, blur } = trk;
-  if (kind !== 'racing' || !g.rl) return new Array(N).fill(0);
-  return blur(Array.from({ length: N }, (_, i) => clamp(-g.rl[i], -(WD[1][i] - hw - .3), WD[0][i] - hw - .3)), 1);
+// The track file has a line from telemetry (metres to the left). On its own it has small wiggles, and a wiggle on a fast
+// bend reads as a corner: rivals used to lift off after Café, at Interlagos, where the player is flat out. So it is only
+// the start: the line is then relaxed, like a stretched elastic band, to the smoothest one the road's width allows.
+// hw: the vehicle's half width, so its wheels stay on the road.
+export function lineOf(trk, hw, kind, sweeps = 700) {
+  const { N, WD, P, Nr, g } = trk; if (kind !== 'racing' || !g.rl) return new Array(N).fill(0);
+  const lo = WD[1].map(w => Math.min(0, -(w - hw - .3))), hi = WD[0].map(w => Math.max(0, w - hw - .3)), l = Float64Array.from({ length: N }, (_, i) => clamp(-g.rl[i], lo[i], hi[i]));
+  const X = Float64Array.from(l, (v, i) => P[i].x + Nr[i].x * v), Z = Float64Array.from(l, (v, i) => P[i].z + Nr[i].z * v), px = P.map(p => p.x), pz = P.map(p => p.z), nx = Nr.map(n => n.x), nz = Nr.map(n => n.z);
+  // each point moves across the road to where its bend matches its neighbours' (step h points apart; wide steps first, they travel faster)
+  for (const [h, n] of [[8, sweeps * .3], [4, sweeps * .3], [2, sweeps * .2], [1, sweeps * .2]]) for (let it = 0; it < n; it++) for (let i = 0; i < N; i++) {
+    const a = (i - h + N) % N, b = (i + h) % N, aa = (i - 2 * h + 2 * N) % N, bb = (i + 2 * h) % N;
+    const dx = (4 * (X[a] + X[b]) - X[aa] - X[bb]) / 6 - X[i], dz = (4 * (Z[a] + Z[b]) - Z[aa] - Z[bb]) / 6 - Z[i];
+    const v = l[i] = clamp(l[i] + (dx * nx[i] + dz * nz[i]) * 1.4, lo[i], hi[i]); X[i] = px[i] + nx[i] * v; Z[i] = pz[i] + nz[i] * v;
+  }
+  return Array.from(l);
 }
 
 // The line as a path: length and curvature of every piece.
@@ -21,28 +31,34 @@ function pathOf(trk, line) {
   return { ds, k };
 }
 
-// skill 1: the vehicle's full grip, brakes and engine on this line. Less skill: less of the grip, of the brakes and,
-// more gently, of the engine (a slow rival is slow on the straights too).
-function planFor(path, veh, skill) {
-  const { ds, k } = path, N = ds.length, [g0, g1] = veh.grip, [b0, b1] = veh.brake, E = veh.engine, vmax = veh.vmax ?? 90;
-  const pw = Math.min(1, .55 + .5 * skill), v = new Float64Array(N), acc = u => Math.min(E.maxAcc, E.power * pw / Math.max(1, u)) - veh.drag * u * u;
-  for (let i = 0; i < N; i++) { const q = Math.max(k[i], 1e-5), d = q - skill * g1; v[i] = d <= 1e-6 ? vmax : Math.min(vmax, Math.sqrt(skill * g0 / d)); }
-  for (let n = 2 * N; n > 0; n--) { const i = (n - 1) % N, j = n % N; v[i] = Math.min(v[i], Math.sqrt(v[j] ** 2 + 2 * skill * .92 * (b0 + b1 * v[j] ** 2) * ds[i])); }
+// Speeds from corner limits: brake in time for every one, accelerate out of it, and the lap time that gives.
+function drive(ds, lim, veh, brakes, pw) {
+  const N = ds.length, [b0, b1] = veh.brake, E = veh.engine, v = Float64Array.from(lim), acc = u => Math.min(E.maxAcc, E.power * pw / Math.max(1, u)) - veh.drag * u * u;
+  for (let n = 2 * N; n > 0; n--) { const i = (n - 1) % N, j = n % N; v[i] = Math.min(v[i], Math.sqrt(v[j] ** 2 + 2 * brakes * .92 * (b0 + b1 * v[j] ** 2) * ds[i])); }
   for (let n = 0; n < 2 * N; n++) { const i = n % N, j = (n + 1) % N; v[j] = Math.min(v[j], Math.sqrt(Math.max(1, v[i] ** 2 + 2 * acc(v[i]) * ds[i]))); }
   let t = 0; for (let i = 0; i < N; i++) t += 2 * ds[i] / (v[i] + v[(i + 1) % N]);
   return { v, t, pw };
 }
+// the speed the full grip allows at every point of a path
+const gripLimit = ({ k }, veh) => k.map(q => { const d = Math.max(q, 1e-5) - veh.grip[1], top = veh.vmax ?? 90; return d <= 1e-6 ? top : Math.min(top, Math.sqrt(veh.grip[0] / d)); });
 
 export function makePace(trk, veh, hw, kind) {
-  const line = lineOf(trk, hw, kind), path = pathOf(trk, line);
+  const { N, SS } = trk, line = lineOf(trk, hw, kind), path = pathOf(trk, line), full = gripLimit(path, veh);
+  // The best lap: all the grip, on the racing line. It tells real corners from bends: need is how much a good driver must
+  // slow down there, against what the car would reach accelerating for the last 150 m. 0: flat out, 1: a real corner.
+  const top = kind === 'racing' ? path : pathOf(trk, lineOf(trk, hw, 'racing')), best = drive(top.ds, gripLimit(top, veh), veh, 1, 1), E = veh.engine, back = Math.round(150 / SS);
+  const need = Array.from(best.v, (v, i) => {
+    let u = best.v[(i - back + N) % N]; for (let n = back; n > 0; n--) u = Math.sqrt(u * u + 2 * Math.max(0, Math.min(E.maxAcc, E.power / Math.max(1, u)) - veh.drag * u * u) * SS);
+    return clamp((1 - v / Math.min(u, veh.vmax ?? 90) - .02) / .2, 0, 1);
+  });
+  // skill 1: the full grip, brakes and engine on this line. Less skill: slower through the corners (the share of speed is the
+  // square root of the share of grip), a little earlier on the brakes and hardly less engine, since the cars are alike.
+  // Where the best lap is flat out no rival lifts off, however little skill it has.
+  const at = skill => { const r = Math.sqrt(skill); return drive(path.ds, Array.from(full, (f, i) => { const w = need[i], b = best.v[i] * 1.02; return (b + (f - b) * w) * (1 - (1 - r) * w); }), veh, .4 + .6 * skill, Math.min(1, .8 + .25 * skill)); };
   return {
-    line, ds: path.ds,
-    at: skill => planFor(path, veh, skill),
+    line, ds: path.ds, at, best, need,
     // the plan whose flying lap takes `time` seconds (or the nearest it can get)
-    forTime(time) {
-      let a = .04, b = 1.3; for (let n = 0; n < 22; n++) { const m = (a + b) / 2; if (planFor(path, veh, m).t > time) a = m; else b = m; }
-      return planFor(path, veh, (a + b) / 2);
-    },
+    forTime(time) { let a = .01, b = 1.4; for (let n = 0; n < 22; n++) { const m = (a + b) / 2; if (at(m).t > time) a = m; else b = m; } return at((a + b) / 2); },
   };
 }
 

@@ -16,7 +16,7 @@ const off = { on: false, s: 0, lat: 0, v: 0 };
 for (const pt of PACES.length ? PACES.map(Number) : [0]) {
   const pos = []; let overlap = 0, jams = 0, unfinished = 0, last = 0, lapT = [], t0 = performance.now(), steps = 0, passes = 0;
   for (let r = 0; r < +RACES; r++) {
-    const rnd = makeRnd(11 + r * 977), { L, field } = makeField({ D, level: LV, pace, count: +NR, taken: 7, rnd });
+    const rnd = makeRnd(11 + r * 977), { L, field } = makeField({ D, level: LV, vehicle: V, pace, count: +NR, taken: 7, rnd });
     if (pt) field.push({ num: 7, skill: 1, plan: pace.forTime(pt), me: true });
     const R = makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }); let t = 0, prev = R.cars.map(c => c.n).join();
     while (t < 1500 && R.cars.some(c => !c.done)) {

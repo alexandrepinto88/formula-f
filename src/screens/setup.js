@@ -27,6 +27,7 @@ export function renderSetup({ track, settings, ready, onSetting, onStart, onBack
     const custom = settings.kind === 'personalizada';
     $('rv').textContent = custom ? settings.rivals : settings.vehicle === 'truck' ? 9 : 21; $('lp').textContent = custom ? settings.laps : (settings.vehicle === 'truck' ? 2 : 3);
     for (const id of ['rv-', 'rv+', 'lp-', 'lp+']) $(id).disabled = !on || !custom;
+    for (const id of ['rv', 'lp']) $(id).parentNode.parentNode.classList.toggle('fixed', !custom); // greyed: fixed when racing for the trophy
     $('kindnote').textContent = custom ? 'Personalizada: você escolhe rivais e voltas, mas não vale troféu.' : `Valendo troféu: ${settings.vehicle === 'truck' ? 10 : 22} carros, você larga em último.`;
   }
   const bump = (k, d, lo, hi) => { settings[k] = Math.min(hi, Math.max(lo, (+settings[k] || lo) + d)); onSetting(k, settings[k]); race(); };

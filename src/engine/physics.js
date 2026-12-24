@@ -36,10 +36,9 @@ export function makePhysics(trk, veh, dims) {
       const L = 6 + S.v * .3, q = ix(k + Math.round(L / SS)), of = S.exitRoad ? laneD(pu(q * SS)) * ps : S.aim || 0 /* races: metres to the right, to go round a slower car */, p = { x: P[q].x + Nr[q].x * of, z: P[q].z + Nr[q].z * of }, er = wrap(Math.atan2(-(p.z - S.z), p.x - S.x) - S.h), D2 = Math.hypot(p.x - S.x, p.z - S.z);
       if (S.help && gas && brk) { if (S.v > 8) gas = 0; else brk = 0; } // both pedals: it slows down, but never stands still
       const pl = S.exitRoad ? planX : plan, vt = Math.min(pl[k], pl[ix(k + 1)], S.cap ?? Infinity); if (S.auto) { gas = S.v < vt ? 1 : 0; brk = S.v > vt + 1 ? 1 : 0; }
-      // the help also lifts the throttle where the car is too fast for the corner ahead. Braking stays with the player: without it the car still runs wide after a long straight
-      if (S.help && !S.auto && S.v > vt + 2) gas = 0;
-      // the help brings the car back after it ran wide: it slows down on the grass, and turns towards the road if it stopped against something
-      if (S.help && !S.auto && off) { if (S.v > 25) { gas = 0; brk = 1; } if (gas && Math.abs(S.v) < 9) { S.h += clamp(er, -1.6 * dt, 1.6 * dt); if (Math.abs(er) > .5) gas = 0; } }
+      // the help only steers: speed is the player's (owner's rule: holding the throttle, the car runs wide and comes back, it never
+      // brakes or lifts by itself). Only when it has all but stopped off the road does it turn on the spot towards it, without pushing into the wall
+      if (S.help && !S.auto && off) { if (gas && Math.abs(S.v) < 9) { S.h += clamp(er, -1.6 * dt, 1.6 * dt); if (Math.abs(er) > .5) gas = 0; } }
       // backwards with the help: the tail follows the road
       const back = -1.5 * wrap(headOf(k) - clamp((a0.side ? -a0.d : a0.d) * .08, -.5, .5) - S.h);
       S.steer += clamp(clamp(S.v < -.5 ? back : Math.atan(2 * LB * Math.sin(er) / D2), -lim, lim) - S.steer, -2.5 * dt, 2.5 * dt);

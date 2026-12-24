@@ -22,7 +22,7 @@ import { makeTV } from './tv.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
-export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts = {}, night = false, rain = false }) {
+export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts = {}, night = false, rain = false, shots = [] }) {
   const t0 = performance.now();
   const trk = buildTrack(trackData.game), tBuild = performance.now() - t0;
   const { P, Nr, SS, TL, atS, at, gy, headOf, PIT } = trk;
@@ -60,7 +60,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   // old cars to crush, for the Monster Truck only
   const junk = veh.kind === 'truck' ? makeJunk(trk, rnd, phys.plan) : null; if (junk) scene.add(junk.mesh);
   let rivalCars = null, rivalList = null; // races only
-  const weather = night || rain ? makeWeather({ scene, sun, hemi, trk, inst, night, rain, lite, calm, rnd }) : null, tv = makeTV(trk, veh.kind === 'truck' ? 9 : 6.5, scen.root);
+  const weather = night || rain ? makeWeather({ scene, sun, hemi, trk, inst, night, rain, lite, calm, rnd }) : null, tv = makeTV(trk, veh.kind === 'truck' ? 9 : 6.5, shots);
   let ghostMesh = null; // built after the car has its colours
 
   let snap = true, joy = 0, crewT = null;

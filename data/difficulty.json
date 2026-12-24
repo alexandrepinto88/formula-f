@@ -1,9 +1,9 @@
 {
- "note": "Everything about how good the rivals are. 'interlagos' is the target: flying lap in seconds of the fastest and the slowest rival with F1 cars at Interlagos in the dry. 'skill' is worked out from it by tools/calibrate_difficulty.mjs (run it after changing a target) and used on every track and vehicle. line: 'centre' or 'racing'. vary: spread of each lap, seconds. mistake: chance per lap, and the seconds it costs. laneSpread: how far from the line each rival likes to drive, metres.",
+ "note": "Everything about how good the rivals are. 'interlagos' is the target: flying lap in seconds of the fastest and the slowest rival with F1 cars at Interlagos in the dry. 'skill' is worked out from it by tools/calibrate_difficulty.mjs (run it after changing a target) and used on every track. Skill only counts in real corners: no rival lifts off where a good driver is flat out. truckSkill: trucks have their own on hard, set by hand (the player gains a lot by cutting across the grass). line: 'centre' or 'racing'. vary: spread of each lap, seconds. mistake: chance per lap, and the seconds it costs. laneSpread: how far from the line each rival likes to drive, metres.",
  "levels": {
-  "facil": { "interlagos": [105, 120], "skill": [0.4958, 0.3736], "line": "centre", "vary": 0.6, "mistake": 0.12, "cost": [1.5, 3.5], "laneSpread": 1.2 },
-  "medio": { "interlagos": [84, 92], "skill": [0.8244, 0.6711], "line": "centre", "vary": 0.45, "mistake": 0.1, "cost": [1.2, 3.5], "laneSpread": 0.8 },
-  "dificil": { "interlagos": [77, 82], "skill": [0.9188, 0.7891], "line": "racing", "vary": 0.45, "mistake": 0.1, "cost": [1.2, 3.5], "laneSpread": 0.3 }
+  "facil": { "interlagos": [105, 115], "skill": [0.2764, 0.2], "line": "centre", "vary": 0.6, "mistake": 0.12, "cost": [1.5, 3.5], "laneSpread": 1.2 },
+  "medio": { "interlagos": [84, 89], "skill": [0.6469, 0.5179], "line": "centre", "vary": 0.45, "mistake": 0.1, "cost": [1.2, 3.5], "laneSpread": 0.8 },
+  "dificil": { "interlagos": [76.5, 79.5], "skill": [0.696, 0.5918], "truckSkill": [0.8, 0.71], "line": "racing", "vary": 0.45, "mistake": 0.1, "cost": [1.2, 3.5], "laneSpread": 0.3 }
  },
  "race": { "full": { "f1": 21, "truck": 9 }, "laps": { "f1": 3, "truck": 2 } }
 }

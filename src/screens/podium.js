@@ -5,13 +5,13 @@ import * as T from 'three';
 import { clamp, makeRnd } from '../util.js';
 
 const std = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .7, ...o });
-const METAL = ['#f2b705', '#c3cad4', '#c47a3d'];
+const METAL = ['#ffc21f', '#dfe5ec', '#d98a4a'];
 const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 const FONT = 'Saira,"Arial Black",Arial,sans-serif';
 const light = hex => { const c = new T.Color(hex); return c.r * .3 + c.g * .6 + c.b * .1 > .42; };
 
 function cup(colour) {
-  const g = new T.Group(), m = std(colour, { metalness: .75, roughness: .25 }), add = (geo, y) => { const o = new T.Mesh(geo, m); o.position.y = y; o.castShadow = true; g.add(o); return o; };
+  const g = new T.Group(), m = std(colour, { metalness: .55, roughness: .28, emissive: colour, emissiveIntensity: .32 }), add = (geo, y) => { const o = new T.Mesh(geo, m); o.position.y = y; o.castShadow = true; g.add(o); return o; };
   add(new T.LatheGeometry([[0, .1], [.05, .1], [.1, .16], [.125, .26], [.13, .34], [.115, .34], [.1, .26], [0, .16]].map(p => new T.Vector2(...p)), 18), 0);
   add(new T.CylinderGeometry(.018, .03, .1, 10), .06); add(new T.CylinderGeometry(.07, .085, .04, 14), 0);
   for (const s of [-1, 1]) { const h = add(new T.TorusGeometry(.055, .012, 6, 14), .27); h.position.x = s * .14; }
@@ -41,10 +41,11 @@ function driver(colour, num, place, seed) {
 }
 
 // res.rows: the finishing order; me: { colour, num }; vehicle: a copy of the player's vehicle; size: { length, height }
-export function makePodium({ renderer, res, me, vehicle, kind, night, calm, seed = 3 }) {
+export function makePodium({ renderer, res, me, vehicle, kind, night, calm, env, seed = 3 }) {
   const rnd = makeRnd(seed), scene = new T.Scene(), sky = night ? '#0d1630' : '#8fcdf2'; scene.background = new T.Color(sky); scene.fog = new T.Fog(sky, 24, 90);
+  if (env) { scene.environment = env; scene.environmentIntensity = night ? .4 : .55; } // the race's own reflections: without them paint and metal look dark. They belong to the game, not disposed here
   scene.add(new T.HemisphereLight(night ? '#aab9ee' : '#eaf6ff', night ? '#2a2d38' : '#8a8f7a', night ? 1 : 1.5));
-  const sun = new T.DirectionalLight(night ? '#fff0cf' : '#fff3dc', night ? 2.6 : 2.9); sun.position.set(5, 9, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -5, near: 1, far: 30 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.target.position.set(0, 1, 0); scene.add(sun, sun.target);
+  const sun = new T.DirectionalLight(night ? '#fff0cf' : '#fff3dc', night ? 2.4 : 2.5); sun.position.set(5, 9, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -5, near: 1, far: 30 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.target.position.set(0, 1, 0); scene.add(sun, sun.target);
   const add = (geo, m, p) => { const o = new T.Mesh(geo, m); o.position.set(...p); o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
   const floor = add(new T.PlaneGeometry(160, 160), std(night ? '#3b404c' : '#9b9da3', { roughness: .95 }), [0, 0, 0]); floor.rotation.x = -Math.PI / 2;
   // back wall: a chequered band between two stripes
