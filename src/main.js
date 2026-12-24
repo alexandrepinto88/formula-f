@@ -30,7 +30,8 @@ const setSetting = (k, v) => { settings[k] = v; store.set(k, v); };
 let tracks = [], game = null, busy = false;
 const screens = ['home', 'setup', 'game'];
 const flag = makeFlag($('home'));
-const show = id => { $('trophies').hidden = true; for (const s of screens) $(s).hidden = s !== id; window.scrollTo(0, 0); if (id === 'home') flag.start(); else flag.stop(); };
+let shutBox = null; // the trophies box, when open
+const show = id => { if (shutBox) { const f = shutBox; shutBox = null; f(); } for (const s of screens) $(s).hidden = s !== id; window.scrollTo(0, 0); if (id === 'home') flag.start(); else flag.stop(); };
 const trophyOf = id => store.data.trophies?.[`${settings.vehicle}.${id}.${settings.level}`] || null;
 // the player's best lap on a track with the picked vehicle, in any weather (0: none yet)
 const bestOf = id => Object.entries(store.data.best || {}).reduce((b, [k, v]) => k.startsWith(`${settings.vehicle}.${id}.`) && +v > 0 && (!b || +v < b) ? +v : b, 0);
@@ -40,7 +41,7 @@ function home() {
   store.sync(); show('home');
   cardsAgain = () => renderHome({ tracks, settings, ready: READY, trophyOf, bestOf, onSetting: setSetting, onTrack: t => { history.pushState({ s: 'setup', t: t.id }, ''); setup(t); } });
   cardsAgain();
-  $('openTrophies').onclick = () => openTrophies({ store, tracks, onChange: () => { cardsAgain(); } });
+  $('openTrophies').onclick = () => { history.pushState({ s: 'home' }, ''); shutBox = openTrophies({ store, tracks, onChange: () => { cardsAgain(); }, onClose: () => { shutBox = null; history.back(); } }); };
 }
 // Offer, once per lap time, to bring version 1's best Interlagos lap and its hologram into this game (F1, dry).
 // Version 1's keys are only read; the copy goes to ff2.* keys.

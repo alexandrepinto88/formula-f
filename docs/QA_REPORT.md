@@ -92,3 +92,77 @@ Left finger down, right finger down too, left finger moves 3 px: the right arrow
 Real phones and Safari; real frame rate; sound; steering feel; a real-time truck race through the menus; comparison with version 1.
 - Memory: 12 start/leave cycles, 8 restarts, 10 game minutes: levels off as in round 1 (9.5 MB menu, about 40 MB race).
 - Random input: 7 runs of 5 game minutes at Monaco: no exception.
+
+## Round 3 (24 December 2026, about 40 minutes): wave 4
+
+Chrome headless with software 3D, 2 CPU cores, stepped without drawing. 
+
+**Result: no blocker, 2 major, 11 minor.** The contact code holds up: no lock-ups, launches or invalid numbers. Trophies, backup and podium are sound. Both majors are vehicles that get stuck.
+
+### Covered
+
+| Area | What was run | Result |
+|---|---|---|
+| Contact, one rival | 2,160 placements: 6 track/vehicle/weather sets, 3 speeds, rival stopped or at 60%, 4 angles, 3 offsets, 3 steering inputs, at 60 and 20 steps a second (contact.py). The "stopped" rival was held in place by the test, which is harsher than the game | No invalid number, no launch. Longest overlap over 0.3 m: 3.0 s, against a held rival |
+| Contact, named cases | 19 cases x 4 sets: rear, t-bone, sandwiches, wall, pile of three, reverse, "Pista" on top of a rival (contact2.py). Head-on and "rammed from behind" are not valid: the test's own teleport tripped the short-cut rule | All separate, except minor 3 |
+| Child, help on, easy, "Valendo" grid (22 F1, 10 trucks) | 100 runs: 5 tracks x 2 vehicles x dry/rain x 5 pedal habits (child.py) | Throttle only: 20 of 20 races finished. Major 1, minors 1 and 2 |
+| Child, no help | 51 runs: Interlagos and Monza complete, Spa F1, one Spa truck run | No jam. Rivals got past a player who never left the grid |
+| 22 trucks at Monaco, rain, custom | 1 race | Finished, no rival stopped |
+| Podium | 12 set-ups: places 1, 2, 3, 4, 22; 1, 2, 5, 21 rivals; day/night/rain; images of 11 examined, 320x480 to 1280x800; reduced motion | Right people, numbers, colours, titles. Closes by itself |
+| Podium, hostile | 21 other keys, Space/Enter/Esc, tab switch, rotation, browser back, pause between flag and podium, reload, 12 openings | Clean. Memory 16.1 to 16.7 MB, geometries stay at 167 |
+| Trophies, real menus | 6 full races: silver then bronze; bronze, gold, bronze; one gold | Right slot, the better trophy kept, `f1.*` unchanged |
+| Backup code | 20,000 round trips; 4,059 single mistakes and cuts; 27 altered texts; 10 MB inputs | 0 round-trip failures, 0 mistakes accepted, under 50 ms each |
+| Backup screen | Worse, better, same, broken lines, HTML, 2 MB, blocked and full storage, two tabs, menus after import, 13 sizes | Correct except minors 4 to 7 |
+| Start horn | Sounds requested, by code | 5 short at 392 Hz, one long at 784 Hz, none when muted. Not heard |
+| Automatic quality | Forced slow frames | Steps 1 to 5, no error. Minor 10 |
+| Regression: 40 track/vehicle/light/weather sets, 2 laps each | matrix.py | No error or stuck car. Only excursion: F1 at Monaco in rain, 0.79 m, as in round 1 |
+| Regression: 30 "Valendo" races | race.py | All finished; positions, times and trophy slots right |
+| Regression: random input | 20 races x 3 game minutes | No exception or invalid number |
+| Regression: lap time, layout, memory | Project checks, mem.py | 86.967 s, equal to version 1; "no overlaps"; 9.5 MB menu, about 40 MB race |
+
+### Major (both fixed, see "After round 3")
+
+### 1. Steering help: the vehicle can stay stopped at the barrier for up to a minute with the throttle held
+SPEC section 2: it must come back "by itself".
+- **Steps:** `?pista=monza&veiculo=truck&clima=chuva&modo=corrida&nivel=facil&ajuda&sorte=8&teste`, hold only the throttle, 30 steps a second. On lap 2, about 947 m, it stops against the rail.
+- **Evidence:** stopped 62 s in 2nd place, finished 10th. A traced repeat stopped at the same spot, and a third run again ended 10th. 1 of 20 throttle-only races. Placed by hand at a rail (helpwall.py): 27 to 50 s in 6 of 576 cases at Interlagos, both vehicles, at 448, 3,856 and 4,035 m; none over 10 s on the other tracks. img/stuck.png.
+- **Cause (traced):** after the bounce the speed is a tiny negative number (-6e-22). physics.js:76 uses its sign, so the rail treats the car as reversing into it and turns the nose back along the rail, while the help (physics.js:40) turns it to the road. They balance, and the help cuts the throttle while the angle is over 0.5 rad. The rescue in race.js:52 never starts because it reads that cut throttle.
+- **Suggestion:** treat speeds under about 0.05 m/s as zero there, and give the rescue the player's real pedal.
+
+### 2. Without help, a vehicle that brushes a post sticks to it
+Borderline major. Already in the code of rounds 1 and 2, and missed.
+- **Steps:** Monza, touch a post with the side of the vehicle (3,575 m, 1.4 m from the road edge) and hold the throttle.
+- **Evidence:** in the regression race (Monza, truck, medium, seed 8) the scripted driver sat at 0.2 m/s for 24 s and fell from 2nd to 10th; repeated once, same result. Placed by hand with straight steering: over 30 s in 26 of 96 cases (truck) and 24 of 96 (F1) at Monza, 3 and 2 of 16 at Monaco. With the help on: never over 5 s. Reverse or "Pista" should free it (not timed).
+- **Cause:** world.js:147 multiplies speed by 0.9 on every step while touching, which beats the engine and also depends on the frame rate.
+
+### Minor
+1. **Both pedals held, help on:** the car does not move and "De volta para a pista!" repeats every 1.4 s although it is on the road. 20 of 20 runs, and again with real key presses. race.js:52 does not check the brake.
+2. **Brake held, help on:** the vehicle reverses in a straight line off the road, up to 42 m (Monza), and stays there while the pedal is down. All runs except Monaco, where the rails stop it. physics.js steers straight in reverse.
+3. **Leaning on a rival at the edge of the road:** bodies sink into each other, F1 up to 0.8 m for 0.8 s, trucks up to 1.4 m for 2.5 s. Traced for the F1: touch() gives the rival half of the push, then step() moves it back because its side limit is 0.15 m tighter. rivals.js. Rival trucks also overlap each other at times: one pair by 0.9 m for 12.5 s at Monza.
+4. **Import message is wrong when only number and colour change:** "Tudo o que estava no código já estava aqui", yet number 11 became 55 and the colour changed. An old code also overwrites both. 2 of 2. trophies.js:32.
+5. **After importing a record, slower laps say "Nova melhor volta":** record 1:20,12 imported, laps of 1:47,7, 1:36,8 and 1:36,6 each gave the message. The record itself is kept. Tested once, three laps. practice.js:34.
+6. **Trophies dialog, keyboard and screen reader:** Tab goes to the buttons behind it. On phones the only "Fechar" is below the fold (793 to 1,051 px of content), and it takes the focus unseen. The browser's back button leaves the site instead of closing the dialog.
+7. **Codes with anything around them are refused:** quotes, "Código: ", a chat name and time, a final full stop, or invisible characters. The advice "copie de novo, inteiro" does not help there. Broken lines and capitals work.
+8. **Copy confirmation off screen** at 667x375 and 844x390, when "Copiar código" is in the middle of the screen: the message is below the fold.
+9. **Very small phones, help on:** at 320x480 the tip covers the start lights; at 480x320 the speed panel does. img/L.png.
+10. **Automatic quality:** starts only below about 22 frames a second (SPEC: 30 at worst), never goes back up, and does not reduce the number of rivals drawn, only their detail. On a normal-density screen step 3 changes nothing.
+11. **Podium, upright phone, truck:** the truck is parked behind the board and shows as a black shape. img/M3.png.
+
+### Notes, not bugs
+- Without help, a child who only holds the throttle ends at a barrier and stays there (over 80 s in the runs), with no hint to use "Pista".
+- Podium keys are ignored for the first second, on purpose.
+- With the help on and throttle only, easy "Valendo" was won in 16 of 20 races.
+
+### Not covered
+Real phones and Safari; real frame rate; how anything sounds; steering feel and difficulty with a person; no-help child runs at Suzuka, Monaco and most of Spa; head-on contact and being hit from behind while stopped; the effect of kerbs on speed measured by itself (only the lap time, unchanged); real multi-touch on the two big pedals; 15 minutes in real time (40 game minutes were stepped); the full layout sweep of round 2.
+
+### After round 3 (fixes by the author)
+- Major 1: a speed of practically zero is zero at the rail, and the rescue reads the player's own pedal. Same runs again: never still for more than 1.4 s in 8 throttle-only races on four tracks; the reported seed runs through. The 27 to 50 s cases at Interlagos were pit stops: the test had placed the car at the pit entry.
+- Major 2: a glancing touch pushes the car aside and turns its nose away, and slows it to a crawl at most (frame-rate independent). The place at Monza is a row of posts 1.5 m apart (the old banking bridge). From the road side it no longer holds anyone.
+- Minor 1, 2: both pedals means slow, never still; backwards the help keeps the car on the road (0 s off it on four tracks).
+- Minor 3: same side limits in both places: leaning on a rival at the road's edge, overlap 0.00 m. Rivals that cannot part sideways now let the one behind drop back: longest overlap above 0.6 m went from 12.5 s to 1.6 s.
+- Minor 4 to 8: message names what came in; "Nova melhor volta" only for a new best; the box traps focus, "Fechar" stays at the top, the browser's back button closes it; codes are found inside other text; the confirmation scrolls into view.
+- Minor 9: on those sizes the tip is hidden while racing with the help.
+- Minor 10: starts below 27 frames a second (30 would catch phones that save battery at a steady 30), skips steps that change nothing. Still goes only down, and simplifies rivals instead of hiding them.
+- Minor 11: no truck on the upright podium.
+- The note: holding the throttle against a barrier for 3.5 s now shows a hint to use "Pista".

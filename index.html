@@ -133,10 +133,11 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
 #result .row{flex-wrap:wrap}#result .row #resPod{flex:1 0 100%;box-shadow:inset 0 0 0 2px var(--ink)}@media(max-height:520px) and (min-width:420px){#result .row #resPod{flex:1}#result .row button{font-size:14px;padding:10px 4px}}
 /* steering help: no arrows, two big pedals */
 .helped #L{display:none}.helped #R{left:var(--l);right:var(--r);justify-content:space-between;pointer-events:none}.helped #R button{pointer-events:auto;width:clamp(92px,21vw,150px);height:clamp(64px,24vh,130px);font-size:18px;border-radius:22px}
+@media(max-height:520px) and (max-width:480px){.helped #tip{display:none}.helped #lamps{z-index:3}}
 /* trophies and backup */
 .shelfBtn{display:inline-flex;align-items:center;gap:9px;margin-top:18px;padding:11px 18px;font-size:16px}.shelfBtn .cup,#shelf .cup{width:24px;height:24px}
 #trophies{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#15171c8c;padding:12px}#trophies[hidden]{display:none}#trophies .box{background:#fff;color:var(--ink);border-radius:18px;padding:18px 20px;width:min(620px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;box-shadow:0 10px 40px #0006;display:grid;gap:8px}
-#trophies h2{margin:0;font-size:26px;font-weight:900;font-style:italic}#trophies h3{margin:12px 0 0;font-size:19px;font-weight:800}#trophies .note{margin:0}#shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 24px}#shelf table{border-collapse:collapse;width:100%}#shelf caption{text-align:left;font-weight:800;font-size:16px;padding:4px 0}#shelf th{font-size:13px;font-weight:600;text-align:center;padding:3px 4px}#shelf th[scope=row]{text-align:left;font-size:14px}#shelf td{text-align:center;padding:3px 4px;border-top:1px solid #15171c1a}#shelf thead td{border:0}#shelf tbody th{border-top:1px solid #15171c1a}#shelf .cup{display:block;margin:auto}
+#trophies .top{position:sticky;top:-18px;margin:-18px -20px 0;padding:14px 20px 10px;background:#fff;z-index:1;display:flex;align-items:center;justify-content:space-between}#trophies .top button{padding:8px 16px}#trophies h2{margin:0;font-size:26px;font-weight:900;font-style:italic}#trophies h3{margin:12px 0 0;font-size:19px;font-weight:800}#trophies .note{margin:0}#shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 24px}#shelf table{border-collapse:collapse;width:100%}#shelf caption{text-align:left;font-weight:800;font-size:16px;padding:4px 0}#shelf th{font-size:13px;font-weight:600;text-align:center;padding:3px 4px}#shelf th[scope=row]{text-align:left;font-size:14px}#shelf td{text-align:center;padding:3px 4px;border-top:1px solid #15171c1a}#shelf thead td{border:0}#shelf tbody th{border-top:1px solid #15171c1a}#shelf .cup{display:block;margin:auto}
 #trophies label{font-weight:700;font-size:14px;margin-top:6px}#trophies textarea{width:100%;box-sizing:border-box;font:600 13px/1.35 ui-monospace,Menlo,Consolas,monospace;padding:9px 10px;border:2px solid #15171c33;border-radius:10px;resize:none;word-break:break-all;color:var(--ink);background:#f6f6f3;user-select:text;-webkit-user-select:text}#trophies button{padding:12px 10px;font-size:16px;box-shadow:inset 0 0 0 2px var(--ink)}#bkCopy,#bkUse{background:var(--ink);color:#fff}#bkMsg{margin:4px 0 0;font-weight:700;font-size:15px;min-height:1.3em}#bkMsg.bad{color:var(--red)}
 /* short computer windows: smaller map and pedals so they never meet */
 @media(min-width:860px) and (max-width:1000px){#hud{left:44%}}@media(min-width:761px) and (max-width:1000px){#game aside{padding:8px}}
@@ -199,14 +200,13 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
 </section>
 
 <div id="trophies" hidden role="dialog" aria-modal="true" aria-labelledby="trT"><div class="box">
- <h2 id="trT">Troféus</h2>
+ <div class="top"><h2 id="trT">Troféus</h2><button id="bkClose">Fechar</button></div>
  <div id="shelf"></div>
  <h3>Backup</h3>
  <p class="note">Leva seus troféus, recordes, número e cor para outro aparelho. Os hologramas não vão junto.</p>
  <label for="bkCode">Código deste aparelho</label><textarea id="bkCode" readonly rows="3" spellcheck="false"></textarea><button id="bkCopy">Copiar código</button>
  <label for="bkPaste">Código de outro aparelho</label><textarea id="bkPaste" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Cole aqui"></textarea><button id="bkUse">Trazer para cá</button>
  <p id="bkMsg" role="status"></p>
- <button id="bkClose">Fechar</button>
 </div></div>
 
 <!-- 2. setup -->

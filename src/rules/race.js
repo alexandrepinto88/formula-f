@@ -36,7 +36,7 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
     for (const r of rivals.cars) { const d = rel(r.s - pl.s), gap = d - L; if (d > 0 && gap < 60 && Math.abs(r.lat - pl.lat) < W + .2) S.cap = Math.min(S.cap, gap < 1.5 ? Math.max(0, r.v - 1) : Math.sqrt(r.v ** 2 + 16 * (gap - 1.5))); }
   }
   let lost = 0; // steering help: how long the car has been going nowhere with the throttle down
-  function update(dt, now, gas) {
+  function update(dt, now, gas, brk, up) {
     const a = now, k = a.k, h = headOf(k);
     if (phase === 'grid') {
       if (dt) { t += dt; S.drag = S.t; const n = clamp(Math.floor(t - 1.6), 0, 5); if (n !== lit) { lit = n; setLamps(n); on.lights(n); } if (t >= out) { phase = 'race'; S.hold = false; S.drag = -9; S.lapOn = true; setLamps(0); on.go(); } }
@@ -49,7 +49,7 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
       } else { prog += jump; prev = a.s; S.s = a.s; if (a.d < WD[a.side][k] + 1.5) good = a.s; }
       if (S.auto && phase === 'race') helped = true;
       // steering help: against a wall, or turned round by a knock, the car comes back to the road by itself
-      if (S.help && !S.auto && !S.pit) { lost = gas && (Math.abs(S.v) < 2.5 || Math.cos(S.h - h) < -.2) ? lost + dt : Math.max(0, lost - 2 * dt); if (lost > 1.4) { lost = 0; put(prev); say('De volta para a pista!'); } }
+      if (S.help && !S.auto && !S.pit) { lost = up && (Math.abs(S.v) < 2.5 || Math.cos(S.h - h) < -.2) ? lost + dt : Math.max(0, lost - 2 * dt); if (lost > 1.4) { lost = 0; put(prev); say('De volta para a pista!'); } }
       const full = Math.floor(prog / TL);
       if (phase === 'race' && full > done) {
         const over = Math.min(dt, (prog - full * TL) / Math.max(1, S.v)); done = full; S.last = S.lapT - over; S.lastBot = false; if (full > 1 || slot.p < 0) S.best = S.best ? Math.min(S.best, S.last) : S.last; S.lapT = over;

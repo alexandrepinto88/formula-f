@@ -93,7 +93,8 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
       const a = cars[i], b = cars[j]; if (a.ghost || b.ghost) continue; const d = rel(b.s - a.s), w = b.lat - a.lat; if (Math.abs(d) >= LEN || Math.abs(w) >= 2 * HW) continue;
       const ew = 2 * HW - Math.abs(w), ed = LEN - Math.abs(d), sg = Math.sign(w) || 1;
       if (ed < ew * 1.5) { const [back, front] = d > 0 ? [a, b] : [b, a]; back.v = Math.min(back.v, Math.max(0, front.v - .4)); back.p -= Math.min(ed, 3 * dt); back.s = mod(back.p); }
-      else { const m = Math.min(ew / 2, 2.5 * dt); a.lat = clamp(a.lat - sg * m, -(mix(WD[1], a.s) - HW), mix(WD[0], a.s) - HW); b.lat = clamp(b.lat + sg * m, -(mix(WD[1], b.s) - HW), mix(WD[0], b.s) - HW); }
+      else { const m = Math.min(ew / 2, 2.5 * dt); a.lat = clamp(a.lat - sg * m, -(mix(WD[1], a.s) - HW), mix(WD[0], a.s) - HW); b.lat = clamp(b.lat + sg * m, -(mix(WD[1], b.s) - HW), mix(WD[0], b.s) - HW);
+        if (2 * HW - Math.abs(b.lat - a.lat) > .25) { const [back, front] = d > 0 ? [a, b] : [b, a]; back.v = Math.min(back.v, Math.max(0, front.v - 2)); } } // no room to part sideways: the one behind lets go
     }
     cars.forEach(pose);
   }
@@ -128,7 +129,7 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
         if (along > 0) r.v += along; r.lv = clamp(r.lv + j * nq, -5, 5); if (j > .5) bump = Math.max(bump, 1.5 + j * 2.2);
       }
       // apart again at once: half each, or all of it on the one that has room
-      const m = Math.min(deep, (10 + Math.abs(into)) * dt), lim = [-(mix(WD[1], r.s) - HW), mix(WD[0], r.s) - HW], to = clamp(r.lat + nq * m * .5, Math.min(lim[0], r.lat), Math.max(lim[1], r.lat)) - r.lat, across = nq * m;
+      const m = Math.min(deep, (10 + Math.abs(into)) * dt), lim = [-(mix(WD[1], r.s) - HW - .15), mix(WD[0], r.s) - HW - .15] /* the same limits as in step */, to = clamp(r.lat + nq * m * .5, Math.min(lim[0], r.lat), Math.max(lim[1], r.lat)) - r.lat, across = nq * m;
       let mine = across - to; if (mine > pl.room[0]) mine = Math.max(0, pl.room[0]); if (-mine > pl.room[1]) mine = -Math.max(0, pl.room[1]); // mine > 0: the player goes left
       S.x -= t.x * nt * m * .5 + q.x * mine; S.z -= t.z * nt * m * .5 + q.z * mine;
       r.lat = clamp(r.lat + across - mine, Math.min(lim[0], r.lat), Math.max(lim[1], r.lat)); r.p += nt * m * .5; r.s = mod(r.p); r.rub = Math.min(1.5, r.rub + 2 * dt); pose(r);

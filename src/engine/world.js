@@ -70,7 +70,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   const ev = { onLapReset: () => { }, onPitChange: () => { } };
   const world = {
     trk, S, K, scene, cam, renderer, veh, M, sound, pit, phys, scen, bars, boards, junk, vehData, PAINTS, COMP: pit.COMP, STOP, tBuild, weather, tv,
-    rules: null, // set by the game: { update(dt, now, gas, brk), after() }
+    rules: null, // set by the game: { update(dt, now, gas, brk, up: the player's own pedal), after() }
     snap() { snap = true; },
     place,
     spot: null, // a race's grid slot { s, off }, instead of practice's starting place
@@ -103,7 +103,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   world.step = dt => {
     const h0 = S.hold && [S.x, S.z, S.h], r = phys.step(S, K, dt, hooks); if (h0) { [S.x, S.z, S.h] = h0; S.v = 0; } // on the grid: the engine revs, the car waits for the lights
     const now = at(S.x, S.z, S.s);
-    world.rules?.update(dt, now, r.gas, r.brk); S.s = now.s; // the lap position is also the hint for the next step's lookups (crossover)
+    world.rules?.update(dt, now, r.gas, r.brk, K.up); S.s = now.s; // the lap position is also the hint for the next step's lookups (crossover)
     // car on the ground
     const f = V(Math.cos(S.h), 0, -Math.sin(S.h)), rr = V(-f.z, 0, f.x), h4 = (a, b) => trk.gyAt(S.x + f.x * a + rr.x * b, S.z + f.z * a + rr.z * b, S.s);
     let a1 = h4(DM.front, 0), b1 = h4(DM.rear, 0), r1 = h4(0, DM.halfTrack), l1 = h4(0, -DM.halfTrack);
@@ -141,10 +141,12 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
       const dx = px - S.x, dz = pz - S.z; if (dx * dx + dz * dz > 100) continue;
       const fx = Math.cos(S.h), fz = -Math.sin(S.h), lx = dx * fx + dz * fz, lz = -dx * fz + dz * fx, ex = DM.halfLength + r - Math.abs(lx), ez = DM.halfWidth + r - Math.abs(lz);
       if (ex <= 0 || ez <= 0) continue;
-      if (ex < ez) { // nose or tail into it: back off it and stop, with a small bounce
+      if (ex < ez && ez > .7) { // nose or tail into it: back off it and stop, with a small bounce
         S.x -= fx * Math.sign(lx) * ex; S.z -= fz * Math.sign(lx) * ex;
         if (Math.sign(S.v) === Math.sign(lx) && Math.abs(S.v) > .3) { const hit = Math.abs(S.v); S.v = -Math.sign(lx) * Math.min(1.5, hit * .1); sound.thud(Math.min(hit, 30)); S.diveV -= .8 * Math.sign(lx); }
-      } else { S.x += fz * Math.sign(lz) * ez; S.z -= fx * Math.sign(lz) * ez; S.v *= .9; if (Math.abs(S.v) > 3) sound.thud(Math.abs(S.v) * .3); } // brushed along its side
+      } else { // a glancing touch: pushed aside, the nose turned away (a row of posts, like Monza's old bridge, then works as a wall)
+        const out = Math.min(ez, (Math.abs(S.v) + 3) * dt); S.x += fz * Math.sign(lz) * out; S.z -= fx * Math.sign(lz) * out; if (lx * S.v >= 0 && Math.abs(lx) > 1) S.h += Math.sign(lz) * Math.sign(lx) * Math.min(.03, 1.5 * dt);
+        if (Math.abs(S.v) > 4) S.v *= Math.exp(-6.3 * dt); if (Math.abs(S.v) > 3) sound.thud(Math.abs(S.v) * .3); } // brushed along its side: it slows down to a crawl, never to a stop
     }
     if (junk) junk.step(dt, S, tyres, sp => { S.v *= .97; S.heaveV += .6; S.rollV += (rnd() - .5) * .8; S.vy = Math.max(S.vy, 2.6 + Math.min(2.4, sp * .06)); sound.crunch(sp); });
     if (junk && dt) { const hit = sp => sound.thud(Math.min(sp, 15)); pit.knockSigns(dt, S, DM, hit); boards.knock(dt, S, DM, hit); } // the truck knocks signs and boards over
@@ -166,9 +168,11 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
   // automatic quality: if frames are slow for a while, draw fewer pixels, then drop soft shadows, then use the simple models for all but the nearest rivals
   let slowT = 0, fastT = 0, level = 0;
   world.quality = frameMs => {
-    if (frameMs > 45) { slowT += frameMs / 1000; fastT = 0; } else { fastT += frameMs / 1000; slowT = Math.max(0, slowT - frameMs / 4000); }
+    if (frameMs > 37) { // slower than 27 a second (a phone saving battery runs at a steady 30)
+      slowT += frameMs / 1000; fastT = 0; } else { fastT += frameMs / 1000; slowT = Math.max(0, slowT - frameMs / 4000); }
     if (slowT > 3 && level < (rivalCars ? 5 : 4)) {
       level++; slowT = 0;
+      if (level <= 3 && pixelRatio <= .6) level = 4; // no pixels left to save
       if (level <= 3) { pixelRatio = Math.max(.6, pixelRatio * .75); renderer.setPixelRatio(pixelRatio); world.size(); }
       else if (level === 5) rivalCars.simple(); else { renderer.shadowMap.type = T.BasicShadowMap; sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     }

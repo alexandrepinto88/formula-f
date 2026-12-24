@@ -107,7 +107,7 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   if (S.help) $('tip').textContent = 'Ajuda no volante: o carro faz as curvas. Você acelera e freia.';
   listen($('askAgain'), 'click', () => { $('ask').hidden = true; onAgain(); });
   listen($('askFly'), 'click', () => { if (R) return; if (!$('ask').hidden) stay(); setAuto(false); world.flying(); say('Volta lançada: a volta começa a contar na linha.'); });
-  let wrT = 0; on.push(() => { $('wrong').hidden = true; });
+  let wrT = 0, still = 0; on.push(() => { $('wrong').hidden = true; });
   const holoBtn = () => $('holo').setAttribute('aria-pressed', rules.holoOn);
   holoBtn(); click('holo', () => { const v = rules.toggleHolo(); holoBtn(); if (v) say(rules.ghost ? 'Holograma: verde acelera, branco solta, vermelho freia.' : 'Feche uma volta completa e ela vira o holograma.'); });
   rules.say = say;
@@ -154,6 +154,8 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
     S.tv = S.auto && tvOn && !S.hold; if ($('tv').hidden === !!S.auto) { $('tv').hidden = !S.auto; seat(); } $('tv').setAttribute('aria-pressed', tvOn); // the TV camera only while the autopilot drives
     if ((kT -= dt) <= 0 || !dt) { kT = .1; $('kmh').textContent = Math.round(Math.abs(S.v) * 3.6); } dial(); pitPanel(); // speed: ten times a second, calm to read
     if ((mT -= dt) <= 0 || !dt) { mT = .05; const gm = world.ghostMesh(); map.draw(S, now.k, namesOn, quiet, gm && gm.holo.visible ? { x: gm.holo.position.x, z: gm.holo.position.z, colour: gm.colour() } : null, R?.rivals.cars); }
+    // the throttle down and going nowhere for a while: tell how to get back
+    still = K.up && !S.auto && !S.pit && !S.hold && Math.abs(S.v) < 1.2 ? still + dt : 0; if (still > 3.5) { still = -8; say(isSmall() ? 'Preso? Toque em "Pista" para voltar.' : 'Preso? Clique em "Pista" (ou tecle R) para voltar.'); }
     // the wrong way, for half a second or more: a big sign; it goes as soon as the car turns round
     wrT = map.wrongWay(S, now.k) ? wrT + dt : 0; $('wrong').hidden = wrT < .5;
     if (R) {

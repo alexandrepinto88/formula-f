@@ -11,7 +11,8 @@ export function encode({ trophies = {}, best = {} }, num = 7, paint = 0) {
 }
 // null when anything at all is off: a mistyped or cut code never gets in
 export function decode(text) {
-  const s = String(text).replace(/\s+/g, '').toLowerCase(), m = /^ff2-([0-3]{30})-((?:[0-9a-z]{1,7}\.){19}[0-9a-z]{1,7})-(\d{1,2})\.(\d{1,2})-([0-9a-z]{7})$/.exec(s);
+  // spaces, line breaks and invisible characters go; whatever a messaging app put before or after the code is ignored
+  const s = String(text).slice(0, 5000).replace(/[\s\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]+/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').toLowerCase(), m = /ff2-([0-3]{30})-((?:[0-9a-z]{1,7}\.){19}[0-9a-z]{1,7})-(\d{1,2})\.(\d{1,2})-([0-9a-z]{7})/.exec(s);
   if (!m || check(`${m[1]}-${m[2]}-${m[3]}.${m[4]}`) !== m[5]) return null;
   const trophies = {}, best = {}, num = +m[3], paint = +m[4]; if (num < 1) return null;
   [...m[1]].forEach((d, i) => { if (+d) trophies[T_KEYS[i]] = RANK[d - 1]; });

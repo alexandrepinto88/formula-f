@@ -37,7 +37,7 @@ export const store = {
   // a better trophy replaces a worse one, never the reverse; returns true when this one is new or better
   setTrophy(key, medal) { return change(() => { if (RANK.indexOf(medal) <= RANK.indexOf(data.trophies[key])) return false; data.trophies[key] = medal; return true; }); },
   // a backup code from another device: the better trophy and the better lap stay, whichever side they come from
-  merge(d) { const n = { trophies: 0, best: 0 }; change(() => { for (const [k, m] of Object.entries(d.trophies)) if (RANK.indexOf(m) > RANK.indexOf(data.trophies[k])) { data.trophies[k] = m; n.trophies++; } for (const [k, t] of Object.entries(d.best)) if (!(+data.best[k] <= t)) { data.best[k] = t; n.best++; } data.settings.num = d.num; data.settings.paint = d.paint; }); n.kept = kept; return n; },
+  merge(d) { const n = { trophies: 0, best: 0, look: 0 }; change(() => { for (const [k, m] of Object.entries(d.trophies)) if (RANK.indexOf(m) > RANK.indexOf(data.trophies[k])) { data.trophies[k] = m; n.trophies++; } for (const [k, t] of Object.entries(d.best)) if (!(+data.best[k] <= t)) { data.best[k] = t; n.best++; } n.look = +(data.settings.num ?? 7) !== d.num || +(data.settings.paint ?? 0) !== d.paint; data.settings.num = d.num; data.settings.paint = d.paint; }); n.kept = kept; return n; },
   ghost(key) { try { return JSON.parse(raw.get('ff2.ghost.' + key) || 'null'); } catch { return null; } },
   // the hologram is the best lap: a slower one never replaces it, even if another tab saved the better one
   setGhost(key, g) { const o = this.ghost(key); if (o && o.t > 30 && Array.isArray(o.p) && o.t < g.t) return false; return raw.set('ff2.ghost.' + key, JSON.stringify(g)); },

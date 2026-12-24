@@ -34,12 +34,15 @@ export function makePhysics(trk, veh, dims) {
     if (S.pit) { /* the pit lane drives the car */ }
     else if (S.auto || S.help) { // help (easy races): the car steers itself, the player only has the pedals
       const L = 6 + S.v * .3, q = ix(k + Math.round(L / SS)), of = S.exitRoad ? laneD(pu(q * SS)) * ps : S.aim || 0 /* races: metres to the right, to go round a slower car */, p = { x: P[q].x + Nr[q].x * of, z: P[q].z + Nr[q].z * of }, er = wrap(Math.atan2(-(p.z - S.z), p.x - S.x) - S.h), D2 = Math.hypot(p.x - S.x, p.z - S.z);
+      if (S.help && gas && brk) { if (S.v > 8) gas = 0; else brk = 0; } // both pedals: it slows down, but never stands still
       const pl = S.exitRoad ? planX : plan, vt = Math.min(pl[k], pl[ix(k + 1)], S.cap ?? Infinity); if (S.auto) { gas = S.v < vt ? 1 : 0; brk = S.v > vt + 1 ? 1 : 0; }
       // the help also lifts the throttle where the car is too fast for the corner ahead. Braking stays with the player: without it the car still runs wide after a long straight
       if (S.help && !S.auto && S.v > vt + 2) gas = 0;
       // the help brings the car back after it ran wide: it slows down on the grass, and turns towards the road if it stopped against something
       if (S.help && !S.auto && off) { if (S.v > 25) { gas = 0; brk = 1; } if (gas && Math.abs(S.v) < 9) { S.h += clamp(er, -1.6 * dt, 1.6 * dt); if (Math.abs(er) > .5) gas = 0; } }
-      S.steer += clamp(clamp(S.v < -.5 ? 0 : Math.atan(2 * LB * Math.sin(er) / D2), -lim, lim) - S.steer, -2.5 * dt, 2.5 * dt);
+      // backwards with the help: the tail follows the road
+      const back = -1.5 * wrap(headOf(k) - clamp((a0.side ? -a0.d : a0.d) * .08, -.5, .5) - S.h);
+      S.steer += clamp(clamp(S.v < -.5 ? back : Math.atan(2 * LB * Math.sin(er) / D2), -lim, lim) - S.steer, -2.5 * dt, 2.5 * dt);
     } else { const want = turn * lim, r = Math.max(lim, .02) * (turn && Math.sign(turn) !== -Math.sign(S.steer) ? 3.6 : 7) * dt; S.steer += clamp(want - S.steer, -r, r); }
     const gy = (x, z) => trk.gyAt(x, z, S.s), f0x = Math.cos(S.h), f0z = -Math.sin(S.h), yF = gy(S.x + f0x * AXL, S.z + f0z * AXL), yB = gy(S.x - f0x * AXL, S.z - f0z * AXL), slope = (yF - yB) / (2 * AXL), av = Math.abs(S.v);
     let acc = 0;
@@ -73,7 +76,7 @@ export function makePhysics(trk, veh, dims) {
     {
       const a = at(S.x, S.z, S.s), b = side[a.side], over = a.d - (b.B[a.k] - railIn);
       if (!S.pit && b.has[a.k] && over > 0 && a.d < CAP - 1) {
-        const nx = Nr[a.k].x * b.nsign, nz = Nr[a.k].z * b.nsign, inc = (Math.cos(S.h) * nx - Math.sin(S.h) * nz) * Math.sign(S.v);
+        const nx = Nr[a.k].x * b.nsign, nz = Nr[a.k].z * b.nsign, inc = (Math.cos(S.h) * nx - Math.sin(S.h) * nz) * (S.help && Math.abs(S.v) < .05 ? 0 : Math.sign(S.v)); // stopped is stopped: a speed of -1e-22 made the rail turn the nose against the steering help
         const m = Math.min(over, (Math.abs(S.v) + 12) * dt); S.x -= nx * m; S.z -= nz * m;
         // version 1: a steep hit bounces the car back, a glancing one scrapes it to a crawl. Monaco ("slide"): rails all
         // round, so a hit slows the car and turns it along the rail instead, and it carries on

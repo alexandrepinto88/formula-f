@@ -3,9 +3,9 @@ import { $ } from '../util.js';
 import { cup, TROPHY, LEVELS, VEHICLES } from './home.js';
 import { encode, decode } from '../rules/backup.js';
 
-export function openTrophies({ store, tracks, onChange }) {
+export function openTrophies({ store, tracks, onChange, onClose }) {
   const box = $('trophies'), msg = $('bkMsg'), code = $('bkCode'), paste = $('bkPaste'), back = document.activeElement;
-  const say = (m, bad) => { msg.textContent = m; msg.classList.toggle('bad', !!bad); };
+  const say = (m, bad) => { msg.textContent = m; msg.classList.toggle('bad', !!bad); if (m) msg.scrollIntoView({ block: 'nearest' }); };
   function fill() {
     store.sync(); const d = store.data, t = $('shelf'); t.textContent = '';
     for (const v of VEHICLES) {
@@ -16,11 +16,12 @@ export function openTrophies({ store, tracks, onChange }) {
     }
     code.value = encode(d, +store.setting('num', 7) || 7, +store.setting('paint', 0) || 0);
   }
-  fill(); say(''); paste.value = ''; box.hidden = false; $('bkClose').focus({ preventScroll: true });
-  const close = () => { box.hidden = true; removeEventListener('keydown', esc, true); back?.focus?.({ preventScroll: true }); };
+  fill(); say(''); paste.value = ''; box.hidden = false; box.firstElementChild.scrollTop = 0; $('home').inert = true; $('bkClose').focus({ preventScroll: true });
+  // shut: also called when the browser's back button closes the box; close: the player's own button
+  const shut = () => { box.hidden = true; $('home').inert = false; removeEventListener('keydown', esc, true); back?.focus?.({ preventScroll: true }); }, close = () => { shut(); onClose(); };
   const esc = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
   addEventListener('keydown', esc, true);
-  $('bkClose').onclick = close; box.onpointerdown = e => { if (e.target === box) close(); };
+  $('bkClose').onclick = close; box.onpointerdown = e => { if (e.target === box) { e.preventDefault(); close(); } };
   $('bkCopy').onclick = async () => {
     try { await navigator.clipboard.writeText(code.value); say('Código copiado. Cole no outro aparelho, nesta mesma tela.'); }
     catch { code.focus(); code.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { } say(ok ? 'Código copiado. Cole no outro aparelho, nesta mesma tela.' : 'Não consegui copiar sozinho. O código está selecionado: copie com o menu do aparelho.', !ok); }
@@ -29,6 +30,8 @@ export function openTrophies({ store, tracks, onChange }) {
     if (!paste.value.trim()) return say('Cole o código do outro aparelho no campo acima.', true);
     const d = decode(paste.value); if (!d) return say('Esse código não confere. Copie de novo, inteiro, do começo ao fim.', true);
     const n = store.merge(d); paste.value = ''; fill(); onChange();
-    say(!n.kept ? 'O navegador não deixou gravar. O que veio vale só até fechar a página.' : n.trophies + n.best ? `Pronto: ${n.trophies} ${n.trophies === 1 ? 'troféu' : 'troféus'} e ${n.best} ${n.best === 1 ? 'recorde' : 'recordes'} vieram para cá.` : 'Tudo o que estava no código já estava aqui, igual ou melhor.', !n.kept);
+    const got = [n.trophies && `${n.trophies} ${n.trophies === 1 ? 'troféu' : 'troféus'}`, n.best && `${n.best} ${n.best === 1 ? 'recorde' : 'recordes'}`, n.look && 'o número e a cor'].filter(Boolean), list = got.length > 1 ? `${got.slice(0, -1).join(', ')} e ${got.at(-1)}` : got[0];
+    say(!n.kept ? 'O navegador não deixou gravar. O que veio vale só até fechar a página.' : got.length ? `Pronto. Veio para cá: ${list}.` : 'Tudo o que estava no código já estava aqui, igual ou melhor.', !n.kept);
   };
+  return shut;
 }
