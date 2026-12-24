@@ -73,6 +73,7 @@ He won on hard at the first or second try (Interlagos F1 in the rain, Monaco F1,
 - **Steering help:** it never lifts or brakes any more (owner's rule): with the throttle held the car runs wide and comes back.
 - **TV camera** (`src/engine/tv.js`, `data/tv.json`, made by `tools/bake_tv.py`): only fixed cameras, from places that really see the car. Before, one blocked look switched to a camera flying behind the car until the next stretch. Checked on five tracks: no moving shot, car hidden 0 to 1.3% of the time. Run the tool again after changing a track.
 - **Gravel, F1** (`gravelDrag` 1, 0.35; version 1 had 4, 0.42): it crawled at 33 km/h at most, and one mistake lost the race. From running straight on at 180 km/h to being back on the road at 100: about 5.5 s, 7.5 before.
+- **Grass, F1** (`grassDrag` 2.5, 0.2; version 1 had 1.5, 0.14): at 150 km/h it cost almost nothing, so cutting across it paid.
 - The body no longer dives or squats while the car stands still (on the grid, or braking at a standstill).
 - Sound switches (and Q, T) work on the podium and over the result table. "Valendo" shows rivals and laps greyed. When leading, the position box shows the car behind and its gap. Podium lit like the race, lighter gold.
 
@@ -221,14 +222,14 @@ Asked for or noticed by the owner:
 - Monaco: proper modelled buildings instead of painted boxes; the palms still look odd ("meio esquisito"), left on purpose.
 - Graphics in general (the point of version 3).
 
-- Leaderboard like on television, on computers, with a switch: every position and gap at the left. His idea; he also mentioned a small mirror or a key to look back, with a switch (a mirror draws the scene twice: heavy on phones; a "look back" key is cheap).
+- **Leaderboard** (he decided: version 3) like on television, on computers, with a switch: every position and gap at the left. His idea; he also mentioned a small mirror or a key to look back, with a switch (a mirror draws the scene twice: heavy on phones; a "look back" key is cheap).
 - The cards on the home screen show the trophy of the level chosen on the *next* screen, which he found odd but acceptable (the trophies screen shows them all).
 - Rain: the car drifts all the time instead of gripping and then letting go. He accepts it for a keyboard game.
 
 Known gaps, never asked for but worth deciding with him:
 - Rivals have no engine sound.
 - The two leftovers of the QA (wave 4 section above).
-- Difficulty was tuned on 24 December (section above) and waits for his verdict. `data/difficulty.json` holds the target times and `tools/calibrate_difficulty.mjs` turns them into skills.
+- Difficulty was tuned on 24 December (section above) and he approved it: on hard he won at Interlagos (his home track, 1:11 laps against 1:17) by 6.6 s, with 22 s from second to last, and came second at Suzuka. His friends will play too: their results are the next check. `data/difficulty.json` holds the target times and `tools/calibrate_difficulty.mjs` turns them into skills.
 - Full physics for rivals near the player (SPEC 6 asked for it; version 2 has rails with offsets and a contact model).
 - Monaco: the autopilot clips the tyres at the Nouvelle Chicane.
 - Interlagos on phones: 407,000 triangles on average, peaks of 488,000 (budget 400,000); the ground mesh alone is 166,000.

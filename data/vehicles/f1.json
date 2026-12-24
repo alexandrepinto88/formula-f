@@ -22,8 +22,8 @@
  "coast": 3,
  "kerbDrag": [1, 0.05],
  "grassDrag": [
-  1.5,
-  0.14
+  2.5,
+  0.2
  ],
  "gravelDrag": [
   1,
