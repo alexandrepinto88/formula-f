@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** version 2 is finished and frozen (tag `v2.0`, 24 December 2026). Work on it has stopped, except for bugs the owner or his friends report. Version 3, graphics first, is another agent's job: **start at `docs/V3_START_HERE.md`**, then read "Pending for version 3" and "Tuning with the owner playing" below.
+**Now:** version 2 is finished and frozen (24 December 2026; the game's last change is commit `1fe8acc`, "versão 24/12 16:15"). Work on it has stopped, except for bugs the owner or his friends report. Version 3, graphics first, is another agent's job: **start at `docs/V3_START_HERE.md`**, then read "Pending for version 3" and "Tuning with the owner playing" below.
 
 ## Done
 

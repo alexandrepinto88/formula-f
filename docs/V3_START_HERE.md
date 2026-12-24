@@ -1,6 +1,6 @@
 # Start here: version 3 of Fórmula F
 
-Version 2 is finished and frozen (tag `v2.0`, 24 December 2026). You are building version 3: **the same game with far better graphics**. This page tells you what exists, what the owner wants, what to keep, and what will bite you. Then read `docs/PROGRESS.md` ("Pending for version 3" and "Tuning with the owner playing"), and `docs/SPEC.md` for the rules of the game itself.
+Version 2 is finished and frozen (24 December 2026; the game's last change is commit `1fe8acc`, shown on its home screen as "versão 24/12 16:15"). You are building version 3: **the same game with far better graphics**. This page tells you what exists, what the owner wants, what to keep, and what will bite you. Then read `docs/PROGRESS.md` ("Pending for version 3" and "Tuning with the owner playing"), and `docs/SPEC.md` for the rules of the game itself.
 
 - Play it: https://alexandrepinto88.github.io/formula-f/ (the foot of the home screen shows the version)
 - Version 1, the pilot: https://alexandrepinto88.github.io/f1-interlagos/

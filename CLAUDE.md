@@ -2,7 +2,7 @@
 
 Browser racing game, version 2 of a pilot. Read `docs/SPEC.md` before doing anything, then `docs/PROGRESS.md` to see where the work stopped.
 
-**Version 2 is finished** (tag `v2.0`). Here only bugs that the owner reports are fixed. For version 3 read `docs/V3_START_HERE.md` first.
+**Version 2 is finished** (24 December 2026). Here only bugs that the owner reports are fixed. For version 3 read `docs/V3_START_HERE.md` first.
 
 - Screen text in Brazilian Portuguese. Code, comments, commits and docs in English.
 - Talk to the owner in Brazilian Portuguese. He is not a developer: plain words, short, no jargon without a one-line explanation.
