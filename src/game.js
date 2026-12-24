@@ -45,7 +45,7 @@ export async function startGame({ track, settings, store, onExit, onAgain, onLos
   // the podium takes over the drawing until it is closed; the race stands still behind it
   let pod = null;
   const podium = {
-    open(res, me) { podium.close(); pod = makePodium({ renderer: world.renderer, res, me, vehicle: world.veh.car.clone(), kind: world.veh.kind, night, calm, env: world.scene.environment }); world.sound.fanfare(); },
+    open(res, me) { podium.close(); pod = makePodium({ renderer: world.renderer, res, me, vehicle: res.pos <= 3 ? world.veh.car.clone() : null, kind: world.veh.kind, night, calm, env: world.scene.environment }); world.sound.fanfare(); },
     close() { pod?.dispose(); pod = null; }, get on() { return !!pod; },
   };
   world.S.help = racing && settings.level === 'facil' && !!settings.help;

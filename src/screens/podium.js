@@ -40,7 +40,8 @@ function driver(colour, num, place, seed) {
   return { g, arms, head };
 }
 
-// res.rows: the finishing order; me: { colour, num }; vehicle: a copy of the player's vehicle; size: { length, height }
+// res.rows: the finishing order; me: { colour, num }; vehicle: a copy of the player's vehicle, or null when the player
+// is not one of the first three (then only the three drivers are there)
 export function makePodium({ renderer, res, me, vehicle, kind, night, calm, env, seed = 3 }) {
   const rnd = makeRnd(seed), scene = new T.Scene(), sky = night ? '#0d1630' : '#8fcdf2'; scene.background = new T.Color(sky); scene.fog = new T.Fog(sky, 24, 90);
   if (env) { scene.environment = env; scene.environmentIntensity = night ? .4 : .55; } // the race's own reflections: without them paint and metal look dark. They belong to the game, not disposed here
@@ -50,7 +51,7 @@ export function makePodium({ renderer, res, me, vehicle, kind, night, calm, env,
   const floor = add(new T.PlaneGeometry(160, 160), std(night ? '#3b404c' : '#9b9da3', { roughness: .95 }), [0, 0, 0]); floor.rotation.x = -Math.PI / 2;
   // back wall: a chequered band between two stripes
   const wall = tex(1024, 256, (c, w, h) => { c.fillStyle = '#15171c'; c.fillRect(0, 0, w, h); for (let i = 0; i < 32; i++) for (let j = 0; j < 3; j++) { c.fillStyle = (i + j) % 2 ? '#ffffff' : '#15171c'; c.fillRect(i * 32, 24 + j * 32, 32, 32); } c.fillStyle = '#ffc400'; c.fillRect(0, 0, w, 14); c.fillRect(0, 130, w, 8); c.fillRect(0, 244, w, 12); });
-  const truck = kind === 'truck', half = truck ? 3.3 : 4.8; // a narrower wall leaves the big truck in sight beside it
+  const truck = !!vehicle && kind === 'truck', half = truck ? 3.3 : 4.8; // a narrower wall leaves the big truck in sight beside it
   wall.repeat.x = half / 4.8; add(new T.BoxGeometry(half * 2, 2.4, .2), [std('#15171c'), std('#15171c'), std('#15171c'), std('#15171c'), std('#ffffff', { map: wall }), std('#15171c')], [0, 2.55, -1.5]);
   for (const s of [-1, 1]) add(new T.CylinderGeometry(.07, .07, 3.8, 10), std('#c3cad4', { metalness: .5 }), [s * (half - .1), 1.9, -1.5]);
   // the steps: second on the winner's right, third on the left
@@ -81,7 +82,7 @@ export function makePodium({ renderer, res, me, vehicle, kind, night, calm, env,
     // on an upright phone the camera stands further back and higher, and the F1 is parked in front of the steps
     const el = renderer.domElement, asp = (el.clientWidth || 16) / (el.clientHeight || 9), tall = asp < 1, d = tall ? clamp(6.3 / asp, 8.6, 14.5) : 8.6, a = (k ? Math.sin(t * .22) * .22 : .1) * (tall ? .6 : 1);
     if (vehicle) { if (tall && !truck) park(0, 4.1, -1.25); else if (truck) { vehicle.visible = !tall; park(6.7, -5.6, -1.95); } else park(4.6, -.4, -2.2); }
-    cam.aspect = asp; cam.position.set(Math.sin(a) * d, (tall ? 3.5 : 2.1) + (k ? Math.sin(t * .3) * .15 : 0), Math.cos(a) * d); cam.lookAt(tall ? 0 : truck ? 1.3 : .45, tall ? 1.5 : 1.75, 0); cam.updateProjectionMatrix();
+    cam.aspect = asp; cam.position.set(Math.sin(a) * d, (tall ? 3.5 : 2.1) + (k ? Math.sin(t * .3) * .15 : 0), Math.cos(a) * d); cam.lookAt(tall || !vehicle ? 0 : truck ? 1.3 : .45, tall ? 1.5 : 1.75, 0); cam.updateProjectionMatrix();
   }
   step(0);
   return {
