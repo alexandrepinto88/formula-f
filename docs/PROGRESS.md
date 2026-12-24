@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** stages 0, 1 and 2 done; stage 3 under way, one track at a time. Interlagos approved by the owner; Spa done and published, waiting for his opinion and his go-ahead for Suzuka.
+**Now:** version 2 is complete: every stage (0 to 7), five tracks, two vehicles, practice and races, day and night, dry and rain, podium, trophies, backup and easy-mode help are done and published. The owner is testing. After his last corrections, work on version 2 stops and version 3 starts from this file: read "Pending for version 3" first.
 
 ## Done
 
@@ -48,6 +48,16 @@ He finds it fun. He notes the truck is very big (it fills much of Monza's width)
 - More old cars, mostly where a truck that goes straight on at a corner ends up: for each corner where the autopilot brakes by 25 km/h or more, up to 6 cars in the run-off on the outside, the spots closest to the straight-on line first (at least 4.5 m off the road, 3 m short of the barrier, beside that part of the lap only), plus up to 10 in front of tyre walls; at most 52, at least 4.6 m apart. Monza now has 46 (6 at the Variante del Rettifilo), Interlagos 52.
 - The truck now rides over the cars and hops: each tyre climbs onto a car (a 0.8 m ramp up to 0.85 m, 0.5 m once flattened), which tilts and lifts the truck, and each crush throws it up 2.6 to 5 m/s (about 0.25 to 0.9 m high, gravity 14 m/s²); on landing the body squashes down and a thump plays. Crushing now starts when a tyre (or the truck's middle) reaches the car's outline. Visual only; the hologram does not hop.
 
+### Wave 4: contact, start horns, kerbs, podium, backup, easy help (stage 6)
+- **Contact between vehicles** (owner: hitting a car from behind or rubbing sideways cost far too much speed, and cars could enter each other and lock). `touch` in `src/engine/rivals.js` is new: oriented boxes, equal masses, only the speed *into* the other car is exchanged (56% of it, at most 12 m/s), the car in front is pushed forward (`push`, up to 8 m/s, fading in about a second), the boxes never overlap, and rubbing side by side costs nothing. The nose turns at most 0.06 rad per hit. A rival rubbed for 0.6 s with the player's nose ahead gives way. Room to the barriers is respected (`pl.room`). `tests/contact_sim.mjs` prints it: rubbing at 252 km/h stays at 252 (was 115), a hit from behind at 270 on 252 gives 268 and 271, overlap at most 1 cm (was 2 to 4 m).
+- **Start lights:** a short horn for each red light, a longer higher one when they go out (`light` in sound.js; heard if the engine or the crowd sound is on).
+- **Kerbs slow the vehicle a little** (`kerbDrag` in the vehicle files), F1 included: the owner's explicit yes, the one exception to "handling as in version 1" (SPEC section 1). The autopilot does not touch kerbs, so the proof lap is still 86.967. Records set before 24 December 2026 used free kerbs.
+- **Podium** (`src/screens/podium.js`): three drivers on the steps in their car's colour, number on the chest and back, cups, confetti (still and sparse with reduced motion), chequered wall, the player's own vehicle beside it, crowd and a short fanfare. Opens by itself after the flag when the player is in the first three, 14 s or "Pular" (or Space, Enter, Esc); "Ver o pódio" in the result table shows it for any position. It is a second scene drawn by the game's own renderer (no second WebGL context, for phones).
+- **"Troféus e backup"** (`src/screens/trophies.js`, `src/rules/backup.js`), a button on the home screen: all trophies by vehicle, track and level, and a code of about 95 characters with trophies, best laps, number and colour. Pasting it on another device keeps the better of each. A checksum refuses any mistyped or cut code. Holograms are not in it (too big), and the screen says so.
+- **"Ajuda no volante"** (setup screen, only on "Fácil"): the car steers itself (the autopilot's steering, `S.help` in physics.js) and goes round slower cars; the player has only the pedals, two big ones on a phone. The help also lifts the throttle when the car is too fast for the corner ahead but never brakes, so without braking the car runs wide after long straights; then it slows on the grass and drives back; if it is still stuck after 1.4 s it is put back on the road. Checked with the throttle held all the time and no braking: all ten track and vehicle pairs finish (one lap, 9 rivals), always first; full grid, 3 laps: third at Interlagos, first at Monaco. Trophies count, on easy only.
+- Quality step: after resolution and shadows, a device that is still slow gets the simple models for all but the nearest two rivals.
+- QA: see `docs/QA_REPORT.md`, round 3.
+
 ### Independent QA, first pass (owner's request, before wave 4)
 - Report: `docs/QA_REPORT.md` (0 blockers, 1 major, 11 minor). Fixed: a second open tab erased trophies and records (every change now starts from what is stored); Space restarted the race before the result could be read; Monaco's tyre stacks on the road edge; a rival stopped for good beside a player across the road; damaged saved values; panels overlapping on short windows (the compact layout now starts at 600 px of height); key L in the pause box; network failures reported as 3D failures; sliding a finger between the steering arrows; a message when the browser drops the 3D.
 - Partly: Interlagos on phones went from 431,000 to 407,000 triangles on average (peaks 488,000; budget about 400,000). The ground mesh alone is 166,000 there.
@@ -64,7 +74,6 @@ He finds it fun. He notes the truck is very big (it fills much of Monza's width)
 - TV camera (`src/engine/tv.js`): button "TV" (key Y) shown only while the autopilot drives; trackside cameras about every 280 m, a helicopter now and then, and a crane shot when something blocks the view. Leaving the autopilot goes back to the normal camera at once.
 - Engine and crowd sound on by default; the player's last choice is remembered.
 - Braking boards: Monaco's rule on all five tracks; 108 boards on the other four looked at in photos, one pair at Monza's bridge removed.
-- Not done, waiting for the owner's yes: kerbs slowing the car (would change the F1's dry handling).
 
 ### Wave 2: races (stage 5) and the "Contramão" sign
 - Setup screen: "Corrida" is open. "Valendo": 21 rivals, 3 laps (F1) or 2 (truck), player last, trophy for the first three. "Personalizada": 1 to 21 rivals, 1 to 99 laps, no trophy.
@@ -73,7 +82,7 @@ He finds it fun. He notes the truck is very big (it fills much of Monza's width)
 - `src/engine/rivalcars.js`: three instanced models (about 1,900 / 670 / 100 triangles for the F1), so all 21 are always drawn, in about 7 draw calls.
 - `src/rules/race.js`: grid, five red lights (HUD and gantry), laps, positions, result table. Coming out on another part of the lap puts the car back where it left the road. The pause box has "Recomeçar a corrida". Race laps do not count for the practice record or hologram. If the autopilot drove any part, no trophy. After the flag the autopilot takes over; rivals still racing get an estimated time.
 - Numbers: never two alike; the player's number buttons skip rivals' numbers.
-- Trophies are already saved (`store.setTrophy`; a better one replaces a worse one). The podium scene is wave 4. Rivals make no sound yet.
+- Trophies are saved with `store.setTrophy`; a better one replaces a worse one. Rivals make no sound.
 - "Contramão": a big red and white sign, one blink per second (the owner mentioned sensitivity to flicker), after half a second the wrong way, in practice and races; steady with reduced motion.
 - Tests: `tests/race_sim.mjs` runs whole races in Node: all ten track and vehicle pairs finish, no jams. In the browser, a stand-in player (autopilot, its plan scaled): F1 easy wins, F1 medium at autopilot pace 17th; Monaco trucks (8% faster) 22nd to 12th, so passing is possible there, by leaning on the rail. With 21 truck rivals passing is slow (medium, Interlagos: 11th; with 9 rivals: 5th).
 - Hard may be too hard: a simulated polite driver at 1:12.5 ends about 5th, against the SPEC's estimate of winning. Tune with the owner.
@@ -174,7 +183,7 @@ He likes the hop and the extra cars. He notes that the truck loses so little spe
 ## Known problems and limits
 - Not tested by Claude: sound (any of it, the truck's included), feel on a real phone, frame rate on a real phone (the workspace has no graphics card), fun.
 - The truck's old cars need run-off on the outside of braking corners or tyre walls with room in front: Monaco has none (no run-off), the other four have 46 to 52.
-- The truck is about 4 m wide; the owner noticed it fills much of the road at Monza. Kept as is for now; revisit when racing with several cars (stage 5, races).
+- The truck is about 4 m wide and fills much of the road; that is why "Valendo" with trucks has 9 rivals.
 - The truck is the same bicycle model as the F1: no body roll in the physics, no jumps (out of scope).
 - Monza's woods and stands are placed from estimates; the banking near the bridge is a simple tilted strip.
 - Version 1's crowd of individual people was replaced by painted crowd strips on the stands (much lighter); Interlagos looks slightly different from version 1 for that reason.
@@ -187,38 +196,25 @@ He likes the hop and the extra cars. He notes that the truck loses so little spe
 - The automatic quality step starts from full quality on every game.
 - GitHub Pages lets browsers keep a file for 10 minutes. Right after a push the owner's browser can still show the old version (Monaco showed "em breve" for him). The track list and track files are now checked with the server on every load (`cache: 'no-cache'`); the page and its code still follow the 10 minutes, so after an update: reload bypassing the cache (Cmd+Shift+R) or wait 10 minutes.
 
-## Next: four waves (the owner's order, 23 December 2026)
-The owner grouped what is left into four waves, by effort and value. Each wave ends published, with the link sent to him, and waits for his go-ahead. He moved races (stage 5) before night and rain (stage 4); SPEC section 7 has them the other way round. Estimates given to him (Claude's working time): in brackets.
-- Wave 1 (done, published): track cards ordered by lap time (15 min); the player's best lap on each card, per vehicle (45 min); difficulty on one screen only (20 min); Monster Truck at about 185 km/h with reverse up to 50 km/h (1 h).
-- Wave 2 (done, published; tuning with the owner): the big blinking "Contramão" warning (30 min); stage 5, races: 3 rivals, then 21; five red lights; unique numbers; maybe about 10 trucks; the trucks' funnel at the start; whether trucks can overtake at Monaco at all (8 to 10 h).
-- Wave 3 (done, published, except the kerbs): stage 4, night and rain on the five tracks, with grooved rain tyres (5 to 7 h); then every small item not in waves 1 and 2: F1 body movement (45 min), flying-lap restart (1 h), mini vehicle drawings on the home screen (45 min), braking boards on the other four tracks with a photo check (1 h), the TV camera for the autopilot (2 to 3 h), the truck's driver on the right at Suzuka (30 min). Also in wave 3 (owner, 23 December): kerbs that slow the car a little. Today a kerb counts as road (version 1's rule: off the road only past 1.6 m on a kerb, 0.4 m elsewhere), so it costs nothing. Note: SPEC keeps the dry F1 handling exactly as version 1, so this needs the owner's explicit yes for the F1 (or truck only).
-  Also in wave 3 (owner): engine and crowd sound on by default when a game starts (browsers only allow sound after a tap or key, "Ir para a pista" is one).
-- Done before wave 3, at the owner's request: truck steering (grip 12.5 instead of 9.5 at low speed, coast 3 instead of 1.8 m/s2, front wheels drawn turned more than they are, `steerShow`), and "Valendo" with trucks is now 9 rivals. Truck autopilot laps: Interlagos 2:09.4, Monaco 2:05.5, Monza 2:27.2, Suzuka 2:46.7, Spa 3:12.0 (truck records from before are easy to beat).
-- Wave 4: stage 6 (podium, trophies, backup, easy-mode help, phone polish; 3 to 5 h) and stage 7, the QA routine (4 to 6 h; only when the owner says so).
+## Pending for version 3 (everything not done in version 2)
+The owner's instruction: version 2 stops here for good; version 3 (graphics first) is done by another agent from this file.
 
-## At the very end of version 2 (owner's request, do not forget)
-Version 2 runs to the end: every stage, every track, every game mode. Then work on it stops for good: everything pushed to GitHub, and this file updated with everything still pending (backlog items not done, known problems, open questions), because the owner will start a version 3 (graphics and more) with another agent from this file.
+Asked for or noticed by the owner:
+- Monaco: proper modelled buildings instead of painted boxes; the palms still look odd ("meio esquisito"), left on purpose.
+- Graphics in general (the point of version 3).
 
-## Backlog from the owner (for later stages)
-- Races (stage 5): the start with five red lights (SPEC 2): they come on one by one, then all go out together and the race starts (owner's wording).
-- Races (stage 5): with Monster Trucks, the solid gantry posts make the start straight a funnel; the owner wants that (overtaking off the road is expected elsewhere).
-- Races (stage 5): every car has its own number, never repeated in a race. The player picks a number before going on track (it can still change during a lap); no rival gets that number.
-- Races with Monster Trucks: maybe about 10 trucks instead of 22, since the truck is huge (his suggestion; decide with him in stage 5).
-- Home screen, nice to have: a small drawing of a mini F1 car and a mini Monster Truck on the vehicle choice ("F1" / "Monster Truck"), so both can be seen there (owner's idea, not urgent; any time it fits).
-- Rain (stage 4), nice to have, near the end of the list: rain tyres on the cars, with visible grooves in the tread (owner's idea).
-- Wrong way: today only the map box says "Contramão!", which is easy to miss. The owner wants a big warning at the top middle of the screen, a red and white box that blinks "Contramão" (like in kart racing games).
-- F1 body movement (visual only, handling unchanged): a little more pitch forward on braking and back on the throttle, and a little roll in corners (less roll than pitch: the car sits low). Discreet. Today it is version 1's very small lean and dive.
-- Flying-lap restart: today "Largada" puts the car on the line at a standstill, so a test lap starts far slower than the hologram (or he reverses to the corners before the line). Wanted: a way to start a lap already at speed, about 15 s before the line. The screen is already full (12 buttons): candidates are a "Volta lançada" choice in the pause box, a long press on "Largada", or a practice setting on the setup screen. Decide with the owner.
-- Braking boards on the other four tracks: review them with the street rule's ideas at the end (Monaco only for now; the owner saw no problem on the wide circuits).
-- Monaco with Monster Trucks in races: the owner doubts there is room to overtake at all, even on the climb or in the tunnel. Test when races come (stage 5).
-- Version 3: proper buildings for Monaco (modelled, not painted boxes); this version only got a simple pass.
-- Near the end: a TV camera for the autopilot ("Automático", key F). High shots as from a helicopter, and cameras at points round each track that watch the car come, take the corner and go, then cut to the next one, like a TV broadcast; it can be a single automatic camera that moves itself. As soon as the player leaves the autopilot the camera goes back behind the car, or driving is impossible (owner's wording).
-- Very nice to have, at the very end (after the last stage is fine): at Suzuka the Monster Truck's driver sits on the right, as in Japan's cars (the F1 is unchanged; the other four countries drive with the wheel on the left).
+Known gaps, never asked for but worth deciding with him:
+- Rivals have no engine sound.
+- Difficulty: on his first races he won medium at Interlagos by 19 s ("bem tranquilo") and came 4th on hard in the rain at the first try (he thinks it can be won). Nothing was changed; `data/difficulty.json` holds the target times and `tools/calibrate_difficulty.mjs` turns them into skills.
+- Full physics for rivals near the player (SPEC 6 asked for it; version 2 has rails with offsets and a contact model).
+- Monaco: the autopilot clips the tyres at the Nouvelle Chicane.
+- Interlagos on phones: 407,000 triangles on average, peaks of 488,000 (budget 400,000); the ground mesh alone is 166,000.
+- The `flat` option in the bake is unused.
+- `legacy/v1-interlagos/index.html` is a playable copy of version 1 on the public site.
+- Driver, team and car names were removed from `docs/research` but remain in the git history.
+- Interlagos' measured data shows a 14% descent at the S do Senna, not cross-checked; it does not matter while version 1's geometry is used. Real widths of Monaco: no published figure found, 8 to 12 m estimated.
 
-## Open questions
-- Monaco with 22 Monster Trucks: does it jam?
-- Real Monaco widths: no published figure found, estimates of 8 to 12 m in use.
-- Interlagos measured data shows a 14% descent at the S do Senna: not cross-checked. It does not matter while version 1's geometry is used.
+Owner's rules that stay valid: he mentioned sensitivity to fast flicker, so nothing blinks more than once a second and numbers on screen change slowly; the TV camera must go back behind the car the moment the player drives; trophies only in "Valendo"; "Valendo" with trucks is 9 rivals (his choice); medium-size steps, published, with the link sent to him.
 
 ## How to check
 Serve the folder (`python3 -m http.server 8765 --bind 127.0.0.1`), then in `tests/`: `python3 lap_interlagos.py`, `python3 check_track.py <id>` and `python3 check_track.py <id> truck` for monza, spa and suzuka, `python3 check_layout.py`. See `tests/README.md`. Before pushing, also parse every source file as a module (`node --input-type=module --check < file`): plain `node --check` misses errors the browser reports.
