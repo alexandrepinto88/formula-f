@@ -2,6 +2,7 @@
 // wired to a world and its rules. Phones fold the menu while the car moves.
 import { clamp, fmt, fmt2, $ } from '../util.js';
 import { makeMap } from './map.js';
+import { drawFinishFlag } from './flag.js';
 
 // pause(on): freezes the game while the pause box is open
 export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, level, valid, test, pause = () => { } }) {
@@ -83,7 +84,7 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   world.ev.onPitChange = () => { $('box').setAttribute('aria-pressed', !!(S.pit || S.call)); };
   // ---------- race: position and lap, the lights, the result table
   const R = rules.race ? rules : null; document.body.classList.toggle('racing', !!R); $('rpos').hidden = !R; $('result').hidden = true; $('lamps').hidden = true; $('askAgain').hidden = !R; $('askFly').hidden = !!R;
-  const ord = n => n + 'º'; let resT = 0;
+  const ord = n => n + 'º', FLAG = 3; let resT = 0; // FLAG: seconds of chequered flag before the podium or the table
   const LV = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' }, MEDAL = { ouro: 'Ouro', prata: 'Prata', bronze: 'Bronze' };
   const lampsOn = n => { $('lamps').hidden = false; [...$('lamps').children].forEach((e, i) => e.classList.toggle('on', i < n)); };
   const flash = m => { const e = $('flash'); e.textContent = m; e.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { e.hidden = true; }, 1800); };
@@ -103,8 +104,8 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   }
   const podiumEnd = () => { if (!podium?.on) return; podium.close(); $('pod').hidden = true; document.body.classList.remove('podium'); showResult(race.res); };
   const podiumStep = dt => { podT += dt; if (podT > 14) podiumEnd(); };
-  const race = { lights: lampsOn, go: () => { $('lamps').hidden = true; flash('Valendo!'); }, last: () => flash('Última volta'), finish: res => { flash('Bandeirada!'); Object.keys(K).forEach(k => press(k, 0, true)); resT = 2.2; race.res = res; } };
-  if (R) { lampsOn(0); on.push(() => { clearTimeout(flash.t); for (const i of ['rpos', 'lamps', 'flash', 'result']) $(i).hidden = true; document.body.classList.remove('racing'); }); listen($('resAgain'), 'click', onAgain); listen($('resOut'), 'click', onExit); listen($('resPod'), 'click', () => podiumShow(race.res)); listen($('podSkip'), 'click', podiumEnd); on.push(() => { $('pod').hidden = true; document.body.classList.remove('podium'); }); }
+  const race = { lights: lampsOn, go: () => { $('lamps').hidden = true; flash('Valendo!'); }, last: () => flash('Última volta'), finish: res => { $('flash').hidden = true; $('finish').hidden = false; Object.keys(K).forEach(k => press(k, 0, true)); resT = FLAG; race.res = res; } };
+  if (R) { lampsOn(0); on.push(() => { clearTimeout(flash.t); for (const i of ['rpos', 'lamps', 'flash', 'result', 'finish']) $(i).hidden = true; document.body.classList.remove('racing'); }); listen($('resAgain'), 'click', onAgain); listen($('resOut'), 'click', onExit); listen($('resPod'), 'click', () => podiumShow(race.res)); listen($('podSkip'), 'click', podiumEnd); on.push(() => { $('pod').hidden = true; document.body.classList.remove('podium'); }); }
   document.body.classList.toggle('helped', !!S.help); on.push(() => document.body.classList.remove('helped'));
   if (S.help) $('tip').textContent = 'Ajuda no volante: o carro faz as curvas. Você acelera e freia.';
   listen($('askAgain'), 'click', () => { $('ask').hidden = true; onAgain(); });
@@ -166,7 +167,8 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
         const go = R.phase === 'race', q = go && R.next(), b = go && !q && R.behind(), who = q ? 'f' + q.num : b ? 'b' + b.num : ''; gapT -= .25;
         if (who !== gapOf || gapT <= 0 || !dt) { gapOf = who; gapT = 1; const x = q || b, sec = x && (x.lap ? '1 volta' : x.gap === null ? '' : `${x.gap.toFixed(1).replace('.', ',')} s`); $('rq').textContent = q ? `Nº ${q.num}${sec ? ` a ${sec}` : ''}` : b ? `Nº ${b.num} atrás${sec ? `, a ${sec}` : ''}` : go && R.pos === 1 ? 'Você lidera' : ''; }
       }
-      if (resT && dt && (resT = Math.max(0, resT - dt)) === 0) (race.res.pos < 4 && race.res.rows.length > 2 ? podiumShow : showResult)(race.res);
+      if (resT) drawFinishFlag($('finish'), FLAG - resT, FLAG, calm);
+      if (resT && dt && (resT = Math.max(0, resT - dt)) === 0) { $('finish').hidden = true; (race.res.pos < 4 && race.res.rows.length > 2 ? podiumShow : showResult)(race.res); }
     }
     hush(dt);
     // gap to the hologram: the average of the last 3 s, written once a second, so the hundredths do not race

@@ -5,7 +5,7 @@ import * as T from 'three';
 import { clamp, makeRnd } from '../util.js';
 
 const std = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .7, ...o });
-const METAL = ['#ffc21f', '#dfe5ec', '#d98a4a'];
+const METAL = ['#ffc21f', '#aeb9c7', '#d98a4a'];
 const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 const FONT = 'Saira,"Arial Black",Arial,sans-serif';
 const light = hex => { const c = new T.Color(hex); return c.r * .3 + c.g * .6 + c.b * .1 > .42; };

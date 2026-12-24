@@ -77,6 +77,7 @@ He won on hard at the first or second try (Interlagos F1 in the rain, Monaco F1,
 - **Gaps in seconds** (`src/rules/timing.js`): measured like real timing, which has a loop in the asphalt every 150 to 200 m. Every car's time over a point every 20 m is kept, and the gap is how long ago the car in front was where the one behind is now. Before it was distance divided by speed: at Monza a steady 14 s showed as anything from 6 to 53. The version 3 leaderboard can use the same table (`since(car, position, clock)`).
 - **Grass, F1** (`grassDrag` 2.5, 0.2; version 1 had 1.5, 0.14): at 150 km/h it cost almost nothing, so cutting across it paid.
 - The body no longer dives or squats while the car stands still (on the grid, or braking at a standstill).
+- End of a race: a marshal's chequered flag waves for 3 s (`drawFinishFlag` in flag.js) instead of the yellow "Bandeirada!" banner, then the podium or the table. Silver trophy darker.
 - Sound switches (and Q, T) work on the podium and over the result table. "Valendo" shows rivals and laps greyed. When leading, the position box shows the car behind and its gap. Podium lit like the race, lighter gold.
 
 ### Independent QA, first pass (owner's request, before wave 4)
