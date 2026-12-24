@@ -98,7 +98,7 @@ export function makeRivalCars({ trk, rivals, dims, kind, lite, calm }) {
   const nums = im(pg, nm);
 
   const V = () => new T.Vector3(), fx = V(), rz = V(), uy = V(), pos = V(), one = new T.Vector3(1, 1, 1), M = new T.Matrix4(), Q = new T.Quaternion(), MW = new T.Matrix4(), QW = new T.Quaternion(), ZA = new T.Vector3(0, 0, 1), pw = V(), up = V(), lean = new T.Quaternion(), XA = new T.Vector3(1, 0, 0);
-  const NEAR = lite ? 45 : 70, MID = lite ? 170 : 260, FAR = 1300, NMAX = lite ? 6 : 10, lvl = cars.map(() => 2), order = cars.map((_, i) => i), dist = new Float32Array(n), roll = new Float32Array(n), col = new T.Color();
+  let NEAR = lite ? 45 : 70, MID = lite ? 170 : 260, NMAX = lite ? 6 : 10; const FAR = 1300, lvl = cars.map(() => 2), order = cars.map((_, i) => i), dist = new Float32Array(n), roll = new Float32Array(n), col = new T.Color();
   // cam: the camera; dt: for the leaning of the trucks
   function draw(cam, dt) {
     cars.forEach((c, i) => { dist[i] = Math.hypot(c.x - cam.position.x, c.z - cam.position.z); }); order.sort((a, b) => dist[a] - dist[b]);
@@ -122,5 +122,5 @@ export function makeRivalCars({ trk, rivals, dims, kind, lite, calm }) {
     for (const [o, k] of [[near, a], [mid, b], [far, f], [wheels, w], [nums, a], [shade, sh]]) { o.count = k; o.visible = k > 0; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; } cell.needsUpdate = true;
   }
   const tris = { near: near.geometry.attributes.position.count / 3 + 4 * wheels.geometry.attributes.position.count / 3, mid: mid.geometry.attributes.position.count / 3, far: far.geometry.attributes.position.count / 3 };
-  return { group, draw, tris };
+  return { group, draw, tris, simple() { NEAR = 12; NMAX = 2; MID = lite ? 60 : 90; } }; // simple: for devices still slow after everything else
 }

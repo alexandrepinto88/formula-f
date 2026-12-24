@@ -5,6 +5,7 @@ import { store } from './store.js';
 import { renderHome } from './screens/home.js';
 import { renderSetup } from './screens/setup.js';
 import { startGame } from './game.js';
+import { openTrophies } from './screens/trophies.js';
 import { makeFlag } from './screens/flag.js';
 import { validGhost } from './rules/practice.js';
 import { fmt2 } from './util.js';
@@ -15,27 +16,31 @@ window.ff = { version: 2 };
 const READY = { vehicle: ['f1', 'truck'], mode: ['treino', 'corrida'], light: ['dia', 'noite'], weather: ['seco', 'chuva'] };
 // ?motor=gravado: the Monster Truck plays the recorded (tractor) engine, so the owner can compare it; not saved
 const SOUND = { recorded: new URLSearchParams(location.search).get('motor') === 'gravado' };
-const DEFAULTS = { vehicle: 'f1', level: 'medio', mode: 'treino', light: 'dia', weather: 'seco', kind: 'valendo', rivals: 21, laps: 3 };
+const DEFAULTS = { vehicle: 'f1', level: 'medio', mode: 'treino', light: 'dia', weather: 'seco', kind: 'valendo', rivals: 21, laps: 3, help: false };
 const settings = {};
 for (const k in DEFAULTS) settings[k] = store.setting(k, DEFAULTS[k]);
 // a bad saved value (or a future backup code) must never break the menus
 const OPTIONS = { level: ['facil', 'medio', 'dificil'], kind: ['valendo', 'personalizada'] };
 for (const k of ['vehicle', 'mode', 'light', 'weather']) if (!READY[k].includes(settings[k])) settings[k] = DEFAULTS[k];
 for (const k in OPTIONS) if (!OPTIONS[k].includes(settings[k])) settings[k] = DEFAULTS[k];
+settings.help = settings.help === true;
 settings.rivals = Math.min(21, Math.max(1, Math.round(+settings.rivals) || 21)); settings.laps = Math.min(99, Math.max(1, Math.round(+settings.laps) || 3));
 const setSetting = (k, v) => { settings[k] = v; store.set(k, v); };
 
 let tracks = [], game = null, busy = false;
 const screens = ['home', 'setup', 'game'];
 const flag = makeFlag($('home'));
-const show = id => { for (const s of screens) $(s).hidden = s !== id; window.scrollTo(0, 0); if (id === 'home') flag.start(); else flag.stop(); };
+const show = id => { $('trophies').hidden = true; for (const s of screens) $(s).hidden = s !== id; window.scrollTo(0, 0); if (id === 'home') flag.start(); else flag.stop(); };
 const trophyOf = id => store.data.trophies?.[`${settings.vehicle}.${id}.${settings.level}`] || null;
 // the player's best lap on a track with the picked vehicle, in any weather (0: none yet)
 const bestOf = id => Object.entries(store.data.best || {}).reduce((b, [k, v]) => k.startsWith(`${settings.vehicle}.${id}.`) && +v > 0 && (!b || +v < b) ? +v : b, 0);
 
+let cardsAgain = () => { };
 function home() {
   store.sync(); show('home');
-  renderHome({ tracks, settings, ready: READY, trophyOf, bestOf, onSetting: setSetting, onTrack: t => { history.pushState({ s: 'setup', t: t.id }, ''); setup(t); } });
+  cardsAgain = () => renderHome({ tracks, settings, ready: READY, trophyOf, bestOf, onSetting: setSetting, onTrack: t => { history.pushState({ s: 'setup', t: t.id }, ''); setup(t); } });
+  cardsAgain();
+  $('openTrophies').onclick = () => openTrophies({ store, tracks, onChange: () => { cardsAgain(); } });
 }
 // Offer, once per lap time, to bring version 1's best Interlagos lap and its hologram into this game (F1, dry).
 // Version 1's keys are only read; the copy goes to ff2.* keys.
@@ -99,7 +104,7 @@ addEventListener('popstate', e => {
   if (direct && READY.vehicle.includes(q.get('veiculo'))) settings.vehicle = q.get('veiculo'); // for the checks, not saved
   if (direct) { settings.weather = q.get('clima') === 'chuva' ? 'chuva' : 'seco'; settings.light = q.get('luz') === 'noite' ? 'noite' : 'dia'; }
   if (direct) settings.mode = q.get('modo') === 'corrida' ? 'corrida' : 'treino';
-  if (direct && settings.mode === 'corrida') { settings.kind = q.has('rivais') || q.has('voltas') ? 'personalizada' : 'valendo'; settings.rivals = Math.min(21, Math.max(1, +q.get('rivais') || 21)); settings.laps = Math.min(99, Math.max(1, +q.get('voltas') || 3)); if (OPTIONS.level.includes(q.get('nivel'))) settings.level = q.get('nivel'); settings.seed = +q.get('sorte') || 0; }
+  if (direct && settings.mode === 'corrida') { settings.kind = q.has('rivais') || q.has('voltas') ? 'personalizada' : 'valendo'; settings.rivals = Math.min(21, Math.max(1, +q.get('rivais') || 21)); settings.laps = Math.min(99, Math.max(1, +q.get('voltas') || 3)); if (OPTIONS.level.includes(q.get('nivel'))) settings.level = q.get('nivel'); settings.help = q.has('ajuda'); settings.seed = +q.get('sorte') || 0; }
   if (direct) { history.replaceState({ s: 'home' }, '', location.pathname); history.pushState({ s: 'game', t: direct.id }, ''); show('game'); play(direct, q.has('teste')); return; }
   history.replaceState({ s: 'home' }, ''); home();
 })();

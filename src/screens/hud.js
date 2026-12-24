@@ -4,7 +4,7 @@ import { clamp, fmt, fmt2, $ } from '../util.js';
 import { makeMap } from './map.js';
 
 // pause(on): freezes the game while the pause box is open
-export function makeHud(world, rules, store, { calm, onExit, onAgain, level, valid, test, pause = () => { } }) {
+export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, level, valid, test, pause = () => { } }) {
   const { S, K, trk, veh, sound, PAINTS, COMP, STOP } = world, { PIT } = trk, on = [];
   const listen = (el, ev, f, o) => { el.addEventListener(ev, f, o); on.push(() => el.removeEventListener(ev, f, o)); };
   const click = (id, f) => listen($(id), 'click', e => { f(e); if (e.detail || e.pointerType) $('c').focus({ preventScroll: true }); });
@@ -34,10 +34,10 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
   for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) listen(document, ev, e => e.preventDefault(), { passive: false });
 
   // pedals and steering
-  const press = (k, v) => { if (v && rules.race && rules.phase === 'done') return; K[k] = v; document.querySelector(`[data-k=${k}]`).classList.toggle('on', !!v); if (v) { if (S.auto) setAuto(false); $('tip').style.opacity = 0; } };
+  const press = (k, v) => { if (v && rules.race && rules.phase === 'done' || S.help && (k === 'left' || k === 'right')) return; K[k] = v; document.querySelector(`[data-k=${k}]`).classList.toggle('on', !!v); if (v) { if (S.auto) setAuto(false); $('tip').style.opacity = 0; } };
   const CUTS = { n: 'names', v: 'cor', b: 'box', q: 'eng', t: 'fan', h: 'holo', e: 'wave', r: 'trk', f: 'auto', c: 'cam', y: 'tv', l: 'askFly', g: 'rst', p: 'out', escape: 'out' };
   const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down', ' ': 'down' };
-  listen(window, 'keydown', e => { if (!$('result').hidden) { return; } if (!$('ask').hidden) { const k = e.key.toLowerCase(); if (k === 'escape' || k === 'p') { e.preventDefault(); stay(); } else if (k === 'l' && !$('askFly').hidden && !e.repeat) $('askFly').click(); return; } const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
+  listen(window, 'keydown', e => { if (podium?.on) { if ([' ', 'Enter', 'Escape'].includes(e.key)) { e.preventDefault(); if (!e.repeat && podT > 1) podiumEnd(); } return; } if (!$('result').hidden) { return; } if (!$('ask').hidden) { const k = e.key.toLowerCase(); if (k === 'escape' || k === 'p') { e.preventDefault(); stay(); } else if (k === 'l' && !$('askFly').hidden && !e.repeat) $('askFly').click(); return; } const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
   listen(window, 'keyup', e => { const k = keys[e.key]; if (k && K[k]) press(k, 0); });
   listen(window, 'blur', () => Object.keys(K).forEach(k => press(k, 0)));
   // which pedal or arrow each finger is on: a button stays pressed while any finger is on it
@@ -72,7 +72,7 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
   // outside the box keep playing, and leaving takes a deliberate "Sair da pista". It also opens by itself when the
   // player comes back from another app, so the car does not drive on before they are ready.
   const stay = () => { $('ask').hidden = true; pause(false); $('c').focus({ preventScroll: true }); };
-  const hold = () => { if (!$('ask').hidden || !$('result').hidden) return; Object.keys(K).forEach(k => press(k, 0)); pause(true); $('ask').hidden = false; $('askNo').focus({ preventScroll: true }); };
+  const hold = () => { if (!$('ask').hidden || !$('result').hidden || podium?.on) return; Object.keys(K).forEach(k => press(k, 0)); pause(true); $('ask').hidden = false; $('askNo').focus({ preventScroll: true }); };
   listen($('out'), 'click', hold);
   listen($('askNo'), 'click', stay);
   listen($('askYes'), 'click', () => { $('ask').hidden = true; onExit(); });
@@ -93,8 +93,18 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
     for (const r of res.rows) { const tr = document.createElement('tr'); if (r.me) tr.className = 'me'; const c = [ord(r.pos), '', r.me ? `${r.num} (você)` : r.num, r.pos === 1 ? fmt(r.t) : '+' + (r.gap < 60 ? r.gap.toFixed(1).replace('.', ',') + ' s' : fmt(r.gap))]; c.forEach((v, i) => { const td = document.createElement('td'); if (i === 1) { const d = document.createElement('i'); d.style.background = r.me ? PAINTS[paint].body : r.colour; td.append(d); } else td.textContent = v; tr.append(td); }); tb.append(tr); }
     $('result').hidden = false; tb.querySelector('.me')?.scrollIntoView({ block: 'center' }); $('resT').focus({ preventScroll: true }); // not on a button: Space is also the brake, and would restart the race before the table is read
   }
+  // the podium first (first three only), then the table; the table can show it again
+  let podT = 0;
+  function podiumShow(res) {
+    podT = 0; $('result').hidden = true; document.body.classList.add('podium'); $('podT').textContent = res.pos === 1 ? 'Você venceu!' : res.pos < 4 ? `${ord(res.pos)} lugar!` : 'Pódio'; $('podS').textContent = res.medal ? `Troféu de ${MEDAL[res.medal].toLowerCase()} no ${LV[level]}` : ''; $('podS').hidden = !res.medal; $('pod').hidden = false;
+    podium.open(res, { colour: PAINTS[paint].body, num });
+  }
+  const podiumEnd = () => { if (!podium?.on) return; podium.close(); $('pod').hidden = true; document.body.classList.remove('podium'); showResult(race.res); };
+  const podiumStep = dt => { podT += dt; if (podT > 14) podiumEnd(); };
   const race = { lights: lampsOn, go: () => { $('lamps').hidden = true; flash('Valendo!'); }, last: () => flash('Última volta'), finish: res => { flash('Bandeirada!'); Object.keys(K).forEach(k => press(k, 0, true)); resT = 2.2; race.res = res; } };
-  if (R) { lampsOn(0); on.push(() => { clearTimeout(flash.t); for (const i of ['rpos', 'lamps', 'flash', 'result']) $(i).hidden = true; document.body.classList.remove('racing'); }); listen($('resAgain'), 'click', onAgain); listen($('resOut'), 'click', onExit); }
+  if (R) { lampsOn(0); on.push(() => { clearTimeout(flash.t); for (const i of ['rpos', 'lamps', 'flash', 'result']) $(i).hidden = true; document.body.classList.remove('racing'); }); listen($('resAgain'), 'click', onAgain); listen($('resOut'), 'click', onExit); listen($('resPod'), 'click', () => podiumShow(race.res)); listen($('podSkip'), 'click', podiumEnd); on.push(() => { $('pod').hidden = true; document.body.classList.remove('podium'); }); }
+  document.body.classList.toggle('helped', !!S.help); on.push(() => document.body.classList.remove('helped'));
+  if (S.help) $('tip').textContent = 'Ajuda no volante: o carro faz as curvas. Você acelera e freia.';
   listen($('askAgain'), 'click', () => { $('ask').hidden = true; onAgain(); });
   listen($('askFly'), 'click', () => { if (R) return; if (!$('ask').hidden) stay(); setAuto(false); world.flying(); say('Volta lançada: a volta começa a contar na linha.'); });
   let wrT = 0; on.push(() => { $('wrong').hidden = true; });
@@ -148,7 +158,7 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
     wrT = map.wrongWay(S, now.k) ? wrT + dt : 0; $('wrong').hidden = wrT < .5;
     if (R) {
       if ((rT -= dt) <= 0 || !dt) { rT = .25; $('rp').textContent = ord(R.pos); $('rn').textContent = `de ${R.total}`; $('rl').textContent = `Volta ${R.lap}/${R.laps}`; const q = R.phase === 'race' && R.next(); $('rq').textContent = q ? `Nº ${q.num} a ${q.gap.toFixed(1).replace('.', ',')} s` : R.phase === 'race' ? 'Você lidera' : ''; }
-      if (resT && dt && (resT = Math.max(0, resT - dt)) === 0) showResult(race.res);
+      if (resT && dt && (resT = Math.max(0, resT - dt)) === 0) (race.res.pos < 4 && race.res.rows.length > 2 ? podiumShow : showResult)(race.res);
     }
     hush(dt);
     // gap to the hologram: the average of the last 3 s, written once a second, so the hundredths do not race
@@ -161,7 +171,7 @@ export function makeHud(world, rules, store, { calm, onExit, onAgain, level, val
     $('auto').setAttribute('aria-pressed', S.auto);
   }
   return {
-    update, say, quiet: () => quiet, hold, race,
+    update, say, quiet: () => quiet, hold, race, podiumStep,
     dispose() { on.forEach(f => f()); clearTimeout(say.t); document.body.classList.remove('quiet'); Object.keys(K).forEach(k => { K[k] = 0; document.querySelector(`[data-k=${k}]`)?.classList.remove('on'); }); for (const id of ['eng', 'fan', 'cam', 'auto', 'box']) $(id).setAttribute('aria-pressed', false); $('pit').hidden = true; },
   };
 }

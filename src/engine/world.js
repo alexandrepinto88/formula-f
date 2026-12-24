@@ -163,14 +163,14 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
     return { now, ...r };
   };
 
-  // automatic quality: if frames are slow for a while, draw fewer pixels, then drop soft shadows
+  // automatic quality: if frames are slow for a while, draw fewer pixels, then drop soft shadows, then use the simple models for all but the nearest rivals
   let slowT = 0, fastT = 0, level = 0;
   world.quality = frameMs => {
     if (frameMs > 45) { slowT += frameMs / 1000; fastT = 0; } else { fastT += frameMs / 1000; slowT = Math.max(0, slowT - frameMs / 4000); }
-    if (slowT > 3 && level < 4) {
+    if (slowT > 3 && level < (rivalCars ? 5 : 4)) {
       level++; slowT = 0;
       if (level <= 3) { pixelRatio = Math.max(.6, pixelRatio * .75); renderer.setPixelRatio(pixelRatio); world.size(); }
-      else { renderer.shadowMap.type = T.BasicShadowMap; sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+      else if (level === 5) rivalCars.simple(); else { renderer.shadowMap.type = T.BasicShadowMap; sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     }
   };
   world.qualityLevel = () => level;

@@ -17,10 +17,13 @@ export function renderSetup({ track, settings, ready, onSetting, onStart, onBack
   function race() {
     const p = $('race'), on = raceOn && settings.mode === 'corrida';
     p.classList.toggle('off', !on); p.setAttribute('aria-disabled', !on); p.querySelector('.soon').hidden = raceOn;
-    seg($('levels2'), LEVELS, settings.level, on ? LEVELS.map(l => l.id) : [], v => onSetting('level', v));
+    seg($('levels2'), LEVELS, settings.level, on ? LEVELS.map(l => l.id) : [], v => { onSetting('level', v); $('helpRow').hidden = v !== 'facil'; });
     seg($('kinds'), KINDS, settings.kind, on ? KINDS.map(k => k.id) : [], v => { onSetting('kind', v); race(); });
     // with the panel switched off, the chips still show the current choice but cannot be pressed
     for (const b of p.querySelectorAll('.seg button')) { b.querySelector('.soon')?.remove(); }
+    // the steering help: only for easy races
+    $('helpRow').hidden = !(on && settings.level === 'facil');
+    seg($('help'), [{ id: false, label: 'Desligada' }, { id: true, label: 'Ligada' }], settings.help, [false, true], v => onSetting('help', v));
     const custom = settings.kind === 'personalizada';
     $('rv').textContent = custom ? settings.rivals : settings.vehicle === 'truck' ? 9 : 21; $('lp').textContent = custom ? settings.laps : (settings.vehicle === 'truck' ? 2 : 3);
     for (const id of ['rv-', 'rv+', 'lp-', 'lp+']) $(id).disabled = !on || !custom;

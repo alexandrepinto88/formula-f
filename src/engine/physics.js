@@ -30,12 +30,16 @@ export function makePhysics(trk, veh, dims) {
       // entry, and the car must be inside the lane itself, not just off the road)
       else if (a0.side === PIT.q && u0 > G0 && u0 < G1 && a0.d > WD[PIT.q][k] + 1.4 && (!PIT.grab || a0.d > laneD(u0) - PIT.half)) hooks.enterPit(u0, S.v);
     }
-    const lim = Math.min(SM, Math.atan(LB * G * (WET && !S.auto ? 1 + WET : 1) / Math.max(1, S.v * S.v)));
+    const lim = Math.min(SM, Math.atan(LB * G * (WET && !S.auto && !S.help ? 1 + WET : 1) / Math.max(1, S.v * S.v)));
     if (S.pit) { /* the pit lane drives the car */ }
-    else if (S.auto) {
+    else if (S.auto || S.help) { // help (easy races): the car steers itself, the player only has the pedals
       const L = 6 + S.v * .3, q = ix(k + Math.round(L / SS)), of = S.exitRoad ? laneD(pu(q * SS)) * ps : S.aim || 0 /* races: metres to the right, to go round a slower car */, p = { x: P[q].x + Nr[q].x * of, z: P[q].z + Nr[q].z * of }, er = wrap(Math.atan2(-(p.z - S.z), p.x - S.x) - S.h), D2 = Math.hypot(p.x - S.x, p.z - S.z);
-      const pl = S.exitRoad ? planX : plan, vt = Math.min(pl[k], pl[ix(k + 1)], S.cap ?? Infinity); gas = S.v < vt ? 1 : 0; brk = S.v > vt + 1 ? 1 : 0;
-      S.steer += clamp(clamp(Math.atan(2 * LB * Math.sin(er) / D2), -lim, lim) - S.steer, -2.5 * dt, 2.5 * dt);
+      const pl = S.exitRoad ? planX : plan, vt = Math.min(pl[k], pl[ix(k + 1)], S.cap ?? Infinity); if (S.auto) { gas = S.v < vt ? 1 : 0; brk = S.v > vt + 1 ? 1 : 0; }
+      // the help also lifts the throttle where the car is too fast for the corner ahead. Braking stays with the player: without it the car still runs wide after a long straight
+      if (S.help && !S.auto && S.v > vt + 2) gas = 0;
+      // the help brings the car back after it ran wide: it slows down on the grass, and turns towards the road if it stopped against something
+      if (S.help && !S.auto && off) { if (S.v > 25) { gas = 0; brk = 1; } if (gas && Math.abs(S.v) < 9) { S.h += clamp(er, -1.6 * dt, 1.6 * dt); if (Math.abs(er) > .5) gas = 0; } }
+      S.steer += clamp(clamp(S.v < -.5 ? 0 : Math.atan(2 * LB * Math.sin(er) / D2), -lim, lim) - S.steer, -2.5 * dt, 2.5 * dt);
     } else { const want = turn * lim, r = Math.max(lim, .02) * (turn && Math.sign(turn) !== -Math.sign(S.steer) ? 3.6 : 7) * dt; S.steer += clamp(want - S.steer, -r, r); }
     const gy = (x, z) => trk.gyAt(x, z, S.s), f0x = Math.cos(S.h), f0z = -Math.sin(S.h), yF = gy(S.x + f0x * AXL, S.z + f0z * AXL), yB = gy(S.x - f0x * AXL, S.z - f0z * AXL), slope = (yF - yB) / (2 * AXL), av = Math.abs(S.v);
     let acc = 0;

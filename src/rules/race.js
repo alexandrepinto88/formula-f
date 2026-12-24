@@ -28,14 +28,15 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
   // the autopilot in a race: keeps its distance to the car in front and goes round it where there is room
   let aim = 0;
   function follow(dt, k) {
-    S.cap = Infinity; if (!S.auto || !pl.on) { S.aim = aim = 0; return; }
+    S.cap = Infinity; if (!S.auto && !S.help || !pl.on) { S.aim = aim = 0; return; }
     const W = 2 * dims.halfWidth, L = 2 * dims.halfLength, R = WD[0][k] - W / 2 - .3, Lf = -(WD[1][k] - W / 2 - .3); let b = null, bd = 45, want = 0;
     for (const r of rivals.cars) { const d = rel(r.s - pl.s); if (d > -L - 1 && d < bd && Math.abs(r.lat - (d < L + 1 ? pl.lat : want)) < W + (d < L + 1 ? 1.2 : .3)) { b = r; bd = d; } }
     if (b) { const r = b.lat + W + .6, l = b.lat - W - .6, side = bd < L + 1 ? pl.lat > b.lat : r <= R && (l < Lf || Math.abs(r - pl.lat) < Math.abs(l - pl.lat)); want = side ? Math.min(R, r) : l >= Lf || bd < L + 1 ? Math.max(Lf, l) : pl.lat; }
     aim += clamp(want - aim, -3 * dt, 3 * dt); S.aim = aim;
     for (const r of rivals.cars) { const d = rel(r.s - pl.s), gap = d - L; if (d > 0 && gap < 60 && Math.abs(r.lat - pl.lat) < W + .2) S.cap = Math.min(S.cap, gap < 1.5 ? Math.max(0, r.v - 1) : Math.sqrt(r.v ** 2 + 16 * (gap - 1.5))); }
   }
-  function update(dt, now) {
+  let lost = 0; // steering help: how long the car has been going nowhere with the throttle down
+  function update(dt, now, gas) {
     const a = now, k = a.k, h = headOf(k);
     if (phase === 'grid') {
       if (dt) { t += dt; S.drag = S.t; const n = clamp(Math.floor(t - 1.6), 0, 5); if (n !== lit) { lit = n; setLamps(n); on.lights(n); } if (t >= out) { phase = 'race'; S.hold = false; S.drag = -9; S.lapOn = true; setLamps(0); on.go(); } }
@@ -47,6 +48,8 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
         put(good); prev = good; say('Você cortou o caminho e voltou para a pista.');
       } else { prog += jump; prev = a.s; S.s = a.s; if (a.d < WD[a.side][k] + 1.5) good = a.s; }
       if (S.auto && phase === 'race') helped = true;
+      // steering help: against a wall, or turned round by a knock, the car comes back to the road by itself
+      if (S.help && !S.auto && !S.pit) { lost = gas && (Math.abs(S.v) < 2.5 || Math.cos(S.h - h) < -.2) ? lost + dt : Math.max(0, lost - 2 * dt); if (lost > 1.4) { lost = 0; put(prev); say('De volta para a pista!'); } }
       const full = Math.floor(prog / TL);
       if (phase === 'race' && full > done) {
         const over = Math.min(dt, (prog - full * TL) / Math.max(1, S.v)); done = full; S.last = S.lapT - over; S.lastBot = false; if (full > 1 || slot.p < 0) S.best = S.best ? Math.min(S.best, S.last) : S.last; S.lapT = over;

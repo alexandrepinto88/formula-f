@@ -4,7 +4,7 @@ import { $, km, fmt2 } from '../util.js';
 
 export const VEHICLES = [{ id: 'f1', label: 'F1' }, { id: 'truck', label: 'Monster Truck' }];
 export const LEVELS = [{ id: 'facil', label: 'Fácil' }, { id: 'medio', label: 'Médio' }, { id: 'dificil', label: 'Difícil' }];
-const TROPHY = { ouro: ['Ouro', '#f2b705'], prata: ['Prata', '#aeb7c4'], bronze: ['Bronze', '#c47a3d'] };
+export const TROPHY = { ouro: ['Ouro', '#f2b705'], prata: ['Prata', '#aeb7c4'], bronze: ['Bronze', '#c47a3d'] };
 
 // segmented choice; options not built yet are shown with "em breve" and cannot be picked
 // small side views for the vehicle choice
@@ -32,7 +32,7 @@ export function outlinePath(pts) {
   return { d: 'M' + P.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z', start: P[0] };
 }
 
-const cup = colour => `<svg class="cup" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.4 1.9A9 9 0 0 1 7 7zm11 0q0 1.6-.4 2.9A2 2 0 0 0 18 8V7z" fill="${colour || 'none'}" stroke="${colour ? '#15171c55' : '#b9bdc6'}" stroke-width="1.2"/></svg>`;
+export const cup = colour => `<svg class="cup" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.4 1.9A9 9 0 0 1 7 7zm11 0q0 1.6-.4 2.9A2 2 0 0 0 18 8V7z" fill="${colour || 'none'}" stroke="${colour ? '#15171c55' : '#b9bdc6'}" stroke-width="1.2"/></svg>`;
 
 export function renderHome({ tracks, settings, ready, trophyOf, bestOf, onTrack, onSetting }) {
   seg($('vehicles'), VEHICLES, settings.vehicle, ready.vehicle, v => { onSetting('vehicle', v); cards(); });

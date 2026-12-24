@@ -9,6 +9,7 @@ import { makeRace } from './rules/race.js';
 import { makeField } from './rules/difficulty.js';
 import { makePace } from './engine/pace.js';
 import { makeRivals } from './engine/rivals.js';
+import { makePodium } from './screens/podium.js';
 import { makeHud } from './screens/hud.js';
 
 const cache = new Map();
@@ -41,14 +42,22 @@ export async function startGame({ track, settings, store, onExit, onAgain, onLos
   let exiting = false;
   let paused = false;
   // leaving the pause box is a tap or a key: a good moment to rebuild sound a phone left silent in the background
-  const hud = makeHud(world, rules, store, { calm, test, onAgain, level: settings.level, valid: settings.kind === 'valendo', onExit: () => { if (!exiting) { exiting = true; onExit(); } }, pause: v => { paused = v; if (v) world.sound.suspend(); else if (stale) { stale = false; world.sound.revive(); } else world.sound.resume(); } });
+  // the podium takes over the drawing until it is closed; the race stands still behind it
+  let pod = null;
+  const podium = {
+    open(res, me) { podium.close(); pod = makePodium({ renderer: world.renderer, res, me, vehicle: world.veh.car.clone(), kind: world.veh.kind, night, calm }); world.sound.fanfare(); },
+    close() { pod?.dispose(); pod = null; }, get on() { return !!pod; },
+  };
+  world.S.help = racing && settings.level === 'facil' && !!settings.help;
+  const hud = makeHud(world, rules, store, { podium, calm, test, onAgain, level: settings.level, valid: settings.kind === 'valendo', onExit: () => { if (!exiting) { exiting = true; onExit(); } }, pause: v => { paused = v; if (v) world.sound.suspend(); else if (stale) { stale = false; world.sound.revive(); } else world.sound.resume(); } });
   hudOn = hud.race;
-  const step = dt => { const r = world.step(dt); hud.update(dt, r.now); return r; };
+  const step = dt => { if (pod) { hud.podiumStep(dt); pod?.step(dt); return null; } const r = world.step(dt); hud.update(dt, r.now); return r; };
   world.reset(); world.veh.state.waveT = 3.2;
   step(0); if (!racing) world.buildGhost(); step(0); world.draw();
+  const draw = () => pod ? pod.draw() : world.draw();
   const sizeUp = () => world.size(); addEventListener('resize', sizeUp);
   // frames slower than about 22 per second for a few seconds lower the quality step by step
-  const loop = makeLoop(dt => { step(paused ? 0 : dt); world.draw(); if (dt && !paused) world.quality(dt * 1000); });
+  const loop = makeLoop(dt => { step(paused ? 0 : dt); draw(); if (dt && !paused) world.quality(dt * 1000); });
   // back from the background: the pause box opens; leaving it (or else the first touch or key) rebuilds the sound,
   // which phones can leave silent
   let stale = false; const revive = () => { if (!stale || paused) return; stale = false; world.sound.revive(); };
@@ -59,10 +68,10 @@ export async function startGame({ track, settings, store, onExit, onAgain, onLos
   const game = {
     world, rules, hud, loop, step,
     // a lost 3D context cannot be reused: the next game gets a fresh canvas
-    dispose() { over = true; for (const ev of ['pointerdown', 'keydown']) removeEventListener(ev, revive, true); loop.dispose(); hud.dispose(); removeEventListener('resize', sizeUp); world.dispose(); const c = $('c'); c.replaceWith(c.cloneNode(false)); $('game').hidden = true; for (const k of hooks) delete window.ff[k]; },
+    dispose() { over = true; for (const ev of ['pointerdown', 'keydown']) removeEventListener(ev, revive, true); loop.dispose(); podium.close(); hud.dispose(); removeEventListener('resize', sizeUp); world.dispose(); const c = $('c'); c.replaceWith(c.cloneNode(false)); $('game').hidden = true; for (const k of hooks) delete window.ff[k]; },
   };
   // hooks for headless checks: step the game without drawing, draw only the frames to look at
   const hooks = ['game', 'S', 'K', 'trk', 'step', 'draw', 'stop', 'start', 'info', 'tBuild'];
-  Object.assign(window.ff, { game, S: world.S, K: world.K, trk: world.trk, step, draw: world.draw, stop: () => loop.stop(), start: () => loop.start(), info: () => world.renderer.info.render, tBuild: world.tBuild });
+  Object.assign(window.ff, { game, S: world.S, K: world.K, trk: world.trk, step, draw, stop: () => loop.stop(), start: () => loop.start(), info: () => world.renderer.info.render, tBuild: world.tBuild });
   return game;
 }
