@@ -3,7 +3,7 @@
 // make the odd mistake. No drawing here (rivalcars.js draws them), so the checks can run whole races in Node.
 // Offsets are metres to the right of the centre line. p: metres raced, counted from the timing line (negative on a grid
 // that stands before it); laps end at multiples of the track's length.
-import { clamp, lerp } from '../util.js';
+import { clamp, lerp, pull } from '../util.js';
 
 export const gridSlot = (trk, dims, n) => {
   const p = trk.g.grid.start - 8.5 - 8 * n, k = trk.atS(((p % trk.TL) + trk.TL) % trk.TL), q = n % 2;
@@ -84,7 +84,7 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
       c.lat = clamp(c.lat + c.lv * dt, Lf, R);
       c.push = Math.max(0, c.push - 3.5 * dt);
       const goal = Math.min(vt + c.push, cap);
-      if (c.v < goal) c.v = Math.min(goal, c.v + (Math.min(E.maxAcc, E.power * c.plan.pw * 1.05 / Math.max(1, c.v)) - veh.drag * c.v * c.v) * dt); else {
+      if (c.v < goal) c.v = Math.min(goal, c.v + (pull(E, c.v, c.plan.pw * 1.05) - veh.drag * c.v * c.v) * dt); else {
         // brakes only for a corner or a car in front; a little over its own pace on a straight (leaving a slipstream, a new lap) it just rolls down to it
         const brake = cap < vt || c.slip?.on || mix(c.plan.v, c.s + c.v * .25) < mix(c.plan.v, c.s) - .3; c.v = Math.max(goal, c.v - (brake ? b0 + b1 * c.v * c.v : 3 + veh.drag * c.v * c.v) * dt);
       }
@@ -148,7 +148,7 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
   function finishTime(c, clock) {
     if (c.done) return c.t; let t = c.slip?.on ? c.slip.left : 0, v = Math.max(3, c.v);
     for (let p = c.p, end = laps * TL; p < end;) {
-      const d = Math.min(SS, end - p), s = mod(p), m = d * mix(pace.ds, s) / SS, a = Math.min(E.maxAcc, E.power * c.plan.pw * 1.05 / v) - veh.drag * v * v;
+      const d = Math.min(SS, end - p), s = mod(p), m = d * mix(pace.ds, s) / SS, a = pull(E, v, c.plan.pw * 1.05) - veh.drag * v * v;
       const w = Math.max(3, Math.min(mix(c.plan.v, s + d) * c.f, Math.sqrt(Math.max(9, v * v + 2 * a * m)))); t += 2 * m / (v + w); v = w; p += d;
     }
     return clock + Math.max(.05, t);

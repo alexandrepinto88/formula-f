@@ -1,6 +1,6 @@
 // Driving: version 1's car physics, unchanged so lap times stay comparable, with its numbers read from data/vehicles.
 // Also the autopilot (the "Médio" line: centre of the road) and the walls and rails.
-import { clamp, lerp, wrap } from '../util.js';
+import { clamp, lerp, wrap, pull } from '../util.js';
 
 export function makePhysics(trk, veh, dims) {
   const { P, Nr, N, SS, ix, curv, at, side, WD, kerb, PIT, pu, laneD, inPit, walled, headOf, latP, CAP } = trk, ps = PIT.sign;
@@ -47,7 +47,7 @@ export function makePhysics(trk, veh, dims) {
     let acc = 0;
     if (S.pit) { acc = hooks.pitMove(dt); gas = acc > 1 ? 1 : 0; brk = acc < -3 ? 1 : 0; }
     else {
-      if (gas) acc += S.v < 0 ? E.reverse : Math.min(E.maxAcc, E.power / Math.max(1, av)) * (off ? E.offroad : 1); if (brk) acc -= S.v > .3 ? (b0 + b1 * S.v * S.v) * mu : (S.v > -(E.reverseTop ?? 8) ? 7 : 0); acc -= veh.drag * S.v * av * (1 - (S.tow || 0)); /* tow: slipstream, races only */ if (!gas && !brk) acc -= clamp(S.v * 2, -veh.coast, veh.coast);
+      if (gas) acc += S.v < 0 ? E.reverse : pull(E, av) * (off ? E.offroad : 1); if (brk) acc -= S.v > .3 ? (b0 + b1 * S.v * S.v) * mu : (S.v > -(E.reverseTop ?? 8) ? 7 : 0); acc -= veh.drag * S.v * av * (1 - (S.tow || 0)); /* tow: slipstream, races only */ if (!gas && !brk) acc -= clamp(S.v * 2, -veh.coast, veh.coast);
       if (onGravel) acc -= clamp(S.v * 3, -1, 1) * (veh.gravelDrag[0] + av * veh.gravelDrag[1]); else if (off) acc -= clamp(S.v * 3, -1, 1) * (veh.grassDrag[0] + av * veh.grassDrag[1]); if (gas || brk || av > 1) acc -= 9.8 * slope;
       // wheels on a kerb: a light brake, more the further the car is on it (owner's wish; version 1's kerbs were free)
       const ke = !off && !lv && kerb[k] && veh.kerbDrag ? clamp((e + dims.halfWidth) / (dims.halfWidth + .6), 0, 1) : 0; S.kerb = ke; if (ke) acc -= clamp(S.v * 3, -1, 1) * ke * (veh.kerbDrag[0] + av * veh.kerbDrag[1]);

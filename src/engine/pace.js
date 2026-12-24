@@ -1,6 +1,6 @@
 // Rivals' pace: the line they drive (centre of the road, or the real racing line) and how fast they may go at every
 // point of it, found so that a flying lap takes a chosen time. Pure maths, no drawing: the checks run it in Node too.
-import { clamp } from '../util.js';
+import { clamp, pull } from '../util.js';
 
 // Lateral position of the racing line at every centre-line point, metres to the right of the centre.
 // The track file has a line from telemetry (metres to the left). On its own it has small wiggles, and a wiggle on a fast
@@ -33,7 +33,7 @@ function pathOf(trk, line) {
 
 // Speeds from corner limits: brake in time for every one, accelerate out of it, and the lap time that gives.
 function drive(ds, lim, veh, brakes, pw) {
-  const N = ds.length, [b0, b1] = veh.brake, E = veh.engine, v = Float64Array.from(lim), acc = u => Math.min(E.maxAcc, E.power * pw / Math.max(1, u)) - veh.drag * u * u;
+  const N = ds.length, [b0, b1] = veh.brake, E = veh.engine, v = Float64Array.from(lim), acc = u => pull(E, u, pw) - veh.drag * u * u;
   for (let n = 2 * N; n > 0; n--) { const i = (n - 1) % N, j = n % N; v[i] = Math.min(v[i], Math.sqrt(v[j] ** 2 + 2 * brakes * .92 * (b0 + b1 * v[j] ** 2) * ds[i])); }
   for (let n = 0; n < 2 * N; n++) { const i = n % N, j = (n + 1) % N; v[j] = Math.min(v[j], Math.sqrt(Math.max(1, v[i] ** 2 + 2 * acc(v[i]) * ds[i]))); }
   let t = 0; for (let i = 0; i < N; i++) t += 2 * ds[i] / (v[i] + v[(i + 1) % N]);
@@ -48,7 +48,7 @@ export function makePace(trk, veh, hw, kind) {
   // slow down there, against what the car would reach accelerating for the last 150 m. 0: flat out, 1: a real corner.
   const top = kind === 'racing' ? path : pathOf(trk, lineOf(trk, hw, 'racing')), best = drive(top.ds, gripLimit(top, veh), veh, 1, 1), E = veh.engine, back = Math.round(150 / SS);
   const need = Array.from(best.v, (v, i) => {
-    let u = best.v[(i - back + N) % N]; for (let n = back; n > 0; n--) u = Math.sqrt(u * u + 2 * Math.max(0, Math.min(E.maxAcc, E.power / Math.max(1, u)) - veh.drag * u * u) * SS);
+    let u = best.v[(i - back + N) % N]; for (let n = back; n > 0; n--) u = Math.sqrt(u * u + 2 * Math.max(0, pull(E, u) - veh.drag * u * u) * SS);
     return clamp((1 - v / Math.min(u, veh.vmax ?? 90) - .02) / .2, 0, 1);
   });
   // skill 1: the full grip, brakes and engine on this line. Less skill: slower through the corners (the share of speed is the
@@ -67,7 +67,7 @@ export function autopilotTime(trk, veh) {
   const path = pathOf(trk, new Array(trk.N).fill(0)), { ds, k } = path, N = ds.length, [g0, g1] = veh.grip, A = veh.autopilot, E = veh.engine, v = new Float64Array(N);
   for (let i = 0; i < N; i++) { const q = Math.max(k[i], .0005) * 1.04; v[i] = q <= A.gripUse * g1 + .0022 ? A.top : Math.min(A.top, Math.sqrt(A.gripUse * g0 / (q - A.gripUse * g1))); }
   for (let n = 2 * N; n > 0; n--) { const i = (n - 1) % N, j = n % N; v[i] = Math.min(v[i], Math.sqrt(v[j] ** 2 + 2 * A.brake * ds[i])); }
-  for (let n = 0; n < 2 * N; n++) { const i = n % N, j = (n + 1) % N; v[j] = Math.min(v[j], Math.sqrt(Math.max(1, v[i] ** 2 + 2 * (Math.min(E.maxAcc, E.power / Math.max(1, v[i])) - veh.drag * v[i] ** 2) * ds[i]))); }
+  for (let n = 0; n < 2 * N; n++) { const i = n % N, j = (n + 1) % N; v[j] = Math.min(v[j], Math.sqrt(Math.max(1, v[i] ** 2 + 2 * (pull(E, v[i]) - veh.drag * v[i] ** 2) * ds[i]))); }
   let t = 0; for (let i = 0; i < N; i++) t += 2 * ds[i] / (v[i] + v[(i + 1) % N]);
   return t;
 }

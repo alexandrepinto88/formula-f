@@ -68,6 +68,7 @@ He won on hard at the first or second try (Interlagos F1 in the rain, Monaco F1,
 - **Levels** (`data/difficulty.json`): hard 1:16.5 to 1:19.5, medium 1:24 to 1:29, easy 1:45 to 1:55 (F1, dry, Interlagos): faster on hard, less spread everywhere. Trucks have their own skill on hard (`truckSkill`, set by hand). `skill` means something else than before: do not compare numbers with older versions of the file.
 - **Gap in the result table** was too big for rivals still racing (it used the lap's average speed for the last metres; 1.5 times too much on a fast last straight). `finishTime` now goes corner by corner.
 - **Contact:** the car in front gets 35% more speed than the one behind gives (`GIVE`), so bumping sends it away. The owner's limit: do not make it possible to use the car in front as a brake.
+- **Monster Truck in the rain** topped out at 170 km/h instead of 185 (owner noticed at Spa): the wet road's lower traction limit also held it at full speed. `pull` in util.js is now the one place that says how hard an engine pushes, and in the wet the truck's limit is back to normal at speed (`grow`). The F1 was not affected.
 - **Monster Truck grip** 11 (9.5 felt like it did not turn, 12.5 turned too much).
 - **Autopilot in races** keeps to about the best rival's pace (`pacer` in race.js): from second place on easy it ends first or second by 0.2 to 2 s. On medium and hard it is slower than the rivals, as before.
 - **Steering help:** it never lifts or brakes any more (owner's rule): with the throttle held the car runs wide and comes back.

@@ -4,7 +4,9 @@ import * as T from 'three';
 import { std } from './materials.js';
 
 // a vehicle's numbers on a wet road: k is the share of the grip that is left; `wet` switches the sliding on in physics.js
-export const wetVehicle = (v, k, drift) => ({ ...v, wet: drift, grip: v.grip.map(g => g * k), brake: v.brake.map(b => b * (k + .03)), engine: { ...v.engine, maxAcc: v.engine.maxAcc * (k + .1) }, autopilot: { ...v.autopilot, gripUse: v.autopilot.gripUse * .94, brake: v.autopilot.brake * k * .88, exitBrake: v.autopilot.exitBrake * k * .97 } });
+// grow (Monster Truck): the wheels spin on a wet start, but the tyres' limit is back to normal by the speed where the power
+// takes over, so the top speed is the same as in the dry (it had dropped from 185 to 170 km/h)
+export const wetVehicle = (v, k, drift) => ({ ...v, wet: drift, grip: v.grip.map(g => g * k), brake: v.brake.map(b => b * (k + .03)), engine: { ...v.engine, maxAcc: v.engine.maxAcc * (k + .1), grow: v.vmax ? v.engine.maxAcc * (.9 - k) / (v.engine.power / v.engine.maxAcc) : 0 }, autopilot: { ...v.autopilot, gripUse: v.autopilot.gripUse * .94, brake: v.autopilot.brake * k * .88, exitBrake: v.autopilot.exitBrake * k * .97 } });
 
 const LAMP = 50; // metres between lamps; ground.js paints a pool of light at each
 export const lampAt = n => LAMP / 2 + LAMP * n;

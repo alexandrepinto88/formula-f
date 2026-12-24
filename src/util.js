@@ -32,3 +32,6 @@ export function b64ToI16(s) {
   for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
   return new Int16Array(u8.buffer);
 }
+// how hard an engine pushes at speed v (m/s2): the tyres' limit at low speed, the power above it. grow: how much the tyres'
+// limit rises per m/s (only on a wet road, see wetVehicle); k: share of the power
+export const pull = (E, v, k = 1) => Math.min(E.maxAcc + (E.grow || 0) * v, E.power * k / Math.max(1, v));
