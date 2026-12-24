@@ -72,6 +72,8 @@ He won on hard at the first or second try (Interlagos F1 in the rain, Monaco F1,
 - **Autopilot in races** keeps to about the best rival's pace (`pacer` in race.js): from second place on easy it ends first or second by 0.2 to 2 s. On medium and hard it is slower than the rivals, as before.
 - **Steering help:** it never lifts or brakes any more (owner's rule): with the throttle held the car runs wide and comes back.
 - **TV camera** (`src/engine/tv.js`, `data/tv.json`, made by `tools/bake_tv.py`): only fixed cameras, from places that really see the car. Before, one blocked look switched to a camera flying behind the car until the next stretch. Checked on five tracks: no moving shot, car hidden 0 to 1.3% of the time. Run the tool again after changing a track.
+- **Gravel, F1** (`gravelDrag` 1, 0.35; version 1 had 4, 0.42): it crawled at 33 km/h at most, and one mistake lost the race. From running straight on at 180 km/h to being back on the road at 100: about 5.5 s, 7.5 before.
+- The body no longer dives or squats while the car stands still (on the grid, or braking at a standstill).
 - Sound switches (and Q, T) work on the podium and over the result table. "Valendo" shows rivals and laps greyed. When leading, the position box shows the car behind and its gap. Podium lit like the race, lighter gold.
 
 ### Independent QA, first pass (owner's request, before wave 4)

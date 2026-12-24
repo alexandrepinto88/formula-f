@@ -122,12 +122,13 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
     }
     qc.setFromRotationMatrix(bm.makeBasis(fx, uy, rz)); snap ? car.quaternion.copy(qc) : car.quaternion.slerp(qc, 1 - Math.exp(-14 * dt));
     const body = veh.body, a = Math.abs(S.v), SP = vehData.springs;
+    const push = S.hold || r.brk && S.v < .3 ? 0 : r.acc; // what makes the body dive or squat: nothing while the car stands still, whatever the pedals
     if (!SP) { // F1: version 1's small lean and dive
-      S.roll = lerp(S.roll, clamp(S.v * S.v / phys.LB * Math.tan(S.steer) * .0011, -.034, .034), 1 - Math.exp(-6 * dt)); S.dive = lerp(S.dive, clamp(r.acc * .001, -.024, .015), 1 - Math.exp(-6 * dt));
+      S.roll = lerp(S.roll, clamp(S.v * S.v / phys.LB * Math.tan(S.steer) * .0011, -.034, .034), 1 - Math.exp(-6 * dt)); S.dive = lerp(S.dive, clamp(push * .001, -.024, .015), 1 - Math.exp(-6 * dt));
       body.rotation.x = S.roll; body.rotation.z = S.dive; body.position.y = calm ? 0 : Math.sin(S.t * 47) * .0015 * Math.min(1, a / 20) + (r.off ? Math.sin(S.t * 31) * .009 * Math.min(1, a / 6) : 0);
     } else if (dt) { // soft body on two damped springs: leans out in corners, squats on the throttle, dives on the brakes
       const w2 = SP.w * SP.w, c = 2 * SP.zeta * SP.w, lat = S.v * S.v / phys.LB * Math.tan(S.steer);
-      const tr = clamp(lat * SP.roll, -SP.rollMax, SP.rollMax), tp = clamp(r.acc * SP.pitch, -SP.pitchMax, SP.pitchMax);
+      const tr = clamp(lat * SP.roll, -SP.rollMax, SP.rollMax), tp = clamp(push * SP.pitch, -SP.pitchMax, SP.pitchMax);
       if (r.off && a > 3 && !calm) { S.heaveV += (rnd() - .5) * SP.bump * Math.min(1, a / 15); S.rollV += (rnd() - .5) * SP.bump * .3 * Math.min(1, a / 15); }
       S.rollV += (w2 * (tr - S.roll) - c * S.rollV) * dt; S.roll += S.rollV * dt;
       S.diveV += (w2 * (tp - S.dive) - c * S.diveV) * dt; S.dive += S.diveV * dt;

@@ -13,7 +13,7 @@ The copy of this file in the repository is the one kept up to date.
 - **Light first.** It must run on an ordinary phone with no graphics card to speak of. When looks and speed conflict, speed wins. Simple shapes, few triangles, no heavy effects.
 - **Public repository.** No personal information about the owner, his family or his friends, anywhere, including commit messages. Do not explain what the F stands for.
 - **No brands.** No Formula 1 logos, team names, driver names, sponsor names or car badges. Real circuit and corner names are fine. Rivals are identified by number and colour.
-- **Dry F1 handling stays exactly as in version 1**, so lap times remain comparable. One exception, approved by the owner on 24 December 2026: kerbs slow every vehicle a little (they were free in version 1). A lap that never touches a kerb is still identical to version 1's.
+- **Dry F1 handling stays exactly as in version 1**, so lap times remain comparable. Two exceptions, approved by the owner on 24 December 2026: kerbs slow every vehicle a little (they were free in version 1), and gravel holds the F1 back less. A lap that stays off the kerbs and out of the gravel is still identical to version 1's.
 - **Small steps.** Finish a stage, publish it, let the owner play, then go on. He is not a developer: explain in plain words, show what changed, say what was not tested.
 
 ## 2. What the player sees
