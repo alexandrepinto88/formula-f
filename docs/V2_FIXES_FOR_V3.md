@@ -2,8 +2,8 @@
 
 For the agent building version 3. Version 2 was frozen on 24 December 2026 at 16:15 (commit `439c8b6`) and you probably copied it then: the five tracks, the physics, the rivals, the rules, the screens. That evening it went through a long QA (three independent reviewers, the Safari engine, a photo tour of every track). It found real faults **in the parts you were told to keep as they are**. They are all fixed in version 2 now. This page says what was wrong, where, and how to bring each fix to your side.
 
-- Everything, in one command: `git diff 439c8b6..2ecfb16 -- src data tools index.html` in https://github.com/alexandrepinto88/formula-f
-- If you have not changed a file, take the new one whole: `git checkout 2ecfb16 -- <file>`, or copy it from the site.
+- Everything, in one command: `git diff 439c8b6..d513b38 -- src data tools index.html` in https://github.com/alexandrepinto88/formula-f
+- If you have not changed a file, take the new one whole: `git checkout d513b38 -- <file>`, or copy it from the site.
 - If you have changed it, use the notes below: each one names the function.
 - No feature changed. The dry F1 lap at Interlagos is still 86.967 s (`tests/lap_interlagos.py`).
 
@@ -67,15 +67,15 @@ The tool that chose the places ignored rails and walls: the car was hidden 10% o
 | `hud.js` and `sound.js` | Safari can start a game silent and keep it silent: it has a third sound state, `'interrupted'` | Wake it whenever the state is not `'running'`, on pointerup and touchend too; `resume().catch()` |
 | `game.js` | Sound stayed off after changing tabs on the podium | `resume()` on return when no pause box opened |
 | `loop.js` | Leaving the tab while a track loads: the game started in the background, with sound | `start()` waits if the page is hidden |
-| `index.html`, `main.js` | When the game cannot open, an empty red page: the message was written into a hidden box | `#load` starts visible and is hidden just before the home screen |
+| `index.html`, `main.js` | When the game cannot open, an empty red page: the message was written into a hidden box | `#load` starts visible (red like the home screen: a blue one flashed at every opening) and is hidden just before the home screen; hidden by a `<noscript>` style when JavaScript is off |
 | `index.html`, `hud.js` | Phone: a pinch on a menu carried into the race, the pedals were off the screen and could not be brought back | Pinch allowed while zoomed (`.zoomed`); text fields at 16 px, or iPhones zoom by themselves |
 | `index.html`, `hud.js` | Small phone sideways, practice: the button bar could not be swiped to the car number | `touch-action: pan-x`, and no `preventDefault` on events that cannot be cancelled |
-| `main.js`, `hud.js` | Second tap of a double tap pressed something on the next screen (restarted the race, switched to night) | A close second click within 400 ms of a screen change is dropped; same for the result table |
+| `main.js`, `hud.js` | Second tap of a double tap pressed something on the next screen (restarted the race, switched to night) | A close second click within 400 ms of a screen change is dropped; on the podium and the table every click in their first 400 ms (`shownAt`), because on phones the game itself gives back the second tap's click |
 | `main.js`, `game.js` | After leaving a stalled download, "Ir para a pista" did nothing | Every start has a number; an old one that ends late is dropped |
 | `hud.js`, keyboard | P or Esc held: opened and closed. Ctrl/Cmd + S, A, D, W drove the car. Space on "Motor" closed the podium. Shortcuts worked with their button hidden. Tab left the boxes | `!e.repeat`; ignored with a modifier; `data-snd` let through; `hidden` respected; `inert` behind an open box |
 | `hud.js` | "Volta lançada" during a pit stop said it worked and did not | Says "Termine a parada nos boxes primeiro." |
 | `hud.js`, `seat` | Box panel hidden behind the position box on 360 px phones | Offset also upright, while the menu is folded |
-| `hud.js`, `pitPanel` | Screen readers were told the same text 180 times a second | Writes only what changed |
+| `hud.js`, `pitPanel` | Screen readers were told the same text 180 times a second | Writes only what changed, and `#pit` is no longer a `status` region |
 | `trophies.js` | The backup code carried number 7 for people who chose theirs in version 1 | Reads version 1's number and colour as the game does |
 
 ## 3. Scenery (only if you still use version 2's builders)

@@ -260,6 +260,7 @@ Safari's engine (WebKitGTK 2.52 on Linux) ran the game for the first time: menus
 
 - **Engine and rules:** 14 of 14 findings fixed; no mistake introduced by the fixes; two races of 99 laps to the end without a wrong lap, place or gap; Spa checked at its real height, nothing floating or buried that can be seen.
 - **Playing:** 9 of 9 fixed. Two new majors came from the fixes and were fixed after the round: the truck with steering help crawled behind Monaco's pit wall in the rain (`lost` in `race.js`; now 237 to 271 s a race instead of 360 to 415), and the autopilot had become worse on easy (catch-up 1.2; F1 now 3rd to 9th on average, 6th to 8th before).
+- **Screens, phones, sound, loading:** 15 of 18 fixed at the re-test, no blocker or major; the double tap on the podium's buttons, the message without JavaScript and two trifles were fixed after it. 1,230 random real taps, one in five of them double: no error. 47 random starts and returns with slow and failing files: the last action always won.
 - **Difficulty:** rivals' lap times within 3% of the approved ones on every track, exactly the same at Interlagos.
 - 40 races of the smoke test (every track, vehicle, light and weather), lap proof 86.967 and layout check: right on the published version.
 
