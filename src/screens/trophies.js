@@ -14,7 +14,7 @@ export function openTrophies({ store, tracks, onChange, onClose }) {
       for (const k of tracks) { const tr = document.createElement('tr'), th = document.createElement('th'); th.scope = 'row'; th.textContent = k.name; tr.append(th); for (const l of LEVELS) { const w = d.trophies[`${v.id}.${k.id}.${l.id}`], td = document.createElement('td'); td.innerHTML = cup(w ? TROPHY[w][1] : null); td.setAttribute('aria-label', w ? TROPHY[w][0] : 'Sem troféu'); td.title = w ? TROPHY[w][0] : ''; tr.append(td); } tb.querySelector('tbody').append(tr); }
       t.append(tb);
     }
-    code.value = encode(d, +store.setting('num', 7) || 7, +store.setting('paint', 0) || 0);
+    code.value = encode(d, Math.min(99, Math.max(1, Math.round(+store.setting('num', +(store.v1('num') ?? 7)) || 7))), Math.min(5, Math.max(0, Math.round(+store.setting('paint', +(store.v1('cor') ?? 0)) || 0))));
   }
   fill(); say(''); paste.value = ''; box.hidden = false; box.firstElementChild.scrollTop = 0; $('home').inert = true; $('bkClose').focus({ preventScroll: true });
   // shut: also called when the browser's back button closes the box; close: the player's own button

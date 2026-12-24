@@ -82,16 +82,17 @@ export function makeSound(kind = 'f1', opts = {}) {
   let au = null;
   const ears = { eng: false, fan: false };
   const build = () => { try { const a = au = makeAudio(new (window.AudioContext || window.webkitAudioContext)()); if (kind === 'diesel') a.diesel = makeDiesel(a.c, a.out, !!opts.recorded); fetch('audio/torcida.mp3').then(r => r.arrayBuffer()).then(b => a.c.state === 'closed' ? null : a.c.decodeAudioData(b)).then(buf => { if (buf && a.c.state !== 'closed') a.load(buf); }).catch(() => { }); return true; } catch { au = null; return false; } };
+  const wake = () => { au.c.resume().catch(() => { }); }; // closed before it could start: nothing to say
   const api = {
     ears,
     get au() { return au; },
     toggle(k) {
       if (!au && !build()) return false;
-      ears[k] = !ears[k]; au.c.resume(); return ears[k];
+      ears[k] = !ears[k]; wake(); return ears[k];
     },
     // After the page comes back from the background, a phone (iOS above all) can leave the old audio silent for good,
     // even when it says it is running. Called on the first touch or key after coming back: start again from scratch.
-    revive() { if (!au) return; try { au.c.close(); } catch { } au = null; if ((ears.eng || ears.fan) && build()) au.c.resume(); },
+    revive() { if (!au) return; try { au.c.close(); } catch { } au = null; if ((ears.eng || ears.fan) && build()) wake(); },
     // n: how close the nearest stand is (0..1); p: its position; cam: the camera
     crowd(dt, n, p, cam) {
       if (!au) return;
@@ -130,7 +131,7 @@ export function makeSound(kind = 'f1', opts = {}) {
       for (let i = 0; i < 2; i++) { const c = au.c, t = c.currentTime + i * .05, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(150 + i * 30, t); o.frequency.linearRampToValueAtTime(520 + i * 60, t + .12); o.frequency.setValueAtTime(500 + i * 60, t + .3); o.frequency.linearRampToValueAtTime(190, t + .42); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .8; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + .03); g.gain.setValueAtTime(.3, t + .32); g.gain.linearRampToValueAtTime(0, t + .44); o.connect(f).connect(g).connect(au.out); o.start(t); o.stop(t + .5); }
     },
     suspend() { au?.c.suspend(); },
-    resume() { if (au && (ears.eng || ears.fan)) au.c.resume(); },
+    resume() { if (au && (ears.eng || ears.fan)) wake(); },
     close() { try { au?.c.close(); } catch { } au = null; },
   };
   return api;

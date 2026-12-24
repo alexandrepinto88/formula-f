@@ -6,7 +6,7 @@ export function makeLoop(tick) {
   const vis = () => { if (document.hidden) { paused = run; loop.stop(); loop.onPause?.(); } else if (paused) { paused = false; loop.start(); loop.onResume?.(); } };
   document.addEventListener('visibilitychange', vis);
   const loop = {
-    start() { if (run) return; run = true; last = performance.now(); id = requestAnimationFrame(frame); },
+    start() { if (run) return; if (document.hidden) { paused = true; loop.onPause?.(); return; } run = true; last = performance.now(); id = requestAnimationFrame(frame); },
     stop() { run = false; cancelAnimationFrame(id); },
     get running() { return run; },
     dispose() { loop.stop(); document.removeEventListener('visibilitychange', vis); },

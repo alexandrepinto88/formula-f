@@ -2,6 +2,7 @@
 // and the game screen's HUD, and runs the loop. The layers themselves never reach upwards.
 import { $, makeRnd } from './util.js';
 import { makeWorld } from './engine/world.js';
+import { PAINTS } from './engine/materials.js';
 import { wetVehicle } from './engine/weather.js';
 import { makeLoop } from './engine/loop.js';
 import { makePractice } from './rules/practice.js';
@@ -15,10 +16,11 @@ import { makeHud } from './screens/hud.js';
 const cache = new Map();
 const getJSON = url => { if (!cache.has(url)) cache.set(url, fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }).catch(e => { cache.delete(url); e.net = true; throw e; })); return cache.get(url); };
 
-export async function startGame({ track, settings, store, onExit, onAgain, onLost, test = false, soundOpts = {} }) {
+export async function startGame({ track, settings, store, onExit, onAgain, onLost, dropped = () => false, test = false, soundOpts = {} }) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const racing = settings.mode === 'corrida';
   const [trackData, dryVeh, shots, D] = await Promise.all([getJSON('data/tracks/' + track.file), getJSON(`data/vehicles/${settings.vehicle}.json`), getJSON('data/tv.json').then(t => t[track.id]), racing ? getJSON('data/difficulty.json') : null]);
+  if (dropped()) return null; // the player went back while it loaded
   if (!trackData.game) throw Object.assign(new Error('track not baked'), { notReady: true });
   $('game').hidden = false;
   const rain = settings.weather === 'chuva', night = settings.light === 'noite', soft = racing && settings.level === 'facil'; // milder rain in easy races
@@ -31,7 +33,7 @@ export async function startGame({ track, settings, store, onExit, onAgain, onLos
   function race() {
     const valid = settings.kind === 'valendo', count = valid ? D.race.full[settings.vehicle] : settings.rivals, laps = valid ? D.race.laps[settings.vehicle] : settings.laps, { trk, S } = world, dims = world.veh.dims;
     const number = () => +store.setting('num', +(store.v1('num') ?? 7) || 7), pace = makePace(trk, vehData, dims.halfWidth, D.levels[settings.level].line), rnd = test ? makeRnd(settings.seed || 5) : Math.random;
-    const { L, field } = makeField({ D, level: settings.level, vehicle: settings.vehicle, pace, count, taken: number(), rnd }), rivals = makeRivals({ trk, veh: vehData, dims, pace, field, L, laps, rnd });
+    const { L, field } = makeField({ D, level: settings.level, vehicle: settings.vehicle, pace, count, taken: number(), body: PAINTS[+store.setting('paint', +(store.v1('cor') ?? 0) || 0) || 0]?.body, rnd }), rivals = makeRivals({ trk, veh: vehData, dims, pace, field, L, laps, rnd });
     world.addRivals(rivals);
     const r = makeRace({ trk, S, dims, rivals, laps, number, valid, rnd, pacer: pace.at(Math.max(...field.map(f => f.skill))).v, say: m => rules.say?.(m), thud: sp => world.sound.thud(sp), lamps: world.scen.root.userData.startLights, put: s => world.toTrack(s),
       on: { lights: n => { hudOn.lights?.(n); world.sound.light(false); }, go: () => { hudOn.go?.(); world.sound.light(true); world.sound.party(); }, last: () => hudOn.last?.(), finish: res => { if (res.medal) res.isNew = store.setTrophy(`${settings.vehicle}.${track.id}.${settings.level}`, res.medal); world.sound.party(); hudOn.finish?.(res); } } });
@@ -61,7 +63,7 @@ export async function startGame({ track, settings, store, onExit, onAgain, onLos
   // back from the background: the pause box opens; leaving it (or else the first touch or key) rebuilds the sound,
   // which phones can leave silent
   let stale = false; const revive = () => { if (!stale || paused) return; stale = false; world.sound.revive(); };
-  loop.onPause = () => world.sound.suspend(); loop.onResume = () => { stale = true; hud.hold(); }; // back from another app: paused, waiting for the player
+  loop.onPause = () => world.sound.suspend(); loop.onResume = () => { stale = true; hud.hold(); if (!paused) world.sound.resume(); }; // back from another app: paused, waiting for the player
   for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, revive, true);
   let over = false; $('c').addEventListener('webglcontextlost', e => { e.preventDefault(); if (!over) { over = true; loop.stop(); onLost?.(); } });
   if (!test) loop.start();

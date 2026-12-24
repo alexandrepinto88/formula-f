@@ -28,17 +28,18 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   // a zoomed page pushes the pedals off the screen. touch-action alone is not enough on iPhone browsers.
   let lastTap = 0;
   listen($('game'), 'touchend', e => {
-    const quick = e.timeStamp - lastTap < 350; lastTap = e.timeStamp; if (!quick) return;
+    const quick = e.timeStamp - lastTap < 350; lastTap = e.timeStamp; if (!quick || !e.cancelable) return;
     e.preventDefault(); // this also drops the second tap's click, so give it back to ordinary buttons (not the pedals)
     const b = e.target.closest?.('button'); if (b && !b.dataset.k && !b.disabled) b.click();
   }, { passive: false });
-  for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) listen(document, ev, e => e.preventDefault(), { passive: false });
+  const zoomed = () => (window.visualViewport?.scale || 1) > 1.01, zoomMark = () => $('game').classList.toggle('zoomed', zoomed()); zoomMark(); if (window.visualViewport) listen(visualViewport, 'resize', zoomMark);
+  for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) listen(document, ev, e => { if (ev === 'dblclick' || !zoomed()) e.preventDefault(); }, { passive: false });
 
   // pedals and steering
   const press = (k, v) => { if (v && rules.race && rules.phase === 'done' || S.help && (k === 'left' || k === 'right')) return; K[k] = v; document.querySelector(`[data-k=${k}]`).classList.toggle('on', !!v); if (v) { if (S.auto) setAuto(false); $('tip').style.opacity = 0; } };
   const CUTS = { n: 'names', v: 'cor', b: 'box', q: 'eng', t: 'fan', h: 'holo', e: 'wave', r: 'trk', f: 'auto', c: 'cam', y: 'tv', l: 'askFly', g: 'rst', p: 'out', escape: 'out' };
   const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down', ' ': 'down' };
-  listen(window, 'keydown', e => { const snd = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && { q: 'eng', t: 'fan' }[e.key.toLowerCase()]; if (snd && (podium?.on || !$('result').hidden)) { $(snd).click(); return; } if (podium?.on) { if ([' ', 'Enter', 'Escape'].includes(e.key)) { e.preventDefault(); if (!e.repeat && podT > 1) podiumEnd(); } return; } if (!$('result').hidden) { return; } if (!$('ask').hidden) { const k = e.key.toLowerCase(); if (k === 'escape' || k === 'p') { e.preventDefault(); stay(); } else if (k === 'l' && !$('askFly').hidden && !e.repeat) $('askFly').click(); return; } const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat) $(b).click(); return; } const k = keys[e.key]; if (!k || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
+  listen(window, 'keydown', e => { const snd = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && { q: 'eng', t: 'fan' }[e.key.toLowerCase()]; if (snd && (podium?.on || !$('result').hidden)) { $(snd).click(); return; } if (podium?.on) { if ([' ', 'Enter'].includes(e.key) && e.target.dataset?.snd) return; if ([' ', 'Enter', 'Escape'].includes(e.key)) { e.preventDefault(); if (!e.repeat && podT > 1) podiumEnd(); } return; } if (!$('result').hidden) { return; } if (!$('ask').hidden) { const k = e.key.toLowerCase(); if (k === 'escape' || k === 'p') { e.preventDefault(); if (!e.repeat) stay(); } else if (k === 'l' && !$('askFly').hidden && !e.repeat) $('askFly').click(); return; } const b = CUTS[e.key.toLowerCase()]; if (b && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat && !$(b).hidden) $(b).click(); return; } const k = keys[e.key]; if (!k || e.ctrlKey || e.metaKey || e.altKey || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); if (!e.repeat) press(k, 1); });
   listen(window, 'keyup', e => { const k = keys[e.key]; if (k && K[k]) press(k, 0); });
   listen(window, 'blur', () => Object.keys(K).forEach(k => press(k, 0)));
   // which pedal or arrow each finger is on: a button stays pressed while any finger is on it
@@ -67,20 +68,21 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
     if (!test && store.setting(SND[k], true)) show(!!sound.toggle(k)); // on from the start, unless the player turned it off before
   }
   // a browser may hold the sound until the first touch or key inside the game
-  for (const ev of ['pointerdown', 'keydown']) listen(window, ev, () => { if (sound.au?.c.state === 'suspended' && $('ask').hidden) sound.resume(); });
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) listen(window, ev, () => { if (sound.au && sound.au.c.state !== 'running' && $('ask').hidden) sound.resume(); });
   let tvOn = !!store.setting('tv', false);
   click('tv', () => { tvOn = !tvOn; store.set('tv', tvOn); });
   click('box', () => { if (S.pit) return; $('tip').style.opacity = 0; world.box(); });
   // Pausa (P or Esc) freezes the game, lap time included; "Continuar" has the focus, so Enter, Space, P, Esc or a tap
   // outside the box keep playing, and leaving takes a deliberate "Sair da pista". It also opens by itself when the
   // player comes back from another app, so the car does not drive on before they are ready.
-  const stay = () => { $('ask').hidden = true; pause(false); $('c').focus({ preventScroll: true }); };
-  const hold = () => { if (!$('ask').hidden || !$('result').hidden || podium?.on) return; Object.keys(K).forEach(k => press(k, 0)); pause(true); $('ask').hidden = false; $('askNo').focus({ preventScroll: true }); };
+  const modal = id => { for (const e of $('game').children) e.inert = !!id && e.id !== id; }; on.push(() => modal(null));
+  const stay = () => { $('ask').hidden = true; modal(null); pause(false); $('c').focus({ preventScroll: true }); };
+  const hold = () => { if (!$('ask').hidden || !$('result').hidden || podium?.on) return; Object.keys(K).forEach(k => press(k, 0)); pause(true); $('ask').hidden = false; modal('ask'); $('askNo').focus({ preventScroll: true }); };
   listen($('out'), 'click', hold);
   listen($('askNo'), 'click', stay);
   listen($('askYes'), 'click', () => { $('ask').hidden = true; onExit(); });
   on.push(() => { $('pit').style.marginTop = ''; $('ask').hidden = true; }); // never left open for the next game
-  listen($('ask'), 'pointerdown', e => { if (e.target === $('ask')) stay(); }); // a tap outside the box: keep playing
+  let askDown = null; listen($('ask'), 'pointerdown', e => { askDown = e.target; }); listen($('ask'), 'click', e => { if (e.target === $('ask') && askDown === $('ask')) stay(); }); // a tap outside the box: keep playing
   world.ev.onPitChange = () => { $('box').setAttribute('aria-pressed', !!(S.pit || S.call)); };
   // ---------- race: position and lap, the lights, the result table
   const R = rules.race ? rules : null; document.body.classList.toggle('racing', !!R); $('rpos').hidden = !R; $('result').hidden = true; $('lamps').hidden = true; $('askAgain').hidden = !R; $('askFly').hidden = !!R;
@@ -88,18 +90,19 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   const LV = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' }, MEDAL = { ouro: 'Ouro', prata: 'Prata', bronze: 'Bronze' };
   const lampsOn = n => { $('lamps').hidden = false; [...$('lamps').children].forEach((e, i) => e.classList.toggle('on', i < n)); };
   const flash = m => { const e = $('flash'); e.textContent = m; e.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { e.hidden = true; }, 1800); };
-  function showResult(res) {
+  let tableAt = 0; listen($('result'), 'click', e => { if (e.isTrusted && performance.now() - tableAt < 400) { e.preventDefault(); e.stopPropagation(); } }, true); // the second tap of a double tap on "Pular"
+  function showResult(res) { tableAt = performance.now();
     $('resT').textContent = res.pos === 1 ? 'Você venceu!' : `Você chegou em ${ord(res.pos)}`;
     $('resS').textContent = res.medal ? `Troféu de ${MEDAL[res.medal].toLowerCase()} no ${LV[level]}.${res.isNew ? '' : ' Você já tinha um igual ou melhor.'}`
       : !valid ? 'Corrida personalizada não vale troféu.' : res.helped ? 'O automático dirigiu uma parte, então não vale troféu.' : 'Os três primeiros ganham troféu.';
     const tb = $('resB'); tb.textContent = '';
     for (const r of res.rows) { const tr = document.createElement('tr'); if (r.me) tr.className = 'me'; const c = [ord(r.pos), '', r.me ? `${r.num} (você)` : r.num, r.pos === 1 ? fmt(r.t) : '+' + (r.gap < 60 ? r.gap.toFixed(1).replace('.', ',') + ' s' : fmt(r.gap))]; c.forEach((v, i) => { const td = document.createElement('td'); if (i === 1) { const d = document.createElement('i'); d.style.background = r.me ? PAINTS[paint].body : r.colour; td.append(d); } else td.textContent = v; tr.append(td); }); tb.append(tr); }
-    $('result').hidden = false; tb.querySelector('.me')?.scrollIntoView({ block: 'center' }); $('resT').focus({ preventScroll: true }); // not on a button: Space is also the brake, and would restart the race before the table is read
+    $('result').hidden = false; modal('result'); tb.querySelector('.me')?.scrollIntoView({ block: 'center' }); $('resT').focus({ preventScroll: true }); // not on a button: Space is also the brake, and would restart the race before the table is read
   }
   // the podium first (first three only), then the table; the table can show it again
   let podT = 0;
   function podiumShow(res) {
-    podT = 0; $('result').hidden = true; document.body.classList.add('podium'); $('podT').textContent = res.pos === 1 ? 'Você venceu!' : res.pos < 4 ? `${ord(res.pos)} lugar!` : 'Pódio'; $('podS').textContent = res.medal ? `Troféu de ${MEDAL[res.medal].toLowerCase()} no ${LV[level]}` : ''; $('podS').hidden = !res.medal; $('pod').hidden = false;
+    podT = 0; $('result').hidden = true; document.body.classList.add('podium'); $('podT').textContent = res.pos === 1 ? 'Você venceu!' : res.pos < 4 ? `${ord(res.pos)} lugar!` : 'Pódio'; $('podS').textContent = res.medal ? `Troféu de ${MEDAL[res.medal].toLowerCase()} no ${LV[level]}` : ''; $('podS').hidden = !res.medal; $('pod').hidden = false; modal('pod');
     podium.open(res, { colour: PAINTS[paint].body, num });
   }
   const podiumEnd = () => { if (!podium?.on) return; podium.close(); $('pod').hidden = true; document.body.classList.remove('podium'); showResult(race.res); };
@@ -109,7 +112,7 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   document.body.classList.toggle('helped', !!S.help); on.push(() => document.body.classList.remove('helped'));
   if (S.help) $('tip').textContent = 'Ajuda no volante: o carro faz as curvas. Você acelera e freia.';
   listen($('askAgain'), 'click', () => { $('ask').hidden = true; onAgain(); });
-  listen($('askFly'), 'click', () => { if (R) return; if (!$('ask').hidden) stay(); setAuto(false); world.flying(); say('Volta lançada: a volta começa a contar na linha.'); });
+  listen($('askFly'), 'click', () => { if (R) return; if (!$('ask').hidden) stay(); if (S.pit) { say('Termine a parada nos boxes primeiro.'); return; } setAuto(false); world.flying(); say('Volta lançada: a volta começa a contar na linha.'); });
   let gapT = 0, gapOf = '', wrT = 0, still = 0; on.push(() => { $('wrong').hidden = true; });
   const holoBtn = () => $('holo').setAttribute('aria-pressed', rules.holoOn);
   holoBtn(); click('holo', () => { const v = rules.toggleHolo(); holoBtn(); if (v) say(rules.ghost ? 'Holograma: verde acelera, branco solta, vermelho freia.' : 'Feche uma volta completa e ela vira o holograma.'); });
@@ -132,7 +135,7 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
     if (p) { b = 'Modo box'; c = p.ph === 'in' ? (p.u < PIT.l1 ? 'Entrando nos boxes' : `Limitador em ${kmh} km/h`) : p.ph === 'stop' ? `Trocando os 4 pneus: ${p.t.toFixed(1).replace('.', ',')} s` : `Troca em ${STOP.toFixed(1).replace('.', ',')} s, pneus ${COMP[world.pit.comp()][0]}`; }
     else if (S.modeT > 0) { a = 'M'; b = 'Modo corrida'; c = S.auto ? 'O automático segue dirigindo' : 'O carro é seu!'; }
     else if (S.call) { const d = PIT.in - S.s; b = 'Box chamado'; c = `Entra sozinho em ${Math.round((d < -40 ? d + trk.TL : Math.max(0, d)) / 10) * 10} m`; }
-    e.hidden = !b; if (b) { $('pa').textContent = a; $('pb').textContent = b; $('pc').textContent = c; e.className = p ? 'on' : ''; }
+    e.hidden = !b; if (b) { for (const [id, v] of [['pa', a], ['pb', b], ['pc', c]]) if ($(id).textContent !== v) $(id).textContent = v; /* only what changed: screen readers read every write aloud */ const k = p ? 'on' : ''; if (e.className !== k) e.className = k; }
   }
 
   // phones: while the car is moving the menu folds into one button and the list of turns goes away
@@ -142,7 +145,7 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   function seat() {
     const a = document.querySelector('#game aside'), small = isSmall(), nr = $('n+').closest('nav').getBoundingClientRect(), top = quiet ? nr.top : nr.bottom + (small ? 6 : 10); a.style.top = top + 'px'; map.setScale(($('map').clientWidth || 170) / 170);
     $('rpos').style.top = small ? '' : Math.max(74, nr.bottom + 10) + 'px'; // the menu can take two rows
-    if (R && small) { const k = $('rpos').getBoundingClientRect(); if (k.height) $('pit').style.marginTop = !upright() ? Math.max(0, k.bottom + 6 - top) + 'px' : ''; }
+    if (R && small) { const k = $('rpos').getBoundingClientRect(); $('pit').style.marginTop = k.height && (!upright() || quiet) ? Math.max(0, k.bottom + 6 - top) + 'px' : ''; }
     $('pit').style.top = (namesOn && !quiet && upright() ? a.getBoundingClientRect().bottom + 6 : top) + 'px';
   }
   function hush(dt) { uiT += dt; const q = isSmall() && uiT > 3 && (Math.abs(S.v) > 3 || !!S.pit); if (q !== quiet) { quiet = q; document.body.classList.toggle('quiet', q); seat(); } }
@@ -165,7 +168,7 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
       if ((rT -= dt) <= 0 || !dt) { rT = .25; $('rp').textContent = ord(R.pos); $('rn').textContent = `de ${R.total}`; $('rl').textContent = `Volta ${R.lap}/${R.laps}`; 
         // the gap is written once a second, or at once when it is about another car
         const go = R.phase === 'race', q = go && R.next(), b = go && !q && R.behind(), who = q ? 'f' + q.num : b ? 'b' + b.num : ''; gapT -= .25;
-        if (who !== gapOf || gapT <= 0 || !dt) { gapOf = who; gapT = 1; const x = q || b, sec = x && (x.lap ? '1 volta' : x.gap === null ? '' : `${x.gap.toFixed(1).replace('.', ',')} s`); $('rq').textContent = q ? `Nº ${q.num}${sec ? ` a ${sec}` : ''}` : b ? `Nº ${b.num} atrás${sec ? `, a ${sec}` : ''}` : go && R.pos === 1 ? 'Você lidera' : ''; }
+        if (who !== gapOf || gapT <= 0 || !dt) { gapOf = who; gapT = 1; const x = q || b, sec = x && (x.lap ? x.lap === 1 ? '1 volta' : `${x.lap} voltas` : x.gap === null ? '' : `${x.gap.toFixed(1).replace('.', ',')} s`); $('rq').textContent = q ? `Nº ${q.num}${sec ? ` a ${sec}` : ''}` : b ? `Nº ${b.num} atrás${sec ? `, a ${sec}` : ''}` : go && R.pos === 1 ? 'Você lidera' : ''; }
       }
       if (resT) drawFinishFlag($('finish'), FLAG - resT, FLAG, calm);
       if (resT && dt && (resT = Math.max(0, resT - dt)) === 0) { $('finish').hidden = true; (race.res.pos < 4 && race.res.rows.length > 2 ? podiumShow : showResult)(race.res); }
