@@ -2,6 +2,7 @@
 // The same interface as practice, so the world and the HUD treat both alike.
 import { clamp } from '../util.js';
 import { gridSlot } from '../engine/rivals.js';
+import { makeTiming } from './timing.js';
 
 const MEDALS = ['ouro', 'prata', 'bronze'];
 
@@ -9,6 +10,7 @@ const MEDALS = ['ouro', 'prata', 'bronze'];
 // put(s): puts the car back on the road at a lap position. on: { lights(n), go(), last(), finish(result) }, for the HUD
 export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud, lamps, put, on, pacer, rnd = Math.random }) {
   const { TL, WD, headOf, Nr, side } = trk, RAIL = dims.halfWidth - .6, slot = gridSlot(trk, dims, rivals.cars.length), rel = rivals.rel;
+  const timing = makeTiming([...rivals.cars.map(c => c.p), slot.p], laps * TL + 400); // every car's time over every point; the player is the last one
   const pl = { s: 0, lat: 0, v: 0, on: true, dh: 0, nx: 0, nz: 0, n: 999, room: [9, 9] };
   let phase = 'grid', t = 0, lit = 0, out = 0, clock = 0, prog = slot.p, prev = 0, good = 0, done = 0, helped = false, thudT = -9, result = null, warned = false, pos = rivals.cars.length + 1;
   const setLamps = n => { if (lamps) lamps.forEach((m, i) => { m.emissiveIntensity = i < n * 2 ? 3.2 : 0; }); };
@@ -70,6 +72,7 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
     rivals.step(dt, clock, pl);
     const bump = rivals.touch(S, pl, dt); if (bump && S.t - thudT > .3) { thudT = S.t; thud(bump); }
     S.tow = rivals.tow(pl);
+    for (const r of rivals.cars) timing.pass(r.n, r.p, clock); timing.pass(rivals.cars.length, prog, clock);
     // the autopilot keeps its distance too
     follow(dt, k);
     if (phase === 'race') pos = 1 + rivals.cars.filter(ahead).length;
@@ -80,10 +83,10 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
     get phase() { return phase; }, get pos() { return pos; }, get lap() { return lapNow(); }, get clock() { return clock; }, get prog() { return prog; }, get result() { return result; }, get helped() { return helped; },
     laps, total: rivals.cars.length + 1, rivals,
     taken: n => rivals.cars.some(c => c.num === n),
-    // the car just in front: its number and how far ahead, in seconds at the player's speed
-    // the nearest car behind, for when the player leads
-    behind() { let b = null; for (const r of rivals.cars) if (r.p <= prog && (!b || r.p > b.p)) b = r; return b && { num: b.num, gap: (prog - b.p) / Math.max(12, b.v) }; },
-    next() { let b = null; for (const r of rivals.cars) if (!r.done && r.p > prog && (!b || r.p < b.p)) b = r; return b && { num: b.num, gap: (b.p - prog) / Math.max(12, S.v) }; },
+    // the car just in front, and the nearest one behind (for when the player leads): number, gap in seconds (null in the
+    // first metres, when they have no point in common yet) and whether it is a whole lap or more
+    next() { let b = null; for (const r of rivals.cars) if (!r.done && r.p > prog && (!b || r.p < b.p)) b = r; return b && { num: b.num, gap: timing.since(b.n, prog, clock), lap: b.p - prog >= TL }; },
+    behind() { let b = null; for (const r of rivals.cars) if (r.p <= prog && (!b || r.p > b.p)) b = r; return b && { num: b.num, gap: timing.since(rivals.cars.length, b.p, clock), lap: prog - b.p >= TL }; },
     skipLights() { t = out - .02; }, // for the checks
   };
 }

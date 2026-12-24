@@ -109,7 +109,7 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   if (S.help) $('tip').textContent = 'Ajuda no volante: o carro faz as curvas. Você acelera e freia.';
   listen($('askAgain'), 'click', () => { $('ask').hidden = true; onAgain(); });
   listen($('askFly'), 'click', () => { if (R) return; if (!$('ask').hidden) stay(); setAuto(false); world.flying(); say('Volta lançada: a volta começa a contar na linha.'); });
-  let wrT = 0, still = 0; on.push(() => { $('wrong').hidden = true; });
+  let gapT = 0, gapOf = '', wrT = 0, still = 0; on.push(() => { $('wrong').hidden = true; });
   const holoBtn = () => $('holo').setAttribute('aria-pressed', rules.holoOn);
   holoBtn(); click('holo', () => { const v = rules.toggleHolo(); holoBtn(); if (v) say(rules.ghost ? 'Holograma: verde acelera, branco solta, vermelho freia.' : 'Feche uma volta completa e ela vira o holograma.'); });
   rules.say = say;
@@ -161,7 +161,11 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
     // the wrong way, for half a second or more: a big sign; it goes as soon as the car turns round
     wrT = map.wrongWay(S, now.k) ? wrT + dt : 0; $('wrong').hidden = wrT < .5;
     if (R) {
-      if ((rT -= dt) <= 0 || !dt) { rT = .25; $('rp').textContent = ord(R.pos); $('rn').textContent = `de ${R.total}`; $('rl').textContent = `Volta ${R.lap}/${R.laps}`; const go = R.phase === 'race', q = go && R.next(), b = go && !q && R.behind(), sec = x => x.gap.toFixed(1).replace('.', ','); $('rq').textContent = q ? `Nº ${q.num} a ${sec(q)} s` : b ? `Nº ${b.num} atrás, a ${sec(b)} s` : go && R.pos === 1 ? 'Você lidera' : ''; }
+      if ((rT -= dt) <= 0 || !dt) { rT = .25; $('rp').textContent = ord(R.pos); $('rn').textContent = `de ${R.total}`; $('rl').textContent = `Volta ${R.lap}/${R.laps}`; 
+        // the gap is written once a second, or at once when it is about another car
+        const go = R.phase === 'race', q = go && R.next(), b = go && !q && R.behind(), who = q ? 'f' + q.num : b ? 'b' + b.num : ''; gapT -= .25;
+        if (who !== gapOf || gapT <= 0 || !dt) { gapOf = who; gapT = 1; const x = q || b, sec = x && (x.lap ? '1 volta' : x.gap === null ? '' : `${x.gap.toFixed(1).replace('.', ',')} s`); $('rq').textContent = q ? `Nº ${q.num}${sec ? ` a ${sec}` : ''}` : b ? `Nº ${b.num} atrás${sec ? `, a ${sec}` : ''}` : go && R.pos === 1 ? 'Você lidera' : ''; }
+      }
       if (resT && dt && (resT = Math.max(0, resT - dt)) === 0) (race.res.pos < 4 && race.res.rows.length > 2 ? podiumShow : showResult)(race.res);
     }
     hush(dt);
