@@ -49,8 +49,9 @@ export function makePodium({ renderer, res, me, vehicle, kind, night, calm, seed
   const floor = add(new T.PlaneGeometry(160, 160), std(night ? '#3b404c' : '#9b9da3', { roughness: .95 }), [0, 0, 0]); floor.rotation.x = -Math.PI / 2;
   // back wall: a chequered band between two stripes
   const wall = tex(1024, 256, (c, w, h) => { c.fillStyle = '#15171c'; c.fillRect(0, 0, w, h); for (let i = 0; i < 32; i++) for (let j = 0; j < 3; j++) { c.fillStyle = (i + j) % 2 ? '#ffffff' : '#15171c'; c.fillRect(i * 32, 24 + j * 32, 32, 32); } c.fillStyle = '#ffc400'; c.fillRect(0, 0, w, 14); c.fillRect(0, 130, w, 8); c.fillRect(0, 244, w, 12); });
-  add(new T.BoxGeometry(9.6, 2.4, .2), [std('#15171c'), std('#15171c'), std('#15171c'), std('#15171c'), std('#ffffff', { map: wall }), std('#15171c')], [0, 2.55, -1.5]);
-  for (const s of [-1, 1]) add(new T.CylinderGeometry(.07, .07, 3.8, 10), std('#c3cad4', { metalness: .5 }), [s * 4.7, 1.9, -1.5]);
+  const truck = kind === 'truck', half = truck ? 3.3 : 4.8; // a narrower wall leaves the big truck in sight beside it
+  wall.repeat.x = half / 4.8; add(new T.BoxGeometry(half * 2, 2.4, .2), [std('#15171c'), std('#15171c'), std('#15171c'), std('#15171c'), std('#ffffff', { map: wall }), std('#15171c')], [0, 2.55, -1.5]);
+  for (const s of [-1, 1]) add(new T.CylinderGeometry(.07, .07, 3.8, 10), std('#c3cad4', { metalness: .5 }), [s * (half - .1), 1.9, -1.5]);
   // the steps: second on the winner's right, third on the left
   const STEP = [[0, 1.05], [-1.3, .72], [1.3, .45]], people = [];
   res.rows.slice(0, 3).forEach((r, i) => {
@@ -62,7 +63,7 @@ export function makePodium({ renderer, res, me, vehicle, kind, night, calm, seed
   });
   // the player's vehicle, behind to the side
   if (vehicle) scene.add(vehicle);
-  const truck = kind === 'truck', park = (x, z, a) => { vehicle.position.set(x, 0, z); vehicle.quaternion.setFromEuler(E.set(0, a, 0)); };
+  const park = (x, z, a) => { vehicle.position.set(x, 0, z); vehicle.quaternion.setFromEuler(E.set(0, a, 0)); };
   // confetti
   const n = calm ? 90 : 260, geo = new T.PlaneGeometry(.085, .055), conf = new T.InstancedMesh(geo, new T.MeshBasicMaterial({ side: T.DoubleSide }), n), P = [], col = new T.Color(), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), one = new T.Vector3(1, 1, 1);
   const COL = ['#ffc400', '#d00414', '#0a3fd0', '#07873a', '#ff5fa8', '#ffffff', me.colour]; conf.frustumCulled = false;
@@ -75,11 +76,11 @@ export function makePodium({ renderer, res, me, vehicle, kind, night, calm, seed
       const w = t * (4.6 + p.i * .5) + p.i * 2; p.g.position.y = p.y + k * Math.max(0, Math.sin(w)) * (p.i ? .05 : .11);
       p.arms[1].rotation.z = -.32 + k * Math.sin(w * .5) * .12; p.arms[0].rotation.z = .42 + k * Math.sin(w + 1) * (p.i ? .22 : .32); p.head.rotation.y = k * Math.sin(t * .9 + p.i) * .3;
     }
-    P.forEach((c, i) => { if (k) c.y -= c.s * dt; if (c.y < .02) c.y += 7; E.set(c.a + k * t * 3 * c.s, c.b + k * t * 2, 0); M.compose(V.set(c.x + Math.sin(t * 1.3 + c.a) * .2, c.y, c.z), Q.setFromEuler(E), one); conf.setMatrixAt(i, M); }); conf.instanceMatrix.needsUpdate = true;
+    P.forEach((c, i) => { if (k) c.y -= c.s * dt; if (c.y < .02) c.y += 7; E.set(c.a + k * t * 3 * c.s, c.b + k * t * 2, 0); M.compose(V.set(c.x + k * Math.sin(t * 1.3 + c.a) * .2, c.y, c.z), Q.setFromEuler(E), one); conf.setMatrixAt(i, M); }); conf.instanceMatrix.needsUpdate = true;
     // on an upright phone the camera stands further back and higher, and the F1 is parked in front of the steps
     const el = renderer.domElement, asp = (el.clientWidth || 16) / (el.clientHeight || 9), tall = asp < 1, d = tall ? clamp(6.3 / asp, 8.6, 14.5) : 8.6, a = (k ? Math.sin(t * .22) * .22 : .1) * (tall ? .6 : 1);
-    if (vehicle) { if (tall && !truck) park(0, 4.1, -1.25); else if (truck) park(tall ? 3.4 : 6.9, tall ? -5 : .3, -2.2); else park(4.6, -.4, -2.2); }
-    cam.aspect = asp; cam.position.set(Math.sin(a) * d, (tall ? 3.5 : 2.1) + (k ? Math.sin(t * .3) * .15 : 0), Math.cos(a) * d); cam.lookAt(tall ? 0 : truck ? .9 : .45, tall ? 1.5 : 1.75, 0); cam.updateProjectionMatrix();
+    if (vehicle) { if (tall && !truck) park(0, 4.1, -1.25); else if (truck) { vehicle.visible = !tall; park(6.7, -5.6, -1.95); } else park(4.6, -.4, -2.2); }
+    cam.aspect = asp; cam.position.set(Math.sin(a) * d, (tall ? 3.5 : 2.1) + (k ? Math.sin(t * .3) * .15 : 0), Math.cos(a) * d); cam.lookAt(tall ? 0 : truck ? 1.3 : .45, tall ? 1.5 : 1.75, 0); cam.updateProjectionMatrix();
   }
   step(0);
   return {
