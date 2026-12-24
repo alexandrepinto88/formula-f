@@ -166,3 +166,78 @@ Real phones and Safari; real frame rate; how anything sounds; steering feel and 
 - Minor 10: starts below 27 frames a second (30 would catch phones that save battery at a steady 30), skips steps that change nothing. Still goes only down, and simplifies rivals instead of hiding them.
 - Minor 11: no truck on the upright podium.
 - The note: holding the throttle against a barrier for 3.5 s now shows a hint to use "Pista".
+
+## Round 4 (24 December 2026, about 18 minutes)
+
+Same method as round 3.
+
+**Result: no blocker, no major. Both majors are fixed. Of the 11 minors, 9 are fixed and 2 partly. 3 new minors, 2 of them caused by the fixes.**
+
+### Correction to round 3
+The author is right that the Interlagos cases (27 to 50 s) were not stuck vehicles. I ran the old copy again with the pit state logged:
+- 4 of 6 (3,856 m) were pit stops of about 31 s. My test had placed the vehicle 24 m before the pit entry.
+- The F1 at 4,035 m does not come back once the previous case's pit-exit state is cleared, so it was left over from the case before it.
+- The truck at 448 m was moving at about 5 m/s along the inside of the pit wall, where my test had put it. It does the same in the new copy.
+
+Major 1 itself was real: the Monza stop was traced in a normal race, not in the pit. Also, the Monaco posts in major 2 stand behind the rail or the pit wall, so those cases could not happen on the road.
+
+### Re-test
+
+| Item | Verdict | Evidence |
+|---|---|---|
+| Major 1, help stuck at the barrier | Fixed | Reported seed: 1st in 336 s, longest stop 1.1 s (was 62 s). 20 throttle-only races: longest stop 1.4 s. 2,808 placements at rails on 5 tracks: 1.5 s outside the pit |
+| Major 2, stuck to a post | Fixed from the road | Reported race: 2nd, laps 150.4 and 147.4 s (was 10th, 174.0 s). Straight steering at Monza: over 30 s in 6 of 96, both vehicles (was 26 and 24), all behind the row of posts at 3,575 m, away from the road. Nose-on, it still stops, as intended |
+| Minor 1, both pedals with help | Fixed | 20 runs: never still for more than 0.2 s, no message |
+| Minor 2, reverse with help | Fixed | 20 runs of 111 s: on the road, except one of 1 s and 3 m at Spa (truck, rain) |
+| Minor 3, bodies sinking | Partly | Leaning on a rival: 0.04 m at most, 5 set-ups. Rival trucks at Monza: 1.3 s (was 12.5 s). With 21 rival trucks at Monaco nothing changed: 1.75 m deep, 5.4 s over 0.5 m, 12 m from the player at the nearest |
+| Minor 4, import message | Fixed | Names number and colour; "already here" only when nothing changed |
+| Minor 5, "Nova melhor volta" | Fixed | Record 98.0 imported: 3 slower laps gave the hologram message, 96.52 gave "Nova melhor volta" |
+| Minor 6, trophies box | Fixed | Tab stays inside; "Fechar" in view at 5 phone sizes; back closes it |
+| Minor 7, text around the code | Fixed | Quotes, "Código:", chat line, text after, digits before |
+| Minor 8, confirmation off screen | Fixed | In view at 5 sizes |
+| Minor 9, start lights covered | Fixed | Lights on top at 320x480 and 480x320. img/A.png, img/C.png |
+| Minor 10, automatic quality | Partly, by the author's choice | Starts at 40 ms a frame, not at 33.4. Skips the empty step. Still only goes down and still draws every rival |
+| Minor 11, truck on the podium | Fixed | No truck upright; in full view sideways, also after rotating. img/A.png, img/B.png |
+
+### New, all minor
+**N1. The help now jumps the car back to the road more often, sometimes onto a rival.** Caused by the fix for major 1.
+- **Steps:** `?pista=interlagos&veiculo=f1&clima=chuva&modo=corrida&nivel=facil&ajuda&sorte=13&teste`, throttle only, 30 steps a second.
+- **Evidence:** 35 jumps in the 20 throttle-only races, against 10 in round 3. All but 2 are F1 races. At Interlagos and Suzuka the F1 went from 0 to 3 to 6 a race. The car was usually still moving at 1 to 2 m/s, 13 to 38 m off the road. In 4 of 30 jumps it landed 1.6 to 1.9 m inside a rival (the car is 2 m wide). They part in about 0.1 s; Spa in rain had 0.5 s, as in round 3.
+- **Cause:** race.js:52 counts the player's pedal and any speed under 2.5 m/s, so the slow turn on the grass counts too. `put()` does not check who is there.
+
+**N2. At Monza an F1 can sink into the start-line post on the pit side.** Caused by the fix for major 2.
+- **Steps:** drive off to the right just before the line at 54 km/h and about 23 degrees, throttle held, brushing the post 10.4 m from the centre.
+- **Evidence:** 1.3 m deep for 1.3 s, then it comes out ahead. The old copy stopped in front of the post. 2 of 144 F1 placements at Monza, 0 in 536 others. img/inpost.png.
+- **Likely cause:** the sideways push in world.js is now limited per step, and the pit wall 1.1 m further out pushes the car back.
+
+**N3. A tap outside the trophies box also presses what is under it.** Not checked in round 3; the handler is older than the fixes.
+- **Steps:** 844x390, touch, open "Troféus e backup", tap beside the box over a track card.
+- **Evidence:** the box closes and that track's setup opens. 2 of 2 sizes (also 932x430).
+- **Likely cause:** the box closes on pointerdown, and the click then lands on the card.
+
+### Regression checks
+
+| Area | Result |
+|---|---|
+| Vehicles into posts at speed, Monza (15 to 80 m/s, both vehicles, 60 and 20 steps a second, with and without help) | No launch, no invalid number, nobody through the rail. Turned 1.6 rad at most. One exception: N2 |
+| Throttle-only child, all tracks, both vehicles, dry and rain | 20 of 20 finished, 18 won. Spa and Monaco: longest stop 1.4 s |
+| "Preso?" hint | Appears after about 3.5 s against a rail in race and practice, and at 4 phone sizes with "Pista" reachable; R works. Never on the grid or in the pause box. The code cannot count time during a pit stop. It also appears when both pedals are held on the open road without help |
+| Back and forward around the trophies box | Correct: back, forward, Fechar, Esc, click outside, 6 openings in a row, reload while open |
+| 30 "Valendo" races | Positions, laps and trophy slots right |
+| Trophies through the real menus | Bronze, gold, bronze: gold kept, `f1.*` keys unchanged |
+| Podium, both vehicles, upright, sideways and rotated | Right, 5 set-ups |
+| Autopilot flying lap, Interlagos | 86.967 s, equal to version 1 |
+
+### Contact cases that were not valid last time
+96 runs: Monza and Monaco, both vehicles, 3 speeds, 2 offsets, from a distance and point blank.
+- **Head-on:** they separate every time. No launch. Turned 1.3 rad at most, at Monaco. Deepest overlap 1.8 m, for at most 0.1 s; over 0.5 m only point blank.
+- **Hit from behind while stopped:** the rival usually goes round. If it cannot, it pushes the player forward, up to 39 m/s when hit at 80 m/s from close by. No spin at Monza; up to 0.8 rad at Monaco. A rival that stops behind waits up to 5 s and then passes through, as designed. Deepest overlap 1.9 m for 0.15 s (truck, Monaco).
+
+### Not covered
+Real phones, sound and feel, as before. Posts at full speed with the wide test only at Monza (a shorter one ran on all five tracks). Barriers at speed without the help: that code did not change. Memory and the 40-set matrix were not repeated.
+
+### After round 4 (fixes by the author, checked with the agent's scripts, not by the agent)
+- N1: only a stopped (or turned round) car counts in full towards the rescue, the slow turn on the grass a quarter; it is put down behind any rival standing there. 20 throttle-only races again: 10 rescues (35 before), longest stop 1.5 s.
+- N2: a post ahead with more than 0.7 m of overlap stops the car again: 0 of 680 placements inside a post.
+- N3: the box closes on the click, so the tap no longer reaches the card under it.
+- The "Preso?" hint no longer shows with both pedals held.

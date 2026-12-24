@@ -49,7 +49,12 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
       } else { prog += jump; prev = a.s; S.s = a.s; if (a.d < WD[a.side][k] + 1.5) good = a.s; }
       if (S.auto && phase === 'race') helped = true;
       // steering help: against a wall, or turned round by a knock, the car comes back to the road by itself
-      if (S.help && !S.auto && !S.pit) { lost = up && (Math.abs(S.v) < 2.5 || Math.cos(S.h - h) < -.2) ? lost + dt : Math.max(0, lost - 2 * dt); if (lost > 1.4) { lost = 0; put(prev); say('De volta para a pista!'); } }
+      if (S.help && !S.auto && !S.pit) {
+        // stopped counts in full; the slow turn on the grass, which normally ends well, counts little
+        const v = Math.abs(S.v); lost = !up ? Math.max(0, lost - 2 * dt) : v < .6 || v > 2.5 && Math.cos(S.h - h) < -.2 ? lost + dt : v < 2.5 ? lost + .25 * dt : Math.max(0, lost - 2 * dt);
+        if (lost > 1.4) { lost = 0; let s = prev; for (let i = 0; i < 8 && rivals.cars.some(c => !c.ghost && Math.abs(rel(c.s - s)) < 2 * dims.halfLength + 1.5 && Math.abs(c.lat) < 2 * dims.halfWidth + .5); i++) s = (s - 4 + TL) % TL; put(s); // behind whoever is there
+          say('De volta para a pista!'); }
+      }
       const full = Math.floor(prog / TL);
       if (phase === 'race' && full > done) {
         const over = Math.min(dt, (prog - full * TL) / Math.max(1, S.v)); done = full; S.last = S.lapT - over; S.lastBot = false; if (full > 1 || slot.p < 0) S.best = S.best ? Math.min(S.best, S.last) : S.last; S.lapT = over;

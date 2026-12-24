@@ -21,7 +21,7 @@ export function openTrophies({ store, tracks, onChange, onClose }) {
   const shut = () => { box.hidden = true; $('home').inert = false; removeEventListener('keydown', esc, true); back?.focus?.({ preventScroll: true }); }, close = () => { shut(); onClose(); };
   const esc = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
   addEventListener('keydown', esc, true);
-  $('bkClose').onclick = close; box.onpointerdown = e => { if (e.target === box) { e.preventDefault(); close(); } };
+  $('bkClose').onclick = close; let down = null; box.onpointerdown = e => { down = e.target; }; box.onclick = e => { if (e.target === box && down === box) close(); }; // on click, or the tap would also press what is under the box
   $('bkCopy').onclick = async () => {
     try { await navigator.clipboard.writeText(code.value); say('Código copiado. Cole no outro aparelho, nesta mesma tela.'); }
     catch { code.focus(); code.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { } say(ok ? 'Código copiado. Cole no outro aparelho, nesta mesma tela.' : 'Não consegui copiar sozinho. O código está selecionado: copie com o menu do aparelho.', !ok); }

@@ -141,7 +141,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
       const dx = px - S.x, dz = pz - S.z; if (dx * dx + dz * dz > 100) continue;
       const fx = Math.cos(S.h), fz = -Math.sin(S.h), lx = dx * fx + dz * fz, lz = -dx * fz + dz * fx, ex = DM.halfLength + r - Math.abs(lx), ez = DM.halfWidth + r - Math.abs(lz);
       if (ex <= 0 || ez <= 0) continue;
-      if (ex < ez && ez > .7) { // nose or tail into it: back off it and stop, with a small bounce
+      if (ez > .7 && (ex < ez || lx * S.v > 0 && ex < 2.5)) { // nose or tail into it: back off it and stop, with a small bounce
         S.x -= fx * Math.sign(lx) * ex; S.z -= fz * Math.sign(lx) * ex;
         if (Math.sign(S.v) === Math.sign(lx) && Math.abs(S.v) > .3) { const hit = Math.abs(S.v); S.v = -Math.sign(lx) * Math.min(1.5, hit * .1); sound.thud(Math.min(hit, 30)); S.diveV -= .8 * Math.sign(lx); }
       } else { // a glancing touch: pushed aside, the nose turned away (a row of posts, like Monza's old bridge, then works as a wall)

@@ -155,7 +155,7 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
     if ((kT -= dt) <= 0 || !dt) { kT = .1; $('kmh').textContent = Math.round(Math.abs(S.v) * 3.6); } dial(); pitPanel(); // speed: ten times a second, calm to read
     if ((mT -= dt) <= 0 || !dt) { mT = .05; const gm = world.ghostMesh(); map.draw(S, now.k, namesOn, quiet, gm && gm.holo.visible ? { x: gm.holo.position.x, z: gm.holo.position.z, colour: gm.colour() } : null, R?.rivals.cars); }
     // the throttle down and going nowhere for a while: tell how to get back
-    still = K.up && !S.auto && !S.pit && !S.hold && Math.abs(S.v) < 1.2 ? still + dt : 0; if (still > 3.5) { still = -8; say(isSmall() ? 'Preso? Toque em "Pista" para voltar.' : 'Preso? Clique em "Pista" (ou tecle R) para voltar.'); }
+    still = K.up && !K.down && !S.auto && !S.pit && !S.hold && Math.abs(S.v) < 1.2 ? still + dt : 0; if (still > 3.5) { still = -8; say(isSmall() ? 'Preso? Toque em "Pista" para voltar.' : 'Preso? Clique em "Pista" (ou tecle R) para voltar.'); }
     // the wrong way, for half a second or more: a big sign; it goes as soon as the car turns round
     wrT = map.wrongWay(S, now.k) ? wrT + dt : 0; $('wrong').hidden = wrT < .5;
     if (R) {
