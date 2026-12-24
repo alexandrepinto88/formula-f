@@ -18,7 +18,7 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
   const mix = (a, s) => { const u = s / SS, i = Math.floor(u); return lerp(a[ix(i)], a[ix(i + 1)], u - i); };
   const cars = field.map((f, n) => {
     const g = gridSlot(trk, dims, n);
-    return { ...f, n, p: g.p, s: mod(g.p), lat: g.lat, lv: 0, v: 0, run: 0, bias: (rnd() * 2 - 1) * L.laneSpread, react: .15 + rnd() * .45, lap: 0, f: 1, slip: null, side: 0, wait: 0, ghost: 0, t: 0, done: false, x: 0, z: 0, h: 0, wob: 0 };
+    return { ...f, n, p: g.p, s: mod(g.p), lat: g.lat, lv: 0, v: 0, run: 0, bias: (rnd() * 2 - 1) * L.laneSpread, react: .15 + rnd() * .45, lap: 0, f: 1, slip: null, side: 0, wait: 0, ghost: 0, push: 0, rub: 0, t: 0, done: false, x: 0, z: 0, h: 0, wob: 0 };
   });
   const newLap = c => {
     c.f = c.plan.t / Math.max(c.plan.t * .9, c.plan.t + gauss() * L.vary); c.lap++;
@@ -51,7 +51,9 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
         const look = 14 + c.v * 1.3 + LEN; let b = null, bd = look, tow = false;
         for (const q of all) {
           if (q === c || q.ghost > 0) continue; const d = rel(q.s - c.s), w = q.lat - c.lat;
-          if (d > 0 && d < bd && Math.abs(w) < NEED) { bd = d; b = q; }
+          // in the way: ahead and in line. A car beside it (overlapping along the road, bodies clear or just brushing) is not:
+          // braking for that one made two cars that touched slow each other down for ever
+          if (d > 0 && d < bd && Math.abs(w) < NEED && (d > LEN - .4 || Math.abs(w) < HW * 1.2)) { bd = d; b = q; }
           if (d > LEN && d < 28 && Math.abs(w) < 1.6) tow = true;
           if (Math.abs(d) < LEN + .8) { if (w > 0 || w === 0 && q.n > c.n) hi = Math.min(hi, q.lat - NEED); else lo = Math.max(lo, q.lat + NEED); }
         }
@@ -67,6 +69,8 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
           // beside or just behind the one being passed: hold the lane until clear of it
           if (c.side) { if (all.some(q => q !== c && Math.abs(q.lat - want) < NEED && rel(q.s - c.s) > -LEN - 1 && rel(q.s - c.s) < LEN + 9)) want = c.lat; else c.side = 0; }
         }
+        // rubbing against the player for a while with the player's nose in front: give way
+        c.rub = Math.max(0, c.rub - dt); if (c.rub > .6 && pl.on) { const d = rel(pl.s - c.s); if (d > .8 && d < LEN) cap = Math.min(cap, Math.max(0, pl.v - 2)); }
         if (lo > hi) { const m = (lo + hi) / 2; lo = hi = m; } // squeezed between two: the middle
         // nose to tail at a standstill for long (a stopped player in a narrow street): go through rather than jam for ever
         c.wait = c.v < 1.5 && clock > 8 ? c.wait + dt : 0; if (c.wait > 5) { c.ghost = 4; c.wait = 0; }
@@ -76,7 +80,8 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
       const hold = Math.abs(want - base - c.bias) < .6 ? lineMove : 0; // on the line: move with it
       c.lv += clamp(clamp((want - c.lat) * 2.2, -mr, mr) + hold - c.lv, -14 * dt, 14 * dt);
       c.lat = clamp(c.lat + c.lv * dt, Lf, R);
-      const goal = Math.min(vt, cap);
+      c.push = Math.max(0, c.push - 3.5 * dt);
+      const goal = Math.min(vt + c.push, cap);
       if (c.v < goal) c.v = Math.min(goal, c.v + (Math.min(E.maxAcc, E.power * c.plan.pw * 1.05 / Math.max(1, c.v)) - veh.drag * c.v * c.v) * dt); else c.v = Math.max(goal, c.v - (b0 + b1 * c.v * c.v) * dt);
       // the plan's times are for the driven line, longer or shorter than the centre line it is measured on
       const k = mix(pace.ds, c.s) / SS, dp = c.v * dt / k; c.p += dp; c.s = mod(c.p); c.run += c.v * dt;
@@ -93,20 +98,40 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
     cars.forEach(pose);
   }
 
-  // Light contact with the player's vehicle, no damage. S: its state; pl as above, plus nx, nz (the road's right-hand
-  // normal there) and dh (its heading against the road's). Returns the speed of the bump, 0 for none.
+  // Light contact with the player's vehicle, no damage: two equal boxes. The boxes are kept apart, and only the speed
+  // INTO each other is shared (what one loses the other gets), so a push from behind hands speed to the car in front,
+  // and rubbing side by side costs next to nothing. S: the player's state; pl as above, plus nx, nz (the road's
+  // right-hand normal there), dh (its heading against the road's) and room: how far it may still be pushed to the left
+  // and to the right before the rail. Returns the speed of the bump, 0 for none.
+  const HL = dims.halfLength, axes = [[0, 0], [0, 0], [0, 0], [0, 0]];
   function touch(S, pl, dt) {
-    if (!pl.on || !dt) return 0; let bump = 0; const c = Math.abs(Math.cos(pl.dh)), s = Math.abs(Math.sin(pl.dh)), EX = dims.halfLength * (1 + c) + HW * s, EZ = HW * (1 + c) + dims.halfLength * s;
+    if (!pl.on || !dt) return 0; let bump = 0;
     for (const r of cars) {
-      if (r.ghost) continue; const d = rel(r.s - pl.s), w = r.lat - pl.lat, ed = EX - Math.abs(d), ew = EZ - Math.abs(w); if (ed <= 0 || ew <= 0) continue;
-      const along = Math.cos(pl.dh) >= 0 ? 1 : -1, pv = S.v * Math.cos(pl.dh);
-      if (ew < ed) { // side by side: both give way
-        const sg = Math.sign(w) || 1, m = Math.min(ew, 6 * dt); S.x -= pl.nx * sg * m * .6; S.z -= pl.nz * sg * m * .6; r.lat += sg * m * .4; r.lv += sg * 1.5 * dt; S.v *= 1 - .12 * dt; bump = Math.max(bump, 4);
-      } else { // nose to tail
-        const f = d > 0, dv = f ? pv - r.v : r.v - pv, m = Math.min(ed, 8 * dt), t = trk.Tg[trk.atS(pl.s)];
-        if (f) { S.x -= t.x * m * .7; S.z -= t.z * m * .7; r.p += m * .3; } else { r.p -= m; } r.s = mod(r.p);
-        if (dv > 0) { if (f) { S.v -= along * dv * .75; r.v += dv * .35; } else { r.v = Math.max(0, r.v - dv); S.v += along * dv * .3; } bump = Math.max(bump, 3 + dv); }
+      if (r.ghost || Math.abs(rel(r.s - pl.s)) > LEN + 3) continue;
+      const dx = r.x - S.x, dz = r.z - S.z; if (dx * dx + dz * dz > (LEN + 2 * HW) ** 2) continue;
+      // separating axes: the shallowest way out is the direction of the contact (n, from the player to the rival)
+      axes[0][0] = Math.cos(S.h); axes[0][1] = -Math.sin(S.h); axes[1][0] = Math.sin(S.h); axes[1][1] = Math.cos(S.h); axes[2][0] = Math.cos(r.h); axes[2][1] = -Math.sin(r.h); axes[3][0] = Math.sin(r.h); axes[3][1] = Math.cos(r.h);
+      let deep = 1e9, nx = 0, nz = 0;
+      for (const [x, z] of axes) {
+        const e = HL * (Math.abs(axes[0][0] * x + axes[0][1] * z) + Math.abs(axes[2][0] * x + axes[2][1] * z)) + HW * (Math.abs(axes[1][0] * x + axes[1][1] * z) + Math.abs(axes[3][0] * x + axes[3][1] * z)), c = dx * x + dz * z, o = e - Math.abs(c);
+        if (o < deep) { deep = o; const g = c < 0 ? -1 : 1; nx = x * g; nz = z * g; }
       }
+      if (deep <= 0) continue;
+      const k = trk.atS(r.s), t = trk.Tg[k], q = trk.Nr[k], nt = nx * t.x + nz * t.z, nq = nx * q.x + nz * q.z; // the contact along and across the road
+      // speeds along n; the player's car travels where it points, less its slide on a wet road
+      const th = S.h - (S.sl || 0), pv = S.v * (Math.cos(th) * nx - Math.sin(th) * nz), rv = r.v * nt + r.lv * nq, into = pv - rv;
+      const j = into > 0 ? Math.min(12, into * .56) : 0; // equal masses, a slight rebound
+      if (j) {
+        const fwd = Math.cos(S.h) * nx - Math.sin(S.h) * nz, side = Math.sin(S.h) * nx + Math.cos(S.h) * nz;
+        S.v -= j * fwd; S.h += clamp(j * side / Math.max(12, Math.abs(S.v)), -.06, .06); // the part across turns the nose away
+        const along = j * nt; if (along > 0) r.push = Math.min(8, Math.max(r.push, 0) + along); else r.v = Math.max(0, r.v + along); // a shove carries it on for a moment
+        if (along > 0) r.v += along; r.lv = clamp(r.lv + j * nq, -5, 5); if (j > .5) bump = Math.max(bump, 1.5 + j * 2.2);
+      }
+      // apart again at once: half each, or all of it on the one that has room
+      const m = Math.min(deep, (10 + Math.abs(into)) * dt), lim = [-(mix(WD[1], r.s) - HW), mix(WD[0], r.s) - HW], to = clamp(r.lat + nq * m * .5, Math.min(lim[0], r.lat), Math.max(lim[1], r.lat)) - r.lat, across = nq * m;
+      let mine = across - to; if (mine > pl.room[0]) mine = Math.max(0, pl.room[0]); if (-mine > pl.room[1]) mine = -Math.max(0, pl.room[1]); // mine > 0: the player goes left
+      S.x -= t.x * nt * m * .5 + q.x * mine; S.z -= t.z * nt * m * .5 + q.z * mine;
+      r.lat = clamp(r.lat + across - mine, Math.min(lim[0], r.lat), Math.max(lim[1], r.lat)); r.p += nt * m * .5; r.s = mod(r.p); r.rub = Math.min(1.5, r.rub + 2 * dt); pose(r);
     }
     return bump;
   }

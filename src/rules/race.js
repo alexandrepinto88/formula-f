@@ -7,8 +7,8 @@ const MEDALS = ['ouro', 'prata', 'bronze'];
 
 // put(s): puts the car back on the road at a lap position. on: { lights(n), go(), last(), finish(result) }, for the HUD
 export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud, lamps, put, on, rnd = Math.random }) {
-  const { TL, WD, headOf, Nr } = trk, slot = gridSlot(trk, dims, rivals.cars.length), rel = rivals.rel;
-  const pl = { s: 0, lat: 0, v: 0, on: true, dh: 0, nx: 0, nz: 0, n: 999 };
+  const { TL, WD, headOf, Nr, side } = trk, RAIL = dims.halfWidth - .6, slot = gridSlot(trk, dims, rivals.cars.length), rel = rivals.rel;
+  const pl = { s: 0, lat: 0, v: 0, on: true, dh: 0, nx: 0, nz: 0, n: 999, room: [9, 9] };
   let phase = 'grid', t = 0, lit = 0, out = 0, clock = 0, prog = slot.p, prev = 0, good = 0, done = 0, helped = false, thudT = -9, result = null, warned = false, pos = rivals.cars.length + 1;
   const setLamps = n => { if (lamps) lamps.forEach((m, i) => { m.emissiveIntensity = i < n * 2 ? 3.2 : 0; }); };
   const lapNow = () => clamp(Math.floor(prog / TL) + 1, 1, laps);
@@ -55,6 +55,7 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
     }
     S.ped = 0;
     Object.assign(pl, { s: S.s, lat: a.side ? -a.d : a.d, dh: S.h - h, v: S.v * Math.cos(S.h - h), nx: Nr[k].x, nz: Nr[k].z, on: !S.pit && !S.exitRoad && a.d < WD[a.side][k] + 6 });
+    pl.room[0] = side[1].B[k] - RAIL + pl.lat; pl.room[1] = side[0].B[k] - RAIL - pl.lat;
     if (phase === 'grid') return;
     rivals.step(dt, clock, pl);
     const bump = rivals.touch(S, pl, dt); if (bump && S.t - thudT > .3) { thudT = S.t; thud(bump); }

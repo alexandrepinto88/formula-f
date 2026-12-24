@@ -33,7 +33,7 @@ export async function startGame({ track, settings, store, onExit, onAgain, onLos
     const { L, field } = makeField({ D, level: settings.level, pace, count, taken: number(), rnd }), rivals = makeRivals({ trk, veh: vehData, dims, pace, field, L, laps, rnd });
     world.addRivals(rivals);
     const r = makeRace({ trk, S, dims, rivals, laps, number, valid, rnd, say: m => rules.say?.(m), thud: sp => world.sound.thud(sp), lamps: world.scen.root.userData.startLights, put: s => world.toTrack(s),
-      on: { lights: n => hudOn.lights?.(n), go: () => { hudOn.go?.(); world.sound.party(); }, last: () => hudOn.last?.(), finish: res => { if (res.medal) res.isNew = store.setTrophy(`${settings.vehicle}.${track.id}.${settings.level}`, res.medal); world.sound.party(); hudOn.finish?.(res); } } });
+      on: { lights: n => { hudOn.lights?.(n); world.sound.light(false); }, go: () => { hudOn.go?.(); world.sound.light(true); world.sound.party(); }, last: () => hudOn.last?.(), finish: res => { if (res.medal) res.isNew = store.setTrophy(`${settings.vehicle}.${track.id}.${settings.level}`, res.medal); world.sound.party(); hudOn.finish?.(res); } } });
     world.spot = { s: ((r.slot.p % trk.TL) + trk.TL) % trk.TL, off: r.slot.lat };
     return r;
   }

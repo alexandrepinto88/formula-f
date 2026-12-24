@@ -107,6 +107,12 @@ export function makeSound(kind = 'f1', opts = {}) {
       const hz = 90 + S.r * 330; au.o.forEach(([n, m]) => n.frequency.setTargetAtTime(hz * m, t, .035)); au.f.frequency.setTargetAtTime(gas ? 2600 : 1000, t, .08); au.g.gain.setTargetAtTime(ears.eng ? (gas ? .21 : .12) : 0, t, .05);
     },
     crunch(sp) { if (au?.diesel && ears.eng) au.diesel.crunch(sp); },
+    // the start: a short, low horn for each red light, a longer and higher one when they go out
+    light(go) {
+      if (!au || !ears.eng && !ears.fan) return; const c = au.c, t = c.currentTime, len = go ? .75 : .24, hz = go ? 784 : 392;
+      const g = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = go ? 3200 : 2000; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.34, t + .012); g.gain.setValueAtTime(.34, t + len * .7); g.gain.exponentialRampToValueAtTime(.001, t + len); f.connect(g).connect(au.out);
+      for (const [type, m, v] of [['square', 1, .4], ['sawtooth', 1.004, .3], ['sine', .5, .5]]) { const o = c.createOscillator(), q = c.createGain(); o.type = type; o.frequency.value = hz * m; q.gain.value = v; o.connect(q).connect(f); o.start(t); o.stop(t + len + .05); }
+    },
     gun() {
       if (!au || !ears.eng) return;
       for (let i = 0; i < 2; i++) { const c = au.c, t = c.currentTime + i * .05, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(150 + i * 30, t); o.frequency.linearRampToValueAtTime(520 + i * 60, t + .12); o.frequency.setValueAtTime(500 + i * 60, t + .3); o.frequency.linearRampToValueAtTime(190, t + .42); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .8; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + .03); g.gain.setValueAtTime(.3, t + .32); g.gain.linearRampToValueAtTime(0, t + .44); o.connect(f).connect(g).connect(au.out); o.start(t); o.stop(t + .5); }
