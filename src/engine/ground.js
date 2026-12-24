@@ -53,6 +53,10 @@ float sOf(vec4 t){return t.g<0.?-1.-t.g:t.g;}
   float sa=sOf(a),sb=sOf(b),sc=sOf(c),se=sOf(e4),lft=nn.g<0.?1.:0.;
   float d=mix(mix(a.r,b.r,f.x),mix(c.r,e4.r,f.x),f.y),s=mix(mix(sa,sb,f.x),mix(sc,se,f.x),f.y);
   if(max(max(sa,sb),max(sc,se))-min(min(sa,sb),min(sc,se))>20.)s=sOf(nn);
+  /* where the nearest road changes with a jump in distance (Monaco's pit lane beside Rascasse), use one road's cells only:
+     mixing the two distances painted a jagged ribbon of pit lane on the grass between them */
+  vec4 dd=vec4(a.r,b.r,c.r,e4.r);
+  if(max(max(dd.x,dd.y),max(dd.z,dd.w))-min(min(dd.x,dd.y),min(dd.z,dd.w))>5.){vec4 w=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y)*step(abs(dd-nn.r),vec4(5.));d=dot(w,dd)/(w.x+w.y+w.z+w.w);}
   s=mod(s+SHIFT,LAP);`}
   // edges are softened by how much the distance (across the road) or the lap position (along it) changes per pixel,
   // not by the pixel's size on the ground: far away, looking along the road, it stays sharp instead of melting into the grass

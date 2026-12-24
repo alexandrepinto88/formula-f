@@ -154,9 +154,12 @@ export function makeCityKit(k) {
     yachts(o) {
       const n0 = o.n || 12, step = (o.to - o.from) / Math.max(1, n0 - 1), Lh = o.len || 38, Wh = o.width || 9, wy = sea ? sea.y : 0;
       const hull = new T.Shape([[0, -Wh / 2], [Lh * .78, -Wh / 2], [Lh, 0], [Lh * .78, Wh / 2], [0, Wh / 2]].map(p => new T.Vector2(...p)));
+      const berths = []; // in the inside corner of the harbour the berths would cross: a yacht that would lie across another is left out
       for (let k2 = 0; k2 < n0; k2++) {
         const s = o.from + k2 * step, i = atS(s), n = side[o.side].nsign, stern = WD[o.side][i] + 7.5, L = Lh * (.7 + rnd() * .35), sc = L / Lh;
         const out = { x: Nr[i].x * n, z: Nr[i].z * n }, x0 = P[i].x + out.x * stern, z0 = P[i].z + out.z * stern, a = Math.atan2(-out.z, out.x);
+        const mine = []; for (let u = 0; u <= 8; u++) mine.push([x0 + out.x * L * u / 8, z0 + out.z * L * u / 8]);
+        if (berths.some(b => mine.some(([x, z]) => b.some(([x2, z2]) => Math.hypot(x - x2, z - z2) < Wh * .95)))) continue; berths.push(mine);
         const hg = new T.ExtrudeGeometry(hull, { depth: 3.2, bevelEnabled: false }); hg.rotateX(Math.PI / 2); hg.scale(sc, 1, sc); hg.translate(0, 2.4, 0); bit(hg, '#f7f8f9', [x0, wy - .4, z0], a);
         bit(new T.BoxGeometry(L * .6, .4, Wh * sc + .12), '#1d2a3a', [x0 + out.x * L * .3, wy + 1.6, z0 + out.z * L * .3], a); // the dark line along the hull, where it is full width
         for (let c2 = 0; c2 < 3 - (k2 % 2); c2++) { const cl = L * (.5 - c2 * .13), cw = Wh * sc * (.78 - c2 * .1), cu = L * (.32 + c2 * .04); const cx = x0 + out.x * cu, cz = z0 + out.z * cu, cy = wy + 2.0 + c2 * 2.2;
@@ -255,13 +258,14 @@ export function makeCityKit(k) {
   };
   const palms = [];
   // everything above, merged: façades (two textures), roofs, and the plain parts by colour; palms instanced
+  // no shadows from them: the shadow map is a small box around the car, so a building's shadow was a dark square that travelled with it, even in the tunnel
   kit.finish = () => {
-    for (const [look, tex] of [['win', texWin], ['shut', texShut], ['shop', texShop]]) if (fac[look].length) { const m = new T.Mesh(mergeGeometries(fac[look]), new T.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: .85, side: T.FrontSide })); m.castShadow = m.receiveShadow = true; m.userData.keep = true; root.add(m);
+    for (const [look, tex] of [['win', texWin], ['shut', texShut], ['shop', texShop]]) if (fac[look].length) { const m = new T.Mesh(mergeGeometries(fac[look]), new T.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: .85, side: T.FrontSide })); m.receiveShadow = true; m.userData.keep = true; root.add(m);
       if (k.night) m.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `{ vec2 w = floor(vMapUv); float h = fract(sin(dot(w + floor(vColor.rg * 40.), vec2(12.9898, 78.233))) * 43758.5); // some windows are lit\n if (h > .45 && sampledDiffuseColor.r < .16 && sampledDiffuseColor.b > sampledDiffuseColor.r * 1.2) totalEmissiveRadiance += vec3(1., .74, .36) * (.5 + h * .5); }`); }; }
     if (roofs.length) { const m = new T.Mesh(mergeGeometries(roofs), new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.FrontSide })); m.receiveShadow = true; m.userData.keep = true; root.add(m); }
     // the plain parts: one mesh, each part's colour in its vertices (one draw call for all of them)
     const geos = []; for (const [c, list] of plainBits) for (const gq of list) { for (const a of Object.keys(gq.attributes)) if (a !== 'position' && a !== 'normal') gq.deleteAttribute(a); if (!gq.attributes.normal) gq.computeVertexNormals(); C.set(c); const n = gq.attributes.position.count, col = new Float32Array(n * 3); for (let j = 0; j < n; j++) col.set([C.r, C.g, C.b], j * 3); gq.setAttribute('color', new T.BufferAttribute(col, 3)); geos.push(gq); }
-    if (geos.length) { const m = new T.Mesh(mergeGeometries(geos), std('#fff', { roughness: .7, vertexColors: true })); m.castShadow = m.receiveShadow = true; m.userData.keep = true; root.add(m); }
+    if (geos.length) { const m = new T.Mesh(mergeGeometries(geos), std('#fff', { roughness: .7, vertexColors: true })); m.receiveShadow = true; m.userData.keep = true; root.add(m); }
     if (palms.length) {
       const trunk = new T.CylinderGeometry(.18, .3, 9, 5, 1, true); trunk.translate(0, 4.5, 0);
       // fronds that arch: up out of the top, then curving down at the tips (straight drooping ones looked dry)

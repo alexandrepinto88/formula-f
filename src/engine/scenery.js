@@ -44,7 +44,12 @@ export function makeScenery(trk, M, rnd, night = false) {
   const placed = []; // what had to be moved or left out, for the checks
   // posts a car cannot drive through (gantries, bridge ends, screens): circles on the ground, x, z, radius
   const solids = [], solid = (grp, x, z, r) => { grp.updateMatrixWorld(true); const p = grp.localToWorld(new T.Vector3(x, 0, z)); solids.push([p.x, p.z, r]); };
-  const clearOff = (s, q, off, L, D, what) => { for (let k = 0; k <= 12; k++) if (fits(s, q, off + 3 * k, L, D)) { if (k) placed.push([what, Math.round(s), q, 'moved', 3 * k]); return off + 3 * k; } placed.push([what, Math.round(s), q, 'dropped']); return null; };
+  // what stands where, as boxes on the ground (corner frame: x, z of the road-side middle, along ax az, out ox oz, half length, depth)
+  const boxes = [], boxAt = (s, q, off, L, D, what) => { const i = atS((s + TL) % TL), n = side[q].nsign; return { what, s: Math.round(s), q, x: P[i].x + Nr[i].x * n * off, z: P[i].z + Nr[i].z * n * off, ax: Tg[i].x, az: Tg[i].z, ox: Nr[i].x * n, oz: Nr[i].z * n, h: L / 2, D }; };
+  const inBox = (b, x, z, m) => { const dx = x - b.x, dz = z - b.z, v = dx * b.ox + dz * b.oz; return Math.abs(dx * b.ax + dz * b.az) < b.h + m && v > -m && v < b.D + m; };
+  // how much of a box already stands on boxes of the same kind (in the crook of a tight bend neighbours run into each other)
+  const covered = b => { let n = 0; for (let u = -10; u <= 10; u++) for (let v = 0; v <= 5; v++) { const x = b.x + b.ax * b.h * u / 10 + b.ox * b.D * v / 5, z = b.z + b.az * b.h * u / 10 + b.oz * b.D * v / 5; if (boxes.some(o => o !== b && o.what === b.what && inBox(o, x, z, -.5))) n++; } return n / 126; };
+  const clearOff = (s, q, off, L, D, what) => { for (let k = 0; k <= 12; k++) if (fits(s, q, off + 3 * k, L, D)) { if (k) placed.push([what, Math.round(s), q, 'moved', 3 * k]); boxes.push(boxAt(s, q, off + 3 * k, L, D, what)); return off + 3 * k; } placed.push([what, Math.round(s), q, 'dropped']); return null; };
 
   // crowd painted on a strip: cheap, and it bobs when the car is near
   const crowdTex = canvasTex(512, 64, c => {
@@ -71,6 +76,7 @@ export function makeScenery(trk, M, rnd, night = false) {
     for (const p of pieces(o.s, len, o.auto ? 1e9 : piece)) {
       const L = p.l - (o.auto ? 2 : 1.5), off = clearOff(p.s, q, o.auto ? outB(p.s, q, p.l + 2) : Math.max(maxOver(p.s, p.l, i => WD[q][i]) + (o.edge ?? 15), outB(p.s, q, p.l) - 1), L + 2, rows * 1.5 + 1.5, 'stand');
       if (off === null) continue;
+      if (covered(boxes.at(-1)) > .28) { boxes.pop(); placed.push(['stand', Math.round(p.s), q, 'dropped, stood in another']); continue; }
       const grp = beside(p.s, q, off);
       stands.push(grp.position); foot(p.s, p.l, q, off - 4, off + rows * 1.5 + 6);
       for (let r = 0; r < rows; r++) { const t = mesh(box1, (o.grass ? bankM : tierM)[r & 1], [0, -2.5 + r * .45, 1 + r * 1.5], grp, false); t.scale.set(L, 7 + r * .9, 1.5); } // grass: a bank of fans on a slope
@@ -263,8 +269,9 @@ export function makeScenery(trk, M, rnd, night = false) {
   function stream(o) {
     const i = atS(o.s), wM = std('#5a3a2a', { roughness: .06, metalness: .55 }); // dark, shiny, a rusty tint
     for (const q of [0, 1]) {
-      const a = WD[q][i] + 1.5, b = a + (o.len || 60) / 2, grp = beside(o.s, q, a);
-      const w = mesh(new T.PlaneGeometry(b - a, Math.min(o.width || 3, 3)), wM, [0, .06, (b - a) / 2], grp, false); w.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+      const a = WD[q][i] + 1.5, b = a + (o.len || 60) / 2, W = Math.min(o.width || 3, 3), n = side[q].nsign, geo = new T.PlaneGeometry(b - a, W, 20, 1), v = geo.attributes.position; geo.rotateX(-Math.PI / 2);
+      for (let k = 0; k < v.count; k++) { const f = a + v.getX(k) + (b - a) / 2, g2 = v.getZ(k), x = P[i].x + Nr[i].x * n * f + Tg[i].x * g2 * -n, z = P[i].z + Nr[i].z * n * f + Tg[i].z * g2 * -n; v.setXYZ(k, x, gy(x, z) + .07, z); } // it lies on the ground, whatever its slope
+      geo.computeVertexNormals(); mesh(geo, wM, null, root, false);
     }
   }
 
@@ -367,14 +374,17 @@ export function makeScenery(trk, M, rnd, night = false) {
   for (const o of list) { if (o.type === 'woods') woods(o); else if (o.type === 'scatterTrees') scatter(o); }
   if (g.horizon) horizon(g.horizon);
   if (g.cross) root.add(makeCrossover(trk));
+  // no tree grows out of a stand or a building. They are marked, not taken out of the lists: every random draw stays the same, so nothing else moves
+  for (const t of [...trees, ...spruces]) if (boxes.some(b => inBox(b, t[0], t[2], 2.5))) t[4] = true;
+  const up = l => (_, i) => !l[i][4];
   if (trees.length) {
     const cells = new Map(), CS = 800;
     for (const t of trees) { const k = Math.floor(t[0] / CS) + ',' + Math.floor(t[2] / CS); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); }
     const trunkG = new T.CylinderGeometry(.3, .42, 3, 5, 1, true), crownG = new T.DodecahedronGeometry(1, 0), trunkM = std('#7a5230'), crownM = std('#fff', { roughness: 1, flatShading: true });
     const greens = ['#2f8f3a', '#3ba344', '#4f9a37', '#2a7d45', '#356f2c'];
     for (const list of cells.values()) {
-      inst(trunkG, trunkM, list.map(([x, y, z, k]) => ({ p: [x, y + 1.5 * k, z], s: [k, k, k] })), root);
-      inst(crownG, crownM, list.map(([x, y, z, k], i) => ({ p: [x, y + 4.6 * k, z], s: [2.7 * k, 3.1 * k, 2.7 * k], r: rnd() * 3, c: greens[rnd() * 5 | 0] })), root);
+      inst(trunkG, trunkM, list.map(([x, y, z, k]) => ({ p: [x, y + 1.5 * k, z], s: [k, k, k] })).filter(up(list)), root);
+      inst(crownG, crownM, list.map(([x, y, z, k], i) => ({ p: [x, y + 4.6 * k, z], s: [2.7 * k, 3.1 * k, 2.7 * k], r: rnd() * 3, c: greens[rnd() * 5 | 0] })).filter(up(list)), root);
     }
   }
   if (spruces.length) { // spruce: a dark cone on a short trunk (Ardennes forest)
@@ -383,14 +393,14 @@ export function makeScenery(trk, M, rnd, night = false) {
     const trunkG = new T.CylinderGeometry(.25, .35, 2.4, 5, 1, true), coneG = new T.ConeGeometry(1, 1, 7, 1, true), trunkM = std('#5a3d24'), coneM = std('#fff', { roughness: 1, flatShading: true });
     const darks = ['#1f4d2b', '#24563a', '#1b452c', '#2b5e33', '#1d5236'];
     for (const list of cells.values()) {
-      inst(trunkG, trunkM, list.map(([x, y, z, k]) => ({ p: [x, y + 1.2 * k, z], s: [k, k, k] })), root);
-      inst(coneG, coneM, list.map(([x, y, z, k]) => ({ p: [x, y + 7.2 * k, z], s: [2.6 * k, 11 * k, 2.6 * k], r: rnd() * 3, c: darks[rnd() * 5 | 0] })), root);
+      inst(trunkG, trunkM, list.map(([x, y, z, k]) => ({ p: [x, y + 1.2 * k, z], s: [k, k, k] })).filter(up(list)), root);
+      inst(coneG, coneM, list.map(([x, y, z, k]) => ({ p: [x, y + 7.2 * k, z], s: [2.6 * k, 11 * k, 2.6 * k], r: rnd() * 3, c: darks[rnd() * 5 | 0] })).filter(up(list)), root);
     }
   }
   root.userData.trees = trees.length + spruces.length;
   mergeStatic(root, { cell: 800 }); // big areas: fewer objects to draw beats finer culling on phones
   for (const o of [...root.children]) if (o.isGroup && !o.children.length) root.remove(o);
-  root.userData.placed = placed;
+  root.userData.placed = placed; root.userData.boxes = boxes; root.userData.treeList = [...trees, ...spruces].filter(t => !t[4]);
   tick(0);
   return { root, stands, cheer, beside, solids, tick };
 }
