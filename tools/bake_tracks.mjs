@@ -262,6 +262,7 @@ function measured(id, opts) {
     if (q === PIT.q) B = B.map((b, i) => inPit(i) && laneD(pu(i * SS)) > 1 ? Math.max(b, laneD(pu(i * SS)) + PIT.half + .6) : b);
     const bar = kind[q].map((k, i) => {
       if (q === PIT.q && garage(i)) return 0;
+      if (opts.noBar && q === opts.noBar[0] && i * SS >= opts.noBar[1] - 1e-6 && i * SS <= opts.noBar[2] + 1e-6) return 0; // its line would fall across the pit lane, on a bend (Spa's Bus Stop)
       if (k === 'deck') return 3;
       if (B[i] < WD[q][i] + 1.8 && want[i] - WD[q][i] >= 1.8 && !opts.railsAtEdge) return 0; // another part of the track is right there (not a rail meant to be at the edge)
       if (bk[q][i] != null) return bk[q][i];
@@ -408,7 +409,7 @@ const RECIPES = {
   spa: () => measured('spa', {
     name: 'Spa', banner: 'SPA-FRANCORCHAMPS', fieldCell: 2, heightCell: 8, shift: 3500, boxS: 60, pitLimits: [6830, 260], pitExit: 400,
     // the Bus Stop bends towards the pit entry: the lane splits away faster, and only a car really in the lane is taken in
-    pitExtra: { ramp: 55, grab: [45, 140] },
+    pitExtra: { ramp: 55, grab: [45, 140] }, noBar: [0, 6710, 6735],
     names: {}, grid: { finish: 0, start: 100, slots: 22 }, mapInside: [], boards: 'street',
     scenery: spaScenery,
     horizon: { hills: { n: 26, r: 2300, h: [90, 190] }, city: { n: 50, r: 1500, w: 500, h: 18 }, clouds: 16 },
@@ -417,7 +418,7 @@ const RECIPES = {
   // crosses over the road after Degner 2 on a bridge. The real pit road leaves before the chicane, but the game's
   // lane runs beside the track, and the chicane's right-hander is tighter than its offset: it leaves after the chicane.
   suzuka: () => measured('suzuka', {
-    name: 'Suzuka', banner: 'SUZUKA', fieldCell: 2, heightCell: 8, shift: 2900, boxS: 80, pitEntry: 5480, pitLimits: [5700, 400], pitExit: 642,
+    name: 'Suzuka', banner: 'SUZUKA', fieldCell: 2, heightCell: 8, shift: 2900, boxS: 80, pitEntry: 5480, pitLimits: [5700, 400], pitExit: 642, pitExtra: { grab: [45, 140] },
     pitBoards: [5452, 5412], cross: { lo: 2531, up: 4908, fixLow: [-7, 7] },
     // no brands: two corners carry sponsors' names, so turn 7 keeps only its number and the chicane is just that
     names: { 7: '', 16: 'Chicane', 17: 'Chicane' }, grid: { finish: 0, start: 296, slots: 22 }, mapInside: [], boards: 'street',
@@ -430,7 +431,7 @@ const RECIPES = {
   // than the lane's offset) and rejoins before Sainte Devote. 60 km/h. The harbour and the sea are carved from the ground.
   monaco: () => measured('monaco', {
     name: 'Mônaco', banner: 'MONACO', fieldCell: 2, heightCell: 4 /* steep streets, and a quay 11 m from the road: finer ground */, shift: 1650, boxS: 3200, pitEntry: 2995, pitLimits: [3080, 15], pitExit: 150,
-    pitExtra: { ramp: 60, off: 27, bay: 21.5, wall: 6.7, back: true, claim: true }, pitBoards: [2948, 2922],
+    pitExtra: { ramp: 60, off: 27, bay: 21.5, wall: 6.7, back: true, claim: true, grab: [35, 105] }, pitBoards: [2948, 2922],
     edgeTypes: {
       'guard rail': [-1, .2, 1], 'tunnel wall behind guard rail': [-1, .2, 1], 'guard rail on the pavement': [-1, 2.5, 1], 'pit exit road': [-1, .2, 1],
       'tyre barrier': [-1, 3, 2], 'TecPro barrier': [-1, 2.5, 2], 'TecPro barrier with short escape area': [-1, 8, 2], 'small paved run-off with TecPro barrier': [-1, 5, 2],

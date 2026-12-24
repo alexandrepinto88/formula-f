@@ -53,7 +53,7 @@ export function makeBarriers(trk, rnd, lite = false) {
     }
   }
   const around = (x, z, f) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) cells.get(ck(x + a * 4, z + b * 4))?.forEach(f); };
-  function knock(s, vx, vz, f) { if (s.on || live.size > 80) return; s.on = true; live.add(s); s.t = 0; s.tyres.forEach((t, k) => { const r = .55 + .25 * k + rnd() * .3; t.v.set(vx * r * f + (rnd() - .5) * 4, 2 + rnd() * 3.5 + Math.hypot(vx, vz) * .05 * k * f, vz * r * f + (rnd() - .5) * 4); t.w.set((rnd() - .5) * 9, (rnd() - .5) * 5, (rnd() - .5) * 9); }); }
+  function knock(s, vx, vz, f) { if (s.on || live.size > 80) return false; s.on = true; live.add(s); s.t = 0; s.tyres.forEach((t, k) => { const r = .55 + .25 * k + rnd() * .3; t.v.set(vx * r * f + (rnd() - .5) * 4, 2 + rnd() * 3.5 + Math.hypot(vx, vz) * .05 * k * f, vz * r * f + (rnd() - .5) * 4); t.w.set((rnd() - .5) * 9, (rnd() - .5) * 5, (rnd() - .5) * 9); }); return true; }
   const qa = new T.Quaternion(), one = V(1, 1, 1), mx = new T.Matrix4(), ax = V(0, 0, 0), tq = new T.Quaternion(), done = [];
 
   // tyre walls far away are tiny on screen: hide whole chunks beyond FAR metres (checked a few times a second)
@@ -70,7 +70,7 @@ export function makeBarriers(trk, rnd, lite = false) {
     if ((farT -= dt) <= 0) { farT = .25; cull(S.x, S.z); }
     const cf = Math.cos(S.h), sf = -Math.sin(S.h), vx = cf * S.v, vz = sf * S.v, sp = Math.abs(S.v); let hits = 0;
     const local = (x, z) => { const dx = x - S.x, dz = z - S.z; return [dx * cf + dz * sf, -dx * sf + dz * cf]; };
-    around(S.x, S.z, s => { if (s.on) return; const [a, b] = local(s.x, s.z); if (Math.abs(a) < KL + sp * .02 && Math.abs(b) < KW + Math.min(2.6, sp * .055) && sp > .6) { const o = Math.sign(b) * Math.min(5, sp * .25); knock(s, vx - sf * o, vz + cf * o, .75); hits++; } });
+    around(S.x, S.z, s => { if (s.on) return; const [a, b] = local(s.x, s.z); if (Math.abs(a) < KL + sp * .02 && Math.abs(b) < KW + (S.pit ? 0 : Math.min(2.6, sp * .055)) && sp > .6) { const o = Math.sign(b) * Math.min(5, sp * .25); if (knock(s, vx - sf * o, vz + cf * o, .75)) hits++; } });
     if (hits) { S.v *= Math.max(.5, 1 - .08 * hits); hit(sp); for (let i = 0; i < 6; i++) puff(S.x + cf * 2.4 + (rnd() - .5) * 2, S.z + sf * 2.4 + (rnd() - .5) * 2, '#b9b4aa'); }
     if (!live.size && !done.length) return;
     const all = []; for (const s of live) if (s.t < 12) all.push(...s.tyres);

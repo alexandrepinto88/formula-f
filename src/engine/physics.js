@@ -21,14 +21,14 @@ export function makePhysics(trk, veh, dims) {
 
   // one step. K: pedals and steering (0/1). hooks: enterPit(u,v), pitMove(dt) -> acc, thud(speed). Returns what the rest of the game needs.
   function step(S, K, dt, hooks) {
-    S.t += dt; let turn = K.left - K.right, gas = K.up, brk = K.down;
+    S.t += dt; let turn = K.left - K.right, gas = K.up, brk = K.down; const x0 = S.x, z0 = S.z;
     const a0 = at(S.x, S.z, S.s), k = a0.k, sd = side[a0.side], u0 = pu(a0.s), lv = u0 < PIT.end && a0.side === PIT.q && Math.abs(a0.d - laneD(u0)) < PIT.half + .6, e = a0.d - WD[a0.side][k];
     const onGravel = !lv && sd.grav[k] > .5 && e > 4.2 && e < sd.B[k], paved = lv || sd.grav[k] < -.5 && e < sd.B[k] + 2, off = e > (kerb[k] ? 1.6 : .4) && !paved, mu = !off ? 1 : onGravel ? veh.mu.gravel : veh.mu.grass, G = grip(S.v) * mu;
     if (!S.pit && dt && S.v > 4 && u0 < PIT.end && Math.cos(S.h - headOf(k)) > .7) {
       if (S.call && u0 < 40 && a0.d < WD[a0.side][k] + 3) hooks.enterPit(u0, S.v);
       // driving into the lane takes the car in: version 1's window, or a track's own (grab: [from, to] in metres after the
-      // entry, and the car must be inside the lane itself, not just off the road)
-      else if (a0.side === PIT.q && u0 > G0 && u0 < G1 && a0.d > WD[PIT.q][k] + 1.4 && (!PIT.grab || a0.d > laneD(u0) - PIT.half)) hooks.enterPit(u0, S.v);
+      // entry, and the car must be inside the lane itself, not just off the road). With the steering help only the Box button leads there
+      else if (!S.help && a0.side === PIT.q && u0 > G0 && u0 < G1 && a0.d > WD[PIT.q][k] + 1.4 && (!PIT.grab || a0.d > laneD(u0) - PIT.half)) hooks.enterPit(u0, S.v);
     }
     const lim = Math.min(SM, Math.atan(LB * G * (WET && !S.auto && !S.help ? 1 + WET : 1) / Math.max(1, S.v * S.v)));
     if (S.pit) { /* the pit lane drives the car */ }
@@ -61,8 +61,10 @@ export function makePhysics(trk, veh, dims) {
         S.v -= Math.abs(Math.sin(S.sl)) * G * .45 * dt; const th = S.h - S.sl; S.x += Math.cos(th) * S.v * dt; S.z -= Math.sin(th) * S.v * dt;
       } else { S.sl = 0; S.x += Math.cos(S.h) * S.v * dt; S.z -= Math.sin(S.h) * S.v * dt; }
     }
+    // two streets side by side (Monaco's hairpin): a fast car must not come out on the other side of the rail between them
+    if (SLIDE && !S.pit) { const j = at(S.x, S.z, S.s).s - a0.s; if (Math.abs(((j % trk.TL) + trk.TL * 1.5) % trk.TL - trk.TL / 2) > 60) { S.x = x0; S.z = z0; S.v *= .3; } }
     if (S.exitRoad && u0 > PIT.end - 8 && u0 < PIT.end + 300) S.exitRoad = false;
-    const bounce = (a, nx, nz, inc, k2) => { if (inc > 0) { if (inc > .2 && Math.abs(S.v) > 6) hooks.thud(Math.abs(S.v)); if (inc > .55) S.v *= -.22; else { S.v *= 1 - Math.min(.9, inc * 4 * dt + inc * k2); const tan = headOf(a.k) + (Math.cos(S.h - headOf(a.k)) < 0 ? Math.PI : 0); S.h += wrap(tan - S.h) * Math.min(1, 6 * dt); } } };
+    const bounce = (a, nx, nz, inc, k2) => { if (dt && inc > 0) { if (inc > .2 && Math.abs(S.v) > 6) hooks.thud(Math.abs(S.v)); if (inc > .55) S.v *= -.22; else { S.v *= (1 - Math.min(.9, inc * 4 / 60 + inc * k2)) ** (dt * 60); const tan = headOf(a.k) + (Math.cos(S.h - headOf(a.k)) < 0 ? Math.PI : 0); S.h += wrap(tan - S.h) * Math.min(1, 6 * dt); } } };
     // pit wall: solid from either side
     if (!S.pit) {
       const a = at(S.x, S.z, S.s), w = walled(a.k) && a.side === PIT.q; if (!walled(a.k)) S.inLane = null; else if (S.inLane === null) S.inLane = a.side === PIT.q && a.d > PIT.wall;
@@ -74,14 +76,14 @@ export function makePhysics(trk, veh, dims) {
     // guard rail
     {
       const a = at(S.x, S.z, S.s), b = side[a.side], over = a.d - (b.B[a.k] - railIn);
-      if (!S.pit && b.has[a.k] && over > 0 && a.d < CAP - 1) {
+      if (!S.pit && (b.has[a.k] || a.side === PIT.q && trk.garage(a.k)) && over > 0 && a.d < CAP - 1) {
         const nx = Nr[a.k].x * b.nsign, nz = Nr[a.k].z * b.nsign, inc = (Math.cos(S.h) * nx - Math.sin(S.h) * nz) * (S.help && Math.abs(S.v) < .05 ? 0 : Math.sign(S.v)); // stopped is stopped: a speed of -1e-22 made the rail turn the nose against the steering help
         const m = Math.min(over, (Math.abs(S.v) + 12) * dt); S.x -= nx * m; S.z -= nz * m;
         // version 1: a steep hit bounces the car back, a glancing one scrapes it to a crawl. Monaco ("slide"): rails all
         // round, so a hit slows the car and turns it along the rail instead, and it carries on
-        if (inc > 0) { if (Math.abs(S.v) > 6 && (!SLIDE || inc > .15 && S.t - (S.thudT || -9) > .25)) { hooks.thud(Math.abs(S.v)); S.thudT = S.t; } const tan = headOf(a.k) + (Math.cos(S.h - headOf(a.k)) < 0 ? Math.PI : 0);
+        if (dt && inc > 0) { if (Math.abs(S.v) > 6 && (!SLIDE || inc > .15 && S.t - (S.thudT || -9) > .25)) { hooks.thud(Math.abs(S.v)); S.thudT = S.t; } const tan = headOf(a.k) + (Math.cos(S.h - headOf(a.k)) < 0 ? Math.PI : 0);
           if (SLIDE) { S.v *= 1 - Math.min(.9, inc * 6 * dt); S.h += wrap(tan - S.h) * Math.min(1, 10 * dt); }
-          else if (inc > .55) S.v *= -.22; else { S.v *= 1 - Math.min(.9, inc * 4 * dt + inc * .25); S.h += wrap(tan - S.h) * Math.min(1, 6 * dt); } }
+          else if (inc > .55) S.v *= -.22; else { S.v *= (1 - Math.min(.9, inc * 4 / 60 + inc * .25)) ** (dt * 60); S.h += wrap(tan - S.h) * Math.min(1, 6 * dt); } }
       }
     }
     return { gas, brk, acc, off, onGravel, slope };

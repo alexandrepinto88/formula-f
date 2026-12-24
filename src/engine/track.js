@@ -54,7 +54,7 @@ export function heightGrid(h) {
   const ax = (o, n) => [...far.map(f => o - f).reverse(), ...Array.from({ length: n + 1 }, (_, i) => o + i * CELL), ...far.map(f => o + n * CELL + f)];
   const xs = ax(X0, CX), zs = ax(Z0, CZ), W = xs.length, nf = far.length;
   const all = new Float32Array(q.length);
-  for (let i = 0; i < q.length; i++) all[i] = q[i] / 1000 + base;
+  const per = h.unit === .002 ? 500 : 1000; for (let i = 0; i < q.length; i++) all[i] = q[i] / per + base;
   const HF = new Float32Array((CX + 1) * (CZ + 1));
   for (let j = 0; j <= CZ; j++) for (let i = 0; i <= CX; i++) HF[j * (CX + 1) + i] = all[(j + nf) * W + i + nf];
   const gy = (x, z) => { const u = clamp((x - X0) / CELL, 0, CX - .001), v = clamp((z - Z0) / CELL, 0, CZ - .001), i = u | 0, j = v | 0, a = j * (CX + 1) + i, b = a + CX + 1; return lerp(lerp(HF[a], HF[a + 1], u - i), lerp(HF[b], HF[b + 1], u - i), v - j); };

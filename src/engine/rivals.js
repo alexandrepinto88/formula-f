@@ -151,7 +151,7 @@ export function makeRivals({ trk, veh, dims, pace, field, L, laps, rnd }) {
       const d = Math.min(SS, end - p), s = mod(p), m = d * mix(pace.ds, s) / SS, a = pull(E, v, c.plan.pw * 1.05) - veh.drag * v * v;
       const w = Math.max(3, Math.min(mix(c.plan.v, s + d) * c.f, Math.sqrt(Math.max(9, v * v + 2 * a * m)))); t += 2 * m / (v + w); v = w; p += d;
     }
-    return clock + Math.max(.05, t);
+    return clock + t;
   }
   return { cars, step, touch, tow, finishTime, rel, laps };
 }

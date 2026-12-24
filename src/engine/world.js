@@ -74,14 +74,14 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
     snap() { snap = true; },
     place,
     spot: null, // a race's grid slot { s, off }, instead of practice's starting place
-    reset() { const p = world.spot || trk.g.practice; place(atS(p.s), p.off); if (world.spot) { const c = trk.ctr(p.s); S.x = c.x + c.nx * p.off; S.z = c.z + c.nz * p.off; } clearPit(); Object.assign(S, { lapOn: false, half: false, lapT: 0, yaw: S.h + (world.spot ? Math.PI + .35 : .75) }); snap = true; world.rules?.reset?.(); ev.onPitChange(); },
+    reset() { const p = world.spot || trk.g.practice; place(atS(p.s), p.off); if (world.spot) { const c = trk.ctr(p.s); S.x = c.x + c.nx * p.off; S.z = c.z + c.nz * p.off; } clearPit(); if (crewT !== null) { crewT = null; pit.resetColours(); } Object.assign(S, { lapOn: false, half: false, lapT: 0, yaw: S.h + (world.spot ? Math.PI + .35 : .75) }); snap = true; world.rules?.reset?.(); ev.onPitChange(); },
     // practice: a lap from a flying start, at the autopilot's speed about 15 s before the line
     flying() {
       if (S.pit || world.spot) return; let k = trk.N, t = 0; while (t < 15) { k--; t += SS / Math.max(8, phys.plan[k]); }
       place(k); S.v = phys.plan[k]; clearPit(); Object.assign(S, { lapOn: false, half: false, lapT: 0, auto: false, yaw: S.h + Math.PI }); snap = true; world.rules?.reset?.(); ev.onPitChange();
     },
     toTrack(s) { if (S.pit || S.hold) return; place(s == null ? at(S.x, S.z, S.s).k : atS(s)); clearPit(); snap = true; ev.onPitChange(); },
-    setAuto(v) { if (v && !S.pit && !S.exitRoad && (at(S.x, S.z, S.s).d > 9 || Math.cos(S.h - headOf(at(S.x, S.z, S.s).k)) < .5)) world.toTrack(); S.auto = v; if (v) S.robot = true; },
+    setAuto(v) { const a = at(S.x, S.z, S.s); if (v && !S.pit && (a.d > 9 && (!S.exitRoad || Math.abs(trk.latP(a) - trk.laneD(trk.pu(a.s))) > PIT.half + 1.5) || !S.exitRoad && Math.cos(S.h - headOf(a.k)) < .5)) world.toTrack(); S.auto = v; if (v) S.robot = true; },
     // box button: stopped, go straight to the lane; moving, call the box for the next pass
     box() {
       if (S.pit || S.hold) return;
@@ -158,7 +158,7 @@ export function makeWorld({ canvas, trackData, vehData, calm = false, soundOpts 
     const [n, p] = world.nearestStand(); sound.crowd(dt, n, p, cam);
     const bay = S.pit && (S.pit.ph === 'stop' || S.pit.ph === 'in' && PIT.box - S.pit.u < 75);
     camera.update(dt, { car, qc, slope: r.slope, a, off: r.off, gy: (x, z) => trk.gyAt(x, z, S.s), bay, pitSign: PIT.sign * (PIT.back ? -1 : 1), ceil: trk.ceilAt && ((x, z) => trk.ceilAt(x, z, S.s)), steering: K.left || K.right, snap });
-    if (S.tv) tv.place(cam, S, car.position.y, snap ? 0 : dt); else tv.off(); // autopilot only (the HUD sees to it)
+    if (S.tv && !S.pit && !S.exitRoad) tv.place(cam, S, car.position.y, snap ? 0 : dt); else tv.off(); // autopilot only (the HUD sees to it); in the pits the garages would hide the car, so the pit's own camera stays on
     weather?.step(dt, S, DM.halfWidth, rivalList, cam, canvas.clientHeight || 600);
     // the sun's direction (x east, y up, z south): south-east and about 50 degrees up, unless the track says otherwise
     const cy = car.position.y, sd = trk.g.sun || SUN; sun.position.set(S.x + sd[0], cy + sd[1], S.z + sd[2]); sun.target.position.set(S.x, cy, S.z); snap = false;

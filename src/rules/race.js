@@ -20,10 +20,9 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
   function reset() { // on the grid, before the first step (the world has just put the car on its slot)
     prev = good = ((slot.p % TL) + TL) % TL; prog = slot.p; S.hold = true; S.lapOn = false; S.lapT = S.last = S.best = 0; S.tow = S.aim = 0; S.cap = Infinity; out = 6.6 + .7 + rnd() * 1.6; setLamps(0);
   }
-  function finish() {
+  function finish(dt) {
     phase = 'done'; const mine = clock - Math.max(0, prog - laps * TL) / Math.max(1, S.v);
-    const rows = [{ num: number(), me: true, t: mine }, ...rivals.cars.map(c => ({ num: c.num, colour: c.colour, t: rivals.finishTime(c, clock) }))];
-    for (const r of rows) if (!r.me && r.t < mine && !rivals.cars.find(c => c.num === r.num).done) r.t = mine + .05; // still racing: it cannot be ahead
+    const rows = [{ num: number(), me: true, t: mine }, ...rivals.cars.map(c => ({ num: c.num, colour: c.colour, t: rivals.finishTime(c, clock - dt) }))] /* the rivals have not moved yet in this step */;
     rows.sort((a, b) => a.t - b.t); rows.forEach((r, i) => { r.pos = i + 1; r.gap = r.t - rows[0].t; });
     pos = rows.find(r => r.me).pos; result = { rows, pos, laps, helped, medal: valid && !helped ? MEDALS[pos - 1] || null : null, best: S.best };
     S.auto = true; S.robot = true; on.finish(result);
@@ -35,7 +34,7 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
     if (S.auto && pacer && phase === 'race') S.cap = pacer[k] * (pos > 1 ? 1.1 : 1); // catches up a little, but once in front it only just stays there
     const W = 2 * dims.halfWidth, L = 2 * dims.halfLength, R = WD[0][k] - W / 2 - .3, Lf = -(WD[1][k] - W / 2 - .3); let b = null, bd = 45, want = 0;
     for (const r of rivals.cars) { const d = rel(r.s - pl.s); if (d > -L - 1 && d < bd && Math.abs(r.lat - (d < L + 1 ? pl.lat : want)) < W + (d < L + 1 ? 1.2 : .3)) { b = r; bd = d; } }
-    if (b) { const r = b.lat + W + .6, l = b.lat - W - .6, side = bd < L + 1 ? pl.lat > b.lat : r <= R && (l < Lf || Math.abs(r - pl.lat) < Math.abs(l - pl.lat)); want = side ? Math.min(R, r) : l >= Lf || bd < L + 1 ? Math.max(Lf, l) : pl.lat; }
+    if (b) { const r = b.lat + W + .6, l = b.lat - W - .6, side = bd < L + 1 ? pl.lat > b.lat : r <= R && (l < Lf || Math.abs(r - pl.lat) < Math.abs(l - pl.lat)); want = clamp(side ? r : l >= Lf || bd < L + 1 ? l : pl.lat, Lf, R); } // always a place on the road: with no room on either side the car stays where it is, and no further out
     aim += clamp(want - aim, -3 * dt, 3 * dt); S.aim = aim;
     for (const r of rivals.cars) { const d = rel(r.s - pl.s), gap = d - L; if (d > 0 && gap < 60 && Math.abs(r.lat - pl.lat) < W + .2) S.cap = Math.min(S.cap, gap < 1.5 ? Math.max(0, r.v - 1) : Math.sqrt(r.v ** 2 + 16 * (gap - 1.5))); }
   }
@@ -49,7 +48,7 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
       clock += dt; S.lapT += phase === 'race' ? dt : 0;
       const jump = rel(a.s - prev);
       if (Math.abs(jump) > Math.max(60, Math.abs(S.v) * dt * 4) && !S.pit) { // it came out on another part of the lap: a short cut (or a long way back)
-        put(good); prev = good; say('Você cortou o caminho e voltou para a pista.');
+        put(good); prog += rel(good - prev); prev = good; say('Você cortou o caminho e voltou para a pista.');
       } else { prog += jump; prev = a.s; S.s = a.s; if (a.d < WD[a.side][k] + 1.5) good = a.s; }
       if (S.auto && phase === 'race') helped = true;
       // steering help: against a wall, or turned round by a knock, the car comes back to the road by itself
@@ -62,11 +61,11 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
       const full = Math.floor(prog / TL);
       if (phase === 'race' && full > done) {
         const over = Math.min(dt, (prog - full * TL) / Math.max(1, S.v)); done = full; S.last = S.lapT - over; S.lastBot = false; if (full > 1 || slot.p < 0) S.best = S.best ? Math.min(S.best, S.last) : S.last; S.lapT = over;
-        if (done >= laps) finish(); else if (done === laps - 1 && !warned) { warned = true; on.last(); }
+        if (done >= laps) finish(dt); else if (done === laps - 1 && !warned) { warned = true; on.last(); }
       }
     }
     S.ped = 0;
-    Object.assign(pl, { s: S.s, lat: a.side ? -a.d : a.d, dh: S.h - h, v: S.v * Math.cos(S.h - h), nx: Nr[k].x, nz: Nr[k].z, on: !S.pit && !S.exitRoad && a.d < WD[a.side][k] + 6 });
+    Object.assign(pl, { s: S.s, lat: a.side ? -a.d : a.d, dh: S.h - h, v: S.v * Math.cos(S.h - h), nx: Nr[k].x, nz: Nr[k].z, on: !S.pit && !(S.exitRoad && a.d > WD[a.side][k]) && a.d < WD[a.side][k] + 6 });
     pl.room[0] = side[1].B[k] - RAIL + pl.lat; pl.room[1] = side[0].B[k] - RAIL - pl.lat;
     if (phase === 'grid') return;
     rivals.step(dt, clock, pl);
@@ -84,9 +83,9 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
     laps, total: rivals.cars.length + 1, rivals,
     taken: n => rivals.cars.some(c => c.num === n),
     // the car just in front, and the nearest one behind (for when the player leads): number, gap in seconds (null in the
-    // first metres, when they have no point in common yet) and whether it is a whole lap or more
-    next() { let b = null; for (const r of rivals.cars) if (!r.done && r.p > prog && (!b || r.p < b.p)) b = r; return b && { num: b.num, gap: timing.since(b.n, prog, clock), lap: b.p - prog >= TL }; },
-    behind() { let b = null; for (const r of rivals.cars) if (r.p <= prog && (!b || r.p > b.p)) b = r; return b && { num: b.num, gap: timing.since(rivals.cars.length, b.p, clock), lap: prog - b.p >= TL }; },
+    // first metres, when they have no point in common yet) and how many whole laps
+    next() { let b = null; for (const r of rivals.cars) if (!r.done && r.p > prog && (!b || r.p < b.p)) b = r; return b && { num: b.num, gap: timing.since(b.n, prog, clock), lap: Math.floor((b.p - prog) / TL) }; },
+    behind() { let b = null; for (const r of rivals.cars) if (r.p <= prog && (!b || r.p > b.p)) b = r; return b && { num: b.num, gap: timing.since(rivals.cars.length, b.p, clock), lap: Math.floor((prog - b.p) / TL) }; },
     skipLights() { t = out - .02; }, // for the checks
   };
 }

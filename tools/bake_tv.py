@@ -9,7 +9,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'tv
 JS = r'''async () => {
   ff.stop(); const T = await import('three'), t = ff.trk, W = ff.game.world, root = W.scen.root, { TL, atS, ctr, WD, side, gy, at, ceilAt } = t;
   // what can hide the car, with its box in the world, to skip most of it quickly
-  const parts = []; root.updateMatrixWorld(true); const see = o => { if (!o.isMesh || !o.visible || o.material?.transparent && o.material.opacity < .5) return; const b = new T.Box3().setFromObject(o); parts.push({ o, b }); }; root.traverse(see); W.boards?.traverse?.(see);
+  const parts = []; root.updateMatrixWorld(true); const see = o => { if (!o.isMesh || !o.visible || o.material?.transparent && o.material.opacity < .5) return; const b = new T.Box3().setFromObject(o); parts.push({ o, b }); }; root.traverse(see); W.boards?.traverse?.(see); W.pit.root.traverse(see); W.bars.root.traverse(o => { if (!o.isInstancedMesh) see(o); }); /* rails and walls hide a low car too; the tyre stacks stand right in front of a rail of about their height */
   const ray = new T.Raycaster(), p = new T.Vector3(), q = new T.Vector3(), d = new T.Vector3(), hits = [], hp = new T.Vector3(); let rays = 0;
   const half = (a, b, far) => { d.subVectors(b, a); const L = d.length(); d.divideScalar(L); ray.set(a, d); ray.near = 0; ray.far = L - far; for (const { o, b: box } of parts) { if (!box.containsPoint(a)) { if (!ray.ray.intersectBox(box, hp) || hp.distanceTo(a) > ray.far) continue; } hits.length = 0; o.raycast(ray, hits); rays++; if (hits.some(h => h.distance < ray.far)) return false; } return true; };
   const ry = s => { const c = ctr(s); return t.yOf(atS(s), c.x, c.z); };

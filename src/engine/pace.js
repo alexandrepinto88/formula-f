@@ -46,9 +46,13 @@ export function makePace(trk, veh, hw, kind) {
   const { N, SS } = trk, line = lineOf(trk, hw, kind), path = pathOf(trk, line), full = gripLimit(path, veh);
   // The best lap: all the grip, on the racing line. It tells real corners from bends: need is how much a good driver must
   // slow down there, against what the car would reach accelerating for the last 150 m. 0: flat out, 1: a real corner.
+  // On the way out of a corner (clearly faster than at its slowest point) it counts from that point on: the bend after a
+  // hairpin is not one more corner when the car can simply keep accelerating through it.
   const top = kind === 'racing' ? path : pathOf(trk, lineOf(trk, hw, 'racing')), best = drive(top.ds, gripLimit(top, veh), veh, 1, 1), E = veh.engine, back = Math.round(150 / SS);
   const need = Array.from(best.v, (v, i) => {
-    let u = best.v[(i - back + N) % N]; for (let n = back; n > 0; n--) u = Math.sqrt(u * u + 2 * Math.max(0, pull(E, u) - veh.drag * u * u) * SS);
+    let from = back; for (let n = back - 1; n > 0; n--) if (best.v[(i - n + N) % N] < best.v[(i - from + N) % N]) from = n;
+    if (v < best.v[(i - from + N) % N] * 1.05) from = back;
+    let u = best.v[(i - from + N) % N]; for (let n = from; n > 0; n--) u = Math.sqrt(u * u + 2 * Math.max(0, pull(E, u) - veh.drag * u * u) * top.ds[(i - n + N) % N]);
     return clamp((1 - v / Math.min(u, veh.vmax ?? 90) - .02) / .2, 0, 1);
   });
   // skill 1: the full grip, brakes and engine on this line. Less skill: slower through the corners (the share of speed is the

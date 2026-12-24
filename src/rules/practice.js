@@ -3,7 +3,7 @@
 import { clamp, lerp } from '../util.js';
 
 const GS = 5; // hologram sample: x, z, heading, steering, lap position; one every 0.1 s
-export const validGhost = g => g && g.t > 30 && Array.isArray(g.p) && g.p.length > GS * 300 && g.p.every(Number.isFinite);
+export const validGhost = g => g && g.t > 30 && Array.isArray(g.p) && g.p.length > GS * 300 && g.p.length % GS === 0 && g.p.every(Number.isFinite);
 
 export function makePractice({ trk, S, key, store, say, party, ghostMesh, calm }) {
   const { TL, gyAt } = trk;
@@ -35,7 +35,7 @@ export function makePractice({ trk, S, key, store, say, party, ghostMesh, calm }
   }
   // after the physics step: lap line, best lap, recording
   function update(dt, now, gas, brk) {
-    if (S.lapOn) S.lapT += dt; if (now.s > TL * .4 && now.s < TL * .6) S.half = true;
+    if (S.lapOn) S.lapT += dt; if (now.s > TL * .4 && now.s < TL * .6 && now.d < trk.CAP - 2) S.half = true;
     S.ped = brk ? -1 : gas ? 1 : 0; if (S.lapOn && dt) record(now.s);
     if (S.s > TL - 60 && now.s < 60 && S.v > 0 && (!S.lapOn || S.half)) {
       const over = Math.min(dt, now.s / Math.max(1, S.v)); // time spent past the line belongs to the new lap

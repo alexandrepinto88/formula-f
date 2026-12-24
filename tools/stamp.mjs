@@ -10,6 +10,8 @@ process.chdir(path.join(import.meta.dirname, '..'));
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.js') ? [`${d}/${e.name}`] : []).sort();
 const files = walk('src'), html = fs.readFileSync('index.html', 'utf8'), hash = createHash('sha1');
 for (const f of files) hash.update(f + '\n' + fs.readFileSync(f));
+// the page itself counts too (all the styles are in it), without the parts written below
+hash.update(html.replace(/<script type="importmap">.*?<\/script>/s, '').replace(/<meta name="build"[^>]*>/, '').replace(/src="src\/main\.js[^"]*"/, '').replace(/id="ver">[^<]*</, ''));
 const id = hash.digest('hex').slice(0, 8), old = /<meta name="build" content="([^"]*)">/.exec(html)?.[1];
 if (old === id) { console.log('up to date:', id, /id="ver">([^<]*)</.exec(html)?.[1]); process.exit(0); }
 if (process.argv.includes('--check')) { console.log(`index.html has ${old}, the code is ${id}: run node tools/stamp.mjs`); process.exit(1); }
