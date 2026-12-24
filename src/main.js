@@ -107,5 +107,14 @@ addEventListener('popstate', e => {
   if (direct) settings.mode = q.get('modo') === 'corrida' ? 'corrida' : 'treino';
   if (direct && settings.mode === 'corrida') { settings.kind = q.has('rivais') || q.has('voltas') ? 'personalizada' : 'valendo'; settings.rivals = Math.min(21, Math.max(1, +q.get('rivais') || 21)); settings.laps = Math.min(99, Math.max(1, +q.get('voltas') || 3)); if (OPTIONS.level.includes(q.get('nivel'))) settings.level = q.get('nivel'); settings.help = q.has('ajuda'); settings.seed = +q.get('sorte') || 0; }
   if (direct) { history.replaceState({ s: 'home' }, '', location.pathname); history.pushState({ s: 'game', t: direct.id }, ''); show('game'); play(direct, q.has('teste')); return; }
-  history.replaceState({ s: 'home' }, ''); home();
+  history.replaceState({ s: 'home' }, ''); home(); newer();
 })();
+// The browser may have opened a page it kept from an earlier visit (up to ten minutes). Ask the server which version is
+// the current one (tools/stamp.mjs writes it) and, if the player is still on the home screen, reload once.
+async function newer() {
+  try {
+    const mine = document.querySelector('meta[name=build]')?.content, now = /name="build" content="([^"]+)"/.exec(await (await fetch(location.pathname, { cache: 'no-cache' })).text())?.[1];
+    if (!mine || !now || now === mine || sessionStorage.getItem('ff2.reload') === now) return;
+    sessionStorage.setItem('ff2.reload', now); if (!$('home').hidden && $('trophies').hidden) location.reload();
+  } catch { } // offline, or storage blocked: play the version that is here
+}
