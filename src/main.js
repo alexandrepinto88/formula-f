@@ -76,7 +76,7 @@ function lost() {
 let turn = 0; // each start and each move with the browser's buttons gets a number: an older start that ends late is dropped
 async function play(t, test = false) {
   if (busy) return; busy = true; const my = ++turn;
-  const load = $('load'); load.hidden = false; load.textContent = 'Aquecendo os pneus…';
+  const load = $('load'); load.style.background = ''; load.hidden = false; load.textContent = 'Aquecendo os pneus…'; // red only while the page opens, like the home screen behind it: no blue flash
   try {
     const g = await startGame({ track: t, settings: { ...settings }, store, test, dropped: () => my !== turn, soundOpts: SOUND, onLost: () => { leave(); lost(); }, onAgain: () => { if (busy) return; leave(); play(t, test); }, onExit: () => { if (history.state?.s === 'game') history.back(); else { leave(); home(); } } });
     // the back button was pressed while it loaded: drop it

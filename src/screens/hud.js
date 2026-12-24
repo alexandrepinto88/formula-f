@@ -19,7 +19,7 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   let num = clamp(+store.setting('num', +(store.v1('num') ?? 7) || 7) || 7, 1, 99);
   const setPaint = () => { veh.setPaint(paint); const p = PAINTS[paint]; $('dot').style.background = p.body; $('cor').setAttribute('aria-label', 'Cor do carro: ' + p.name); $('cor').title = 'Cor do carro: ' + p.name; store.set('paint', paint); };
   const setNum = () => { veh.setNum(num); $('nn').textContent = num; store.set('num', num); };
-  veh.setNum(num); setPaint(); $('nn').textContent = num; document.fonts?.load('italic 900 40px Saira').then(() => veh.drawNum(), () => { });
+  setNum(); setPaint(); document.fonts?.load('italic 900 40px Saira').then(() => veh.drawNum(), () => { });
   const turn = d => { do num = (num - 1 + d + 99) % 99 + 1; while (rules.taken?.(num)); setNum(); }; // in a race, a rival's number is skipped
   click('n+', () => turn(1)); click('n-', () => turn(-1));
   click('cor', () => { paint = (paint + 1) % PAINTS.length; setPaint(); });
@@ -90,8 +90,8 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   const LV = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' }, MEDAL = { ouro: 'Ouro', prata: 'Prata', bronze: 'Bronze' };
   const lampsOn = n => { $('lamps').hidden = false; [...$('lamps').children].forEach((e, i) => e.classList.toggle('on', i < n)); };
   const flash = m => { const e = $('flash'); e.textContent = m; e.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { e.hidden = true; }, 1800); };
-  let tableAt = 0; listen($('result'), 'click', e => { if (e.isTrusted && performance.now() - tableAt < 400) { e.preventDefault(); e.stopPropagation(); } }, true); // the second tap of a double tap on "Pular"
-  function showResult(res) { tableAt = performance.now();
+  let shownAt = 0; for (const i of ['result', 'pod']) listen($(i), 'click', e => { if (performance.now() - shownAt < 400) { e.preventDefault(); e.stopPropagation(); } }, true); // the second tap of a double tap on "Pular" or "Ver o pódio" (also the click that the touchend handler above gives back)
+  function showResult(res) { shownAt = performance.now();
     $('resT').textContent = res.pos === 1 ? 'Você venceu!' : `Você chegou em ${ord(res.pos)}`;
     $('resS').textContent = res.medal ? `Troféu de ${MEDAL[res.medal].toLowerCase()} no ${LV[level]}.${res.isNew ? '' : ' Você já tinha um igual ou melhor.'}`
       : !valid ? 'Corrida personalizada não vale troféu.' : res.helped ? 'O automático dirigiu uma parte, então não vale troféu.' : 'Os três primeiros ganham troféu.';
@@ -102,7 +102,7 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   // the podium first (first three only), then the table; the table can show it again
   let podT = 0;
   function podiumShow(res) {
-    podT = 0; $('result').hidden = true; document.body.classList.add('podium'); $('podT').textContent = res.pos === 1 ? 'Você venceu!' : res.pos < 4 ? `${ord(res.pos)} lugar!` : 'Pódio'; $('podS').textContent = res.medal ? `Troféu de ${MEDAL[res.medal].toLowerCase()} no ${LV[level]}` : ''; $('podS').hidden = !res.medal; $('pod').hidden = false; modal('pod');
+    podT = 0; shownAt = performance.now(); $('result').hidden = true; document.body.classList.add('podium'); $('podT').textContent = res.pos === 1 ? 'Você venceu!' : res.pos < 4 ? `${ord(res.pos)} lugar!` : 'Pódio'; $('podS').textContent = res.medal ? `Troféu de ${MEDAL[res.medal].toLowerCase()} no ${LV[level]}` : ''; $('podS').hidden = !res.medal; $('pod').hidden = false; modal('pod');
     podium.open(res, { colour: PAINTS[paint].body, num });
   }
   const podiumEnd = () => { if (!podium?.on) return; podium.close(); $('pod').hidden = true; document.body.classList.remove('podium'); showResult(race.res); };
@@ -145,7 +145,7 @@ export function makeHud(world, rules, store, { podium, calm, onExit, onAgain, le
   function seat() {
     const a = document.querySelector('#game aside'), small = isSmall(), nr = $('n+').closest('nav').getBoundingClientRect(), top = quiet ? nr.top : nr.bottom + (small ? 6 : 10); a.style.top = top + 'px'; map.setScale(($('map').clientWidth || 170) / 170);
     $('rpos').style.top = small ? '' : Math.max(74, nr.bottom + 10) + 'px'; // the menu can take two rows
-    if (R && small) { const k = $('rpos').getBoundingClientRect(); $('pit').style.marginTop = k.height && (!upright() || quiet) ? Math.max(0, k.bottom + 6 - top) + 'px' : ''; }
+    if (!small) $('pit').style.marginTop = ''; else if (R) { const k = $('rpos').getBoundingClientRect(); $('pit').style.marginTop = k.height && (!upright() || quiet) ? Math.max(0, k.bottom + 6 - top) + 'px' : ''; }
     $('pit').style.top = (namesOn && !quiet && upright() ? a.getBoundingClientRect().bottom + 6 : top) + 'px';
   }
   function hush(dt) { uiT += dt; const q = isSmall() && uiT > 3 && (Math.abs(S.v) > 3 || !!S.pit); if (q !== quiet) { quiet = q; document.body.classList.toggle('quiet', q); seat(); } }
