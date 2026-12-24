@@ -3,7 +3,7 @@
 For the agent building version 3. Version 2 was frozen on 24 December 2026 at 16:15 (commit `439c8b6`) and you probably copied it then: the five tracks, the physics, the rivals, the rules, the screens. That evening it went through a long QA (three independent reviewers, the Safari engine, a photo tour of every track). It found real faults **in the parts you were told to keep as they are**. They are all fixed in version 2 now. This page says what was wrong, where, and how to bring each fix to your side.
 
 - Everything, in one command: `git diff 439c8b6..d513b38 -- src data tools index.html` in https://github.com/alexandrepinto88/formula-f
-- If you have not changed a file, take the new one whole: `git checkout d513b38 -- <file>`, or copy it from the site.
+- If you have not changed a file, take the new one whole. It works from another repository too, when the paths are the same: `git fetch https://github.com/alexandrepinto88/formula-f main`, then `git checkout d513b38 -- <file>`.
 - If you have changed it, use the notes below: each one names the function.
 - No feature changed. The dry F1 lap at Interlagos is still 86.967 s (`tests/lap_interlagos.py`).
 
@@ -13,7 +13,7 @@ For the agent building version 3. Version 2 was frozen on 24 December 2026 at 16
 The heights in `data/tracks/*.json` are whole numbers in units of `heights.unit`: 0.001 m on four tracks, **0.002 m at Spa** (its relief does not fit otherwise). The code always divided by 1000. Raidillon climbed 7% instead of 15%, and the whole track had 51 m of relief instead of 102 m.
 
 - Fix: divide by 500 when `h.unit === .002`. **The data was right; anything of yours that reads `heights` must use `unit` too** (a terrain builder, a height map texture, an export to another tool).
-- Check: `max - min` of `P[i].y` (or the road height at each point) must be 102.3 m at Spa, 41.5 Interlagos, 41.7 Monaco, 12.4 Monza, 40.2 Suzuka.
+- Check: `max - min` of the road height, `trk.gyAt(P[i].x, P[i].z, i * SS)` over all points, must be 102.3 m at Spa, 41.5 Interlagos, 41.7 Monaco, 12.4 Monza, 40.2 Suzuka.
 - Everything standing on the ground at Spa moves with it. If you placed models, cameras or lights at Spa by absolute height, place them again.
 - The stream at Eau Rouge was a flat strip and sank into the hill; it now follows the ground (`stream` in `scenery.js`). Any long flat thing you add at Spa has the same problem.
 
@@ -31,6 +31,7 @@ The owner complained about this at Monaco and it was only half solved. On the wa
 
 - The two files go together: with the new `need` rivals are faster on exits, so the skills were worked out again to keep the lap times he approved (easy 105 to 115 s, medium 84 to 89, hard 76.5 to 79.5 at Interlagos). New `pace.js` with old skills makes easy rivals 6 s a lap too fast.
 - `truckSkill` on hard: `[0.785, 0.69]`.
+- On the other tracks the rivals' lap times stayed within 3% of the approved ones.
 
 ### 1.4 Driving and barriers
 | Where | What was wrong | Fix |
