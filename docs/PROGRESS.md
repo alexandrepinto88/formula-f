@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** version 2 is complete: every stage (0 to 7), five tracks, two vehicles, practice and races, day and night, dry and rain, podium, trophies, backup and easy-mode help are done and published. The owner is testing. After his last corrections, work on version 2 stops and version 3 starts from this file: read "Pending for version 3" first.
+**Now:** version 2 is finished and frozen (tag `v2.0`, 24 December 2026). Work on it has stopped, except for bugs the owner or his friends report. Version 3, graphics first, is another agent's job: **start at `docs/V3_START_HERE.md`**, then read "Pending for version 3" and "Tuning with the owner playing" below.
 
 ## Done
 
@@ -54,7 +54,7 @@ He finds it fun. He notes the truck is very big (it fills much of Monza's width)
 - **Kerbs slow the vehicle a little** (`kerbDrag` in the vehicle files), F1 included: the owner's explicit yes, the one exception to "handling as in version 1" (SPEC section 1). The autopilot does not touch kerbs, so the proof lap is still 86.967. Records set before 24 December 2026 used free kerbs.
 - **Podium** (`src/screens/podium.js`): three drivers on the steps in their car's colour, number on the chest and back, cups, confetti (still and sparse with reduced motion), chequered wall, the player's own vehicle beside it (only when the player is one of the three), crowd and a short fanfare. Opens by itself after the flag when the player is in the first three, 14 s or "Pular" (or Space, Enter, Esc); "Ver o pódio" in the result table shows it for any position. It is a second scene drawn by the game's own renderer (no second WebGL context, for phones).
 - **"Troféus e backup"** (`src/screens/trophies.js`, `src/rules/backup.js`), a button on the home screen: all trophies by vehicle, track and level, and a code of about 95 characters with trophies, best laps, number and colour. Pasting it on another device keeps the better of each. A checksum refuses any mistyped or cut code. Holograms are not in it (too big), and the screen says so.
-- **"Ajuda no volante"** (setup screen, only on "Fácil"): the car steers itself (the autopilot's steering, `S.help` in physics.js) and goes round slower cars; the player has only the pedals, two big ones on a phone. The help also lifts the throttle when the car is too fast for the corner ahead but never brakes, so without braking the car runs wide after long straights; then it slows on the grass and drives back; if it is still stopped after 1.4 s it is put back on the road. Backwards it follows the road too; both pedals together means slow, never still. Checked with the throttle held all the time and no braking, "Valendo" on all tracks with both vehicles, dry and rain: 20 of 20 races finish, never stopped for more than 1.5 s, first in the dry almost everywhere (third with the F1 at Interlagos); in the rain the F1 can end as low as 14th (Spa). Trophies count, on easy only.
+- **"Ajuda no volante"** (setup screen, only on "Fácil"): the car steers itself (the autopilot's steering, `S.help` in physics.js) and goes round slower cars; the player has only the pedals, two big ones on a phone. (At first the help also lifted the throttle before corners; the owner had that removed, see the tuning section.) Without braking the car runs wide after long straights and drives back; if it is still stopped after 1.4 s it is put back on the road. Backwards it follows the road too; both pedals together means slow, never still. Checked with the throttle held all the time and no braking, "Valendo" on all tracks with both vehicles, dry and rain: 20 of 20 races finish, never stopped for more than 1.5 s, first in the dry almost everywhere (third with the F1 at Interlagos); in the rain the F1 can end as low as 14th (Spa). Trophies count, on easy only.
 - Quality step: after resolution and shadows, a device that is still slow gets the simple models for all but the nearest two rivals.
 - "Preso?" hint: throttle held for 3.5 s without moving (no help, no autopilot) tells the player to use "Pista".
 - Posts (gantries, Monza's old bridge) push a car aside on a glancing touch instead of holding it.
@@ -219,12 +219,11 @@ He likes the hop and the extra cars. He notes that the truck loses so little spe
 - GitHub Pages lets browsers keep a file for 10 minutes. Right after a push the owner's browser can still show the old version (Monaco showed "em breve" for him). The track list and track files are now checked with the server on every load (`cache: 'no-cache'`); the page and its code still follow the 10 minutes, so after an update: reload bypassing the cache (Cmd+Shift+R) or wait 10 minutes.
 
 ## Pending for version 3 (everything not done in version 2)
-The owner's instruction: version 2 stops here for good; version 3 (graphics first) is done by another agent from this file.
+The owner's instruction: version 2 stops here; version 3 (an "insane" level of graphics, on computers first, phones later) is done by another agent, from `docs/V3_START_HERE.md` and this file.
 
 Asked for or noticed by the owner:
 - Monaco: proper modelled buildings instead of painted boxes; the palms still look odd ("meio esquisito"), left on purpose.
 - Graphics in general (the point of version 3).
-
 - **Leaderboard** (he decided: version 3) like on television, on computers, with a switch: every position and gap at the left. His idea; he also mentioned a small mirror or a key to look back, with a switch (a mirror draws the scene twice: heavy on phones; a "look back" key is cheap).
 - The cards on the home screen show the trophy of the level chosen on the *next* screen, which he found odd but acceptable (the trophies screen shows them all).
 - Rain: the car drifts all the time instead of gripping and then letting go. He accepts it for a keyboard game.

@@ -1,6 +1,6 @@
 # Fórmula F
 
-Jogo de corrida 3D para navegador, no computador ou no celular. **Em construção.**
+Jogo de corrida 3D para navegador, no computador ou no celular. Versão 2, completa.
 
 Link: https://alexandrepinto88.github.io/formula-f/
 
@@ -24,4 +24,4 @@ Projeto pessoal, sem fins comerciais e sem vínculo com a Fórmula 1 ou com os a
 
 Plain ES modules, no build step: GitHub Pages serves the repository as it is. Layers, each using only the one below:
 `src/screens` (home, setup, game HUD, map) → `src/rules` (practice) → `src/engine` (track, ground, vehicle, physics, pit, barriers, scenery, camera, sound, hologram, loop) → `data` (tracks, vehicles).
-Track files are baked offline by `tools/bake_tracks.mjs` (see `tools/README.md`). Headless checks are in `tests/`. Plan and progress: `docs/SPEC.md`, `docs/PROGRESS.md`.
+Track files are baked offline by `tools/bake_tracks.mjs` (see `tools/README.md`). Headless checks are in `tests/`. Plan and progress: `docs/SPEC.md`, `docs/PROGRESS.md`. Run `node tools/stamp.mjs` before every push. Version 3 starts at `docs/V3_START_HERE.md`.
