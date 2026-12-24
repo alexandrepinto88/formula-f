@@ -241,3 +241,28 @@ Real phones, sound and feel, as before. Posts at full speed with the wide test o
 - N2: a post ahead with more than 0.7 m of overlap stops the car again: 0 of 680 placements inside a post.
 - N3: the box closes on the click, so the tap no longer reaches the card under it.
 - The "Preso?" hint no longer shows with both pedals held.
+
+## Round 5 (evening of 24 December 2026, after the freeze): everything, by three reviewers and the author
+
+The owner asked for a long QA of the finished game: fix what is wrong, change no feature. Three independent agents (engine and rules by code and in Node; screens, storage, phones and sound; playing) and the author (Safari's engine, a photo tour of the five tracks by day, night and rain, and from above). **No blocker. 13 majors, about 30 minors, all fixed** except those listed under "left". What was wrong, where, and how it was fixed is in `docs/V2_FIXES_FOR_V3.md`, one line each; the short version:
+
+| Area | Majors |
+|---|---|
+| Tracks | Spa had half its real relief; a tyre wall stood across Spa's pit entry; the pits took in cars that had not asked at Suzuka and Monaco |
+| Driving | Driving along a tyre wall glued the car; a rail cost twice the speed on a 120 Hz screen |
+| Rivals and autopilot | Easy and medium rivals braked on corner exits where a good driver is flat out (116 places); the truck's autopilot drove beside the road in the rain |
+| Picture | At Monaco a dark square travelled with the car (shadows of buildings); the TV camera lost the car up to 10% of the time |
+| Phones and Safari | A tap beside the pause box pressed the button under it; Safari could start silent and stay silent; the error page was empty; a zoom made on a menu hid the pedals |
+
+Safari's engine (WebKitGTK 2.52 on Linux) ran the game for the first time: menus, races on all five tracks, podium, table, phone sizes. No script error.
+
+## Round 6 (same evening): the same three re-test a new frozen copy
+
+- **Engine and rules:** 14 of 14 findings fixed; no mistake introduced by the fixes; two races of 99 laps to the end without a wrong lap, place or gap; Spa checked at its real height, nothing floating or buried that can be seen.
+- **Playing:** 9 of 9 fixed. Two new majors came from the fixes and were fixed after the round: the truck with steering help crawled behind Monaco's pit wall in the rain (`lost` in `race.js`; now 237 to 271 s a race instead of 360 to 415), and the autopilot had become worse on easy (catch-up 1.2; F1 now 3rd to 9th on average, 6th to 8th before).
+- **Difficulty:** rivals' lap times within 3% of the approved ones on every track, exactly the same at Interlagos.
+- 40 races of the smoke test (every track, vehicle, light and weather), lap proof 86.967 and layout check: right on the published version.
+
+**Left on purpose:** cutting Monza's Roggia and Monaco's Nouvelle Chicane over the grass gains 1.0 to 1.4 s a lap; ragged kerb stripes between the two streets of Monaco's hairpin; TV at Monaco loses the truck for 0.9 s at Sainte Devote; the box panel covers corner names on upright tablets with the list open; estimated times for cars still racing at the flag.
+
+**Never covered:** real phones, how it sounds, how it feels.

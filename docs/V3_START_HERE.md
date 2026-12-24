@@ -1,6 +1,8 @@
 # Start here: version 3 of Fórmula F
 
-Version 2 is finished and frozen (24 December 2026; the game's last change is commit `1fe8acc`, shown on its home screen as "versão 24/12 16:15"). You are building version 3: **the same game with far better graphics**. This page tells you what exists, what the owner wants, what to keep, and what will bite you. Then read `docs/PROGRESS.md` ("Pending for version 3" and "Tuning with the owner playing"), and `docs/SPEC.md` for the rules of the game itself.
+**Copied version 2 before the evening of 24 December 2026? Read `docs/V2_FIXES_FOR_V3.md` first:** a long QA after the freeze found faults in the parts you were told to keep (Spa had half its real height, among others). It says what to bring over and how.
+
+Version 2 is finished (24 December 2026; the home screen shows the version). You are building version 3: **the same game with far better graphics**. This page tells you what exists, what the owner wants, what to keep, and what will bite you. Then read `docs/PROGRESS.md` ("Pending for version 3" and "Tuning with the owner playing"), and `docs/SPEC.md` for the rules of the game itself.
 
 - Play it: https://alexandrepinto88.github.io/formula-f/ (the foot of the home screen shows the version)
 - Version 1, the pilot: https://alexandrepinto88.github.io/f1-interlagos/
@@ -83,6 +85,8 @@ GitHub Pages: a site up to 1 GB, files up to 100 MB, about 100 GB of traffic a m
 - Bumpy ground becomes violent shaking at 300 km/h: heights stay smooth, bumps belong in the material. The camera follows a filtered slope.
 - Suzuka crosses itself: two ground heights at one place, chosen by lap position. Monaco's hairpin legs are 13 m apart at different heights.
 - After changing a track or its scenery, run `tools/bake_tv.py`: the television cameras are chosen by what hides the car.
+- Track heights are whole numbers in `heights.unit` (0.001 m, but 0.002 at Spa). Reading them without the unit halves Spa.
+- Anything taken off "per picture" instead of "per second" plays differently on his 120 Hz screen.
 - A second 3D canvas is too much for phones: the podium is drawn by the game's own renderer.
 - Interface overlaps happen on small screens: check by code at many sizes.
 - When he says a car "brakes out of nowhere" or "the time is wrong", he has been right every time so far. Measure first, then explain.
@@ -90,10 +94,10 @@ GitHub Pages: a site up to 1 GB, files up to 100 MB, about 100 GB of traffic a m
 
 ## 7. State of version 2 at the freeze
 
-Five tracks, two vehicles, day and night, dry and rain, practice and races at three levels, trophies, podium, backup, steering help, television camera. Last check on 24 December 2026: 40 races (every track, vehicle, light and weather) finished without errors.
+Five tracks, two vehicles, day and night, dry and rain, practice and races at three levels, trophies, podium, backup, steering help, television camera. Last check on the evening of 24 December 2026: 40 races (every track, vehicle, light and weather) finished without errors, also run in Safari's engine.
 
 Tested by the owner on his computer: all five tracks, both vehicles, the three levels, night, rain, podium, custom races, steering help, autopilot.
 
 **Not tested by him yet:** much of it on a phone (only Interlagos with the F1 was tried), steering help on a phone, 21 rivals in the rain on a phone, the backup code between two devices, the "Contramão" sign, cutting the track, the flying lap (key L). If he reports something there, it is fixed in version 2, separately.
 
-The independent QA ran four rounds up to midday on 24 December. What was changed that afternoon (rivals, TV cameras, timing, flag) was checked by the author and by the owner playing, not by the independent agent.
+The independent QA ran six rounds (`docs/QA_REPORT.md`); the last two covered everything changed on the afternoon and evening of 24 December.
