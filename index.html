@@ -185,7 +185,8 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+<meta name="build" content="edcc3abb">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/","./src/engine/barriers.js":"./src/engine/barriers.js?v=edcc3abb","./src/engine/batch.js":"./src/engine/batch.js?v=edcc3abb","./src/engine/camera.js":"./src/engine/camera.js?v=edcc3abb","./src/engine/city.js":"./src/engine/city.js?v=edcc3abb","./src/engine/crossover.js":"./src/engine/crossover.js?v=edcc3abb","./src/engine/ghost.js":"./src/engine/ghost.js?v=edcc3abb","./src/engine/ground.js":"./src/engine/ground.js?v=edcc3abb","./src/engine/junk.js":"./src/engine/junk.js?v=edcc3abb","./src/engine/loop.js":"./src/engine/loop.js?v=edcc3abb","./src/engine/materials.js":"./src/engine/materials.js?v=edcc3abb","./src/engine/pace.js":"./src/engine/pace.js?v=edcc3abb","./src/engine/physics.js":"./src/engine/physics.js?v=edcc3abb","./src/engine/pit.js":"./src/engine/pit.js?v=edcc3abb","./src/engine/rivalcars.js":"./src/engine/rivalcars.js?v=edcc3abb","./src/engine/rivals.js":"./src/engine/rivals.js?v=edcc3abb","./src/engine/scenery.js":"./src/engine/scenery.js?v=edcc3abb","./src/engine/sound.js":"./src/engine/sound.js?v=edcc3abb","./src/engine/track.js":"./src/engine/track.js?v=edcc3abb","./src/engine/truck.js":"./src/engine/truck.js?v=edcc3abb","./src/engine/tv.js":"./src/engine/tv.js?v=edcc3abb","./src/engine/vehicle.js":"./src/engine/vehicle.js?v=edcc3abb","./src/engine/weather.js":"./src/engine/weather.js?v=edcc3abb","./src/engine/world.js":"./src/engine/world.js?v=edcc3abb","./src/game.js":"./src/game.js?v=edcc3abb","./src/main.js":"./src/main.js?v=edcc3abb","./src/rules/backup.js":"./src/rules/backup.js?v=edcc3abb","./src/rules/difficulty.js":"./src/rules/difficulty.js?v=edcc3abb","./src/rules/practice.js":"./src/rules/practice.js?v=edcc3abb","./src/rules/race.js":"./src/rules/race.js?v=edcc3abb","./src/screens/flag.js":"./src/screens/flag.js?v=edcc3abb","./src/screens/home.js":"./src/screens/home.js?v=edcc3abb","./src/screens/hud.js":"./src/screens/hud.js?v=edcc3abb","./src/screens/map.js":"./src/screens/map.js?v=edcc3abb","./src/screens/podium.js":"./src/screens/podium.js?v=edcc3abb","./src/screens/setup.js":"./src/screens/setup.js?v=edcc3abb","./src/screens/trophies.js":"./src/screens/trophies.js?v=edcc3abb","./src/store.js":"./src/store.js?v=edcc3abb","./src/util.js":"./src/util.js?v=edcc3abb"}}</script>
 </head><body>
 
 <!-- 1. home and track select -->
@@ -198,7 +199,7 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
   <p class="label">Pista</p>
   <ul class="cards" id="cards"></ul>
   <button class="shelfBtn" id="openTrophies"><svg class="cup" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3z" fill="#f2b705"/></svg>Troféus e backup</button>
-  <p class="foot">Projeto pessoal, sem vínculo com a Fórmula 1 ou com os autódromos. <a href="https://github.com/alexandrepinto88/formula-f">Créditos</a></p>
+  <p class="foot">Projeto pessoal, sem vínculo com a Fórmula 1 ou com os autódromos. <a href="https://github.com/alexandrepinto88/formula-f">Créditos</a> · <span id="ver">versão 24/12 15:37</span></p>
  </div>
 </section>
 
@@ -289,5 +290,5 @@ kbd{font:700 13px/20px Saira,Arial,sans-serif;display:inline-block;min-width:20p
 <div id="load" hidden>Aquecendo os pneus…</div>
 <noscript><p style="color:#fff;padding:24px">Este jogo precisa de JavaScript ligado.</p></noscript>
 <script>setTimeout(()=>{if(!window.ff)document.getElementById('load').textContent='O jogo não abriu. Recarregue a página ou tente outro navegador.'},30000)</script>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="src/main.js?v=edcc3abb"></script>
 </body></html>
