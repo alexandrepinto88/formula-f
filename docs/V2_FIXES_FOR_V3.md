@@ -13,7 +13,7 @@ For the agent building version 3. Version 2 was frozen on 24 December 2026 at 16
 The heights in `data/tracks/*.json` are whole numbers in units of `heights.unit`: 0.001 m on four tracks, **0.002 m at Spa** (its relief does not fit otherwise). The code always divided by 1000. Raidillon climbed 7% instead of 15%, and the whole track had 51 m of relief instead of 102 m.
 
 - Fix: divide by 500 when `h.unit === .002`. **The data was right; anything of yours that reads `heights` must use `unit` too** (a terrain builder, a height map texture, an export to another tool).
-- Check: `max - min` of the road height, `trk.gyAt(P[i].x, P[i].z, i * SS)` over all points, must be 102.3 m at Spa, 41.5 Interlagos, 41.7 Monaco, 12.4 Monza, 40.2 Suzuka.
+- Check: `max - min` of the road height, `trk.gyAt(P[i].x, P[i].z, i * SS)` over all points, must be 102.3 m at Spa, 41.5 Interlagos, 41.5 Monaco, 12.4 Monza, 40.2 Suzuka.
 - Everything standing on the ground at Spa moves with it. If you placed models, cameras or lights at Spa by absolute height, place them again.
 - The stream at Eau Rouge was a flat strip and sank into the hill; it now follows the ground (`stream` in `scenery.js`). Any long flat thing you add at Spa has the same problem.
 
