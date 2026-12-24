@@ -31,7 +31,7 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
   let aim = 0;
   function follow(dt, k) {
     S.cap = Infinity; if (!S.auto && !S.help || !pl.on) { S.aim = aim = 0; return; }
-    if (S.auto && pacer && phase === 'race') S.cap = pacer[k] * (pos > 1 ? 1.1 : 1); // catches up a little, but once in front it only just stays there
+    if (S.auto && pacer && phase === 'race') S.cap = pacer[k] * (pos > 1 ? 1.2 : 1); // catches up a little, but once in front it only just stays there
     const W = 2 * dims.halfWidth, L = 2 * dims.halfLength, R = WD[0][k] - W / 2 - .3, Lf = -(WD[1][k] - W / 2 - .3); let b = null, bd = 45, want = 0;
     for (const r of rivals.cars) { const d = rel(r.s - pl.s); if (d > -L - 1 && d < bd && Math.abs(r.lat - (d < L + 1 ? pl.lat : want)) < W + (d < L + 1 ? 1.2 : .3)) { b = r; bd = d; } }
     if (b) { const r = b.lat + W + .6, l = b.lat - W - .6, side = bd < L + 1 ? pl.lat > b.lat : r <= R && (l < Lf || Math.abs(r - pl.lat) < Math.abs(l - pl.lat)); want = clamp(side ? r : l >= Lf || bd < L + 1 ? l : pl.lat, Lf, R); } // always a place on the road: with no room on either side the car stays where it is, and no further out
@@ -54,7 +54,8 @@ export function makeRace({ trk, S, dims, rivals, laps, number, valid, say, thud,
       // steering help: against a wall, or turned round by a knock, the car comes back to the road by itself
       if (S.help && !S.auto && !S.pit) {
         // stopped counts in full; the slow turn on the grass, which normally ends well, counts little
-        const v = Math.abs(S.v); lost = !up ? Math.max(0, lost - 2 * dt) : v < .6 || v > 2.5 && Math.cos(S.h - h) < -.2 ? lost + dt : v < 2.5 ? lost + .25 * dt : Math.max(0, lost - 2 * dt);
+        // behind the pit wall without a stop (it ran wide there): counts in full too, the wall would hold it at a crawl to its end
+        const v = Math.abs(S.v); lost = S.inLane && !S.exitRoad ? lost + dt : !up ? Math.max(0, lost - 2 * dt) : v < .6 || v > 2.5 && Math.cos(S.h - h) < -.2 ? lost + dt : v < 2.5 ? lost + .25 * dt : Math.max(0, lost - 2 * dt);
         if (lost > 1.4) { lost = 0; let s = prev; for (let i = 0; i < 8 && rivals.cars.some(c => !c.ghost && Math.abs(rel(c.s - s)) < 2 * dims.halfLength + 1.5 && Math.abs(c.lat) < 2 * dims.halfWidth + .5); i++) s = (s - 4 + TL) % TL; put(s); // behind whoever is there
           say('De volta para a pista!'); }
       }

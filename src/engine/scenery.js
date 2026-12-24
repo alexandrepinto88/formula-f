@@ -349,6 +349,8 @@ export function makeScenery(trk, M, rnd, night = false) {
     }
   }
 
+  // how much the ground climbs along a long building
+  const rise = o => { const L = o.len || 73, a = atS((o.s - L / 2 + TL) % TL), b = atS((o.s + L / 2) % TL); return Math.abs(gy(P[a].x, P[a].z) - gy(P[b].x, P[b].z)); };
   // build in this order: things with footprints first, then trees around them
   const list = g.scenery || [];
   const CITY = ['facade', 'casino', 'square', 'sportscars', 'lawn', 'palms', 'chapel', 'yachts', 'pool', 'rock', 'tunnel', 'cityfill'];
@@ -356,7 +358,7 @@ export function makeScenery(trk, M, rnd, night = false) {
   for (const o of list) {
     if (o.type === 'stand') stand(o);
     else if (o.type === 'pitblock' && o.edge == null) pitBlock(o.s, o.side, o.off);
-    else if (o.type === 'pitblock') for (const p of pieces(o.s, o.len || 73, 75)) { const off = clearOff(p.s, o.side, maxOver(p.s, p.l, i => WD[o.side][i]) + o.edge, p.l, 15, 'pitblock'); if (off !== null) { pitBlock(p.s, o.side, off, p.l - .5); foot(p.s, p.l, o.side, off - 2, off + 16); } }
+    else if (o.type === 'pitblock') for (const p of pieces(o.s, o.len || 73, rise(o) > 4 ? 25 : 75)) { /* on a slope in short level steps, so no door is buried */ const off = clearOff(p.s, o.side, maxOver(p.s, p.l, i => WD[o.side][i]) + o.edge, p.l, 15, 'pitblock'); if (off !== null) { pitBlock(p.s, o.side, off, p.l - .5); foot(p.s, p.l, o.side, off - 2, off + 16); } }
     else if (o.type === 'block') block(o);
     else if (o.type === 'screen') screen(o);
     else if (o.type === 'stream') stream(o);

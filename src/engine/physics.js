@@ -69,7 +69,7 @@ export function makePhysics(trk, veh, dims) {
     if (!S.pit) {
       const a = at(S.x, S.z, S.s), w = walled(a.k) && a.side === PIT.q; if (!walled(a.k)) S.inLane = null; else if (S.inLane === null) S.inLane = a.side === PIT.q && a.d > PIT.wall;
       if (w || walled(a.k) && S.inLane) {
-        const lat = latP(a), over = S.inLane ? PIT.wall + wallGap - lat : lat - (PIT.wall - wallGap);
+        const lat = latP(a), over = S.inLane ? (PIT.back && trk.garage(a.k) ? PIT.bay - 3.9 /* the garage doors stand in front of the wall */ : PIT.wall) + wallGap - lat : lat - (PIT.wall - wallGap);
         if (over > 0) { const sg = S.inLane ? 1 : -1, nx = Nr[a.k].x * ps * sg, nz = Nr[a.k].z * ps * sg, m = Math.min(over, (Math.abs(S.v) + 12) * dt); S.x += nx * m; S.z += nz * m; const inc = -(Math.cos(S.h) * nx - Math.sin(S.h) * nz) * Math.sign(S.v); bounce(a, nx, nz, inc, .2); }
       }
     }
