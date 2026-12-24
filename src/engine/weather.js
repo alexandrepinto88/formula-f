@@ -50,7 +50,7 @@ export function makeWeather({ scene, sun, hemi, trk, inst, night, rain, lite, ca
     drops.frustumCulled = false; root.add(drops);
     const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(new Float32Array(SP * 3).fill(-999), 3)); sg.setAttribute('l', new T.BufferAttribute(new Float32Array(SP).fill(1), 1));
     // the hard limit: faint, short-lived, gone when close to the camera, so the road ahead can always be read
-    spray = new T.Points(sg, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { m: { value: soft() }, h: { value: 400 }, k: { value: new T.Color(night ? '#7f8ca6' : '#dfe6ec') } },
+    spray = new T.Points(sg, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { m: { value: soft() }, h: { value: 400 }, k: { value: new T.Color(night ? '#d8deea' : '#dfe6ec') /* light at night too: a grey one looked like black smoke */ } },
       vertexShader: 'attribute float l;uniform float h;varying float a;void main(){vec4 p=modelViewMatrix*vec4(position,1.);a=.27*(1.-l)*smoothstep(4.,11.,-p.z);gl_PointSize=min(h*.5,(.9+l*3.2)*h*1.3/max(.1,-p.z));gl_Position=projectionMatrix*p;}',
       fragmentShader: 'uniform sampler2D m;uniform vec3 k;varying float a;void main(){gl_FragColor=vec4(k,a*texture2D(m,gl_PointCoord).a);}' }));
     spray.frustumCulled = false; root.add(spray);
